@@ -1,0 +1,279 @@
+<section class="content exit-mgmt-section">
+  <div class="container-fluid py-4 exit-mgmt-container">
+    <!-- Banner -->
+    <div class="exit-mgmt-banner p-4 mb-4 text-white">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill fw-semibold">
+            HR Offboarding Console
+          </span>
+          <h3 class="mb-1 fw-bold text-white">Exit &amp; Separation Management</h3>
+          <p class="mb-0 text-white-50">
+            Review resignations, finalize last working day, track 4-department clearance, and issue relieving letters
+          </p>
+        </div>
+        <button type="button" class="btn btn-light text-primary fw-semibold" (click)="loadRequests()">
+          Refresh List
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3 col-sm-6">
+        <div class="exit-kpi-card">
+          <div class="kpi-icon bg-primary bg-opacity-10 text-primary"><mat-icon>assignment</mat-icon></div>
+          <div>
+            <div class="kpi-label">Total Separation Requests</div>
+            <div class="kpi-value">{{ requests.length }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="exit-kpi-card">
+          <div class="kpi-icon bg-warning bg-opacity-10 text-warning"><mat-icon>pending_actions</mat-icon></div>
+          <div>
+            <div class="kpi-label">Pending Review</div>
+            <div class="kpi-value">{{ pendingCount }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="exit-kpi-card">
+          <div class="kpi-icon bg-info bg-opacity-10 text-info"><mat-icon>playlist_add_check</mat-icon></div>
+          <div>
+            <div class="kpi-label">Notice / Clearance</div>
+            <div class="kpi-value">{{ noticeCount }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="exit-kpi-card">
+          <div class="kpi-icon bg-success bg-opacity-10 text-success"><mat-icon>verified</mat-icon></div>
+          <div>
+            <div class="kpi-label">Relieved / Completed</div>
+            <div class="kpi-value">{{ completedCount }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters & Table -->
+    <div class="exit-panel">
+      <div class="row g-3 align-items-center mb-3">
+        <div class="col-md-5">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search employee name, code, department, or reason..."
+            [(ngModel)]="searchTerm" />
+        </div>
+        <div class="col-md-4">
+          <select class="form-select" [(ngModel)]="statusFilter" (change)="loadRequests()">
+            <option value="ALL">All Statuses</option>
+            <option value="SUBMITTED">Submitted (Pending)</option>
+            <option value="MANAGER_APPROVED">Manager Approved</option>
+            <option value="HR_APPROVED">HR Approved (Notice Period)</option>
+            <option value="CLEARANCE_IN_PROGRESS">Clearance In Progress</option>
+            <option value="COMPLETED">Completed / Relieved</option>
+            <option value="WITHDRAWN">Withdrawn</option>
+            <option value="REJECTED">Rejected / Retained</option>
+          </select>
+        </div>
+      </div>
+
+      @if (loading) {
+        <div class="text-center py-5 text-muted">Loading exit requests...</div>
+      } @else if (filteredRequests.length === 0) {
+        <div class="text-center py-5 text-muted">No resignation or separation requests found for current filters.</div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Employee</th>
+                <th>Department / Role</th>
+                <th>Resigned</th>
+                <th>Approved LWD</th>
+                <th>Reason</th>
+                <th>Clearances (IT/Fin/KT/HR)</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of filteredRequests; track item.id) {
+                <tr>
+                  <td>
+                    <div class="fw-bold">{{ item.employeeName }}</div>
+                    <div class="small text-muted">{{ item.employeeCode }}</div>
+                  </td>
+                  <td>
+                    <div>{{ item.departmentName }}</div>
+                    <div class="small text-muted">{{ item.designationName }}</div>
+                  </td>
+                  <td>{{ item.resignationDate | date:'dd MMM yyyy' }}</td>
+                  <td>
+                    <div class="fw-semibold">{{ (item.approvedLastWorkingDate || item.requestedLastWorkingDate) | date:'dd MMM yyyy' }}</div>
+                    <div class="small text-muted">{{ item.daysRemaining }}d left</div>
+                  </td>
+                  <td>{{ item.reasonCategory }}</td>
+                  <td class="small">
+                    <span class="me-1">IT: <strong>{{ item.itClearanceStatus }}</strong></span>
+                    <span class="me-1">Fin: <strong>{{ item.financeClearanceStatus }}</strong></span>
+                    <span class="me-1">KT: <strong>{{ item.knowledgeTransferStatus }}</strong></span>
+                    <span>HR: <strong>{{ item.hrClearanceStatus }}</strong></span>
+                  </td>
+                  <td>
+                    <span class="badge" [ngClass]="getStatusBadgeClass(item.status)">
+                      {{ item.status.replace('_', ' ') }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <div class="d-inline-flex gap-2">
+                      <button type="button" class="btn btn-sm btn-primary" (click)="openManageModal(item)">
+                        Manage
+                      </button>
+                      @if (['HR_APPROVED', 'CLEARANCE_IN_PROGRESS', 'COMPLETED'].includes(item.status)) {
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-secondary"
+                          [disabled]="downloadingId === item.id"
+                          (click)="downloadLetter(item)">
+                          PDF
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Review & Clearance Modal -->
+@if (showManageModal && selectedItem) {
+  <div class="exit-modal-backdrop" (click)="closeModal()">
+    <div class="exit-modal-card" (click)="$event.stopPropagation()">
+      <div class="exit-modal-header">
+        <div>
+          <h5 class="fw-bold text-white mb-0">
+            Manage Separation — {{ selectedItem.employeeName }} ({{ selectedItem.employeeCode }})
+          </h5>
+          <small class="text-white-50">
+            {{ selectedItem.departmentName }} • {{ selectedItem.designationName }}
+          </small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" (click)="closeModal()"></button>
+      </div>
+
+      <div class="exit-modal-body">
+        <div class="p-3 rounded-3 bg-light border mb-3 small">
+          <div class="mb-1"><strong>Reason:</strong> {{ selectedItem.reasonCategory }} — {{ selectedItem.reasonDetails }}</div>
+          @if ((selectedItem.assignedAssetCount || 0) > 0) {
+            <div class="alert alert-warning py-1 px-2 mb-1 small">
+              <strong>IT Custody Alert:</strong> This employee still holds <strong>{{ selectedItem.assignedAssetCount }}</strong> assigned company asset(s). Record asset return in Asset Management before IT clearance.
+            </div>
+          }
+          @if (selectedItem.exitInterviewFeedback) {
+            <div class="text-primary"><strong>Exit Interview Feedback:</strong> {{ selectedItem.exitInterviewFeedback }}</div>
+          }
+        </div>
+
+        <!-- Step 1: Review / Approval -->
+        <div class="border rounded-3 p-3 mb-3">
+          <h6 class="fw-bold mb-2">1. Approval &amp; Last Working Day</h6>
+          <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Approved Last Working Day</label>
+              <input type="date" class="form-control form-control-sm" [(ngModel)]="approvedLwd" />
+            </div>
+            <div class="col-md-8">
+              <label class="form-label small fw-semibold">Approval / Retention Remark</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="reviewRemark" placeholder="Enter approval note or retention reason..." />
+            </div>
+          </div>
+          @if (!['COMPLETED', 'WITHDRAWN'].includes(selectedItem.status)) {
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <button type="button" class="btn btn-sm btn-success" [disabled]="savingAction" (click)="review('APPROVE')">
+                Approve Resignation
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="savingAction" (click)="review('REJECT')">
+                Reject / Retain Employee
+              </button>
+            </div>
+          }
+        </div>
+
+        <!-- Step 2: 4-Department Clearance & F&F -->
+        <div class="border rounded-3 p-3">
+          <h6 class="fw-bold mb-3">2. Department Exit Clearance &amp; F&amp;F Settlement</h6>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">IT Assets Clearance</label>
+              <select class="form-select form-select-sm mb-1" [(ngModel)]="clearanceDraft.itClearanceStatus">
+                @for (s of clearanceStates; track s) { <option [value]="s">{{ s }}</option> }
+              </select>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="clearanceDraft.itClearanceRemark" placeholder="IT remark..." />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Finance &amp; Advance Clearance</label>
+              <select class="form-select form-select-sm mb-1" [(ngModel)]="clearanceDraft.financeClearanceStatus">
+                @for (s of clearanceStates; track s) { <option [value]="s">{{ s }}</option> }
+              </select>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="clearanceDraft.financeClearanceRemark" placeholder="Finance remark..." />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Knowledge Transfer (KT)</label>
+              <select class="form-select form-select-sm mb-1" [(ngModel)]="clearanceDraft.knowledgeTransferStatus">
+                @for (s of clearanceStates; track s) { <option [value]="s">{{ s }}</option> }
+              </select>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="clearanceDraft.knowledgeTransferRemark" placeholder="KT handover note..." />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">HR Docs &amp; Exit Formalities</label>
+              <select class="form-select form-select-sm mb-1" [(ngModel)]="clearanceDraft.hrClearanceStatus">
+                @for (s of clearanceStates; track s) { <option [value]="s">{{ s }}</option> }
+              </select>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="clearanceDraft.hrClearanceRemark" placeholder="HR remark..." />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">F&amp;F Settlement Status</label>
+              <select class="form-select form-select-sm" [(ngModel)]="clearanceDraft.fnfStatus">
+                @for (f of fnfStates; track f) { <option [value]="f">{{ f }}</option> }
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">F&amp;F Net Payable Amount (₹)</label>
+              <input type="number" class="form-control form-control-sm" [(ngModel)]="clearanceDraft.fnfAmount" placeholder="e.g. 45000" />
+            </div>
+          </div>
+
+          @if (!['WITHDRAWN', 'REJECTED', 'COMPLETED'].includes(selectedItem.status)) {
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <button type="button" class="btn btn-sm btn-primary" [disabled]="savingAction" (click)="saveClearance()">
+                Save Clearance Checklist
+              </button>
+              <button type="button" class="btn btn-sm btn-success" [disabled]="savingAction" (click)="completeExit()">
+                Complete Separation &amp; Mark Relieved
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="exit-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+}

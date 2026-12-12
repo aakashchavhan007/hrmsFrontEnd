@@ -1,0 +1,182 @@
+<section class="content ess-policies-section">
+  <div class="container-fluid py-4 ess-policies-container">
+    <!-- Banner -->
+    <div class="ess-policies-banner p-4 mb-4 text-white">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill fw-semibold">
+            Compliance &amp; Workplace Notices
+          </span>
+          <h3 class="mb-1 fw-bold text-white">HR Policies &amp; Company Announcements</h3>
+          <p class="mb-0 text-white-50">
+            Stay updated with official notices, employee handbooks, and acknowledge mandatory compliance policies
+          </p>
+        </div>
+        <button type="button" class="btn ess-refresh-btn" (click)="loadFeed()" [disabled]="loading">
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3 col-sm-6">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-primary bg-opacity-10 text-primary"><mat-icon>campaign</mat-icon></div>
+          <div>
+            <div class="kpi-label">Active Notices</div>
+            <div class="kpi-value">{{ summary.totalNotices || 0 }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-info bg-opacity-10 text-info"><mat-icon>policy</mat-icon></div>
+          <div>
+            <div class="kpi-label">Policies Requiring Ack</div>
+            <div class="kpi-value">{{ summary.policiesRequiringAck || 0 }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-success bg-opacity-10 text-success"><mat-icon>verified</mat-icon></div>
+          <div>
+            <div class="kpi-label">Acknowledged by Me</div>
+            <div class="kpi-value">{{ summary.acknowledgedCount || 0 }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-warning bg-opacity-10 text-warning"><mat-icon>mark_email_unread</mat-icon></div>
+          <div>
+            <div class="kpi-label">Pending Acknowledgement</div>
+            <div class="kpi-value text-warning-emphasis">{{ summary.pendingAckCount || 0 }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter & Cards -->
+    <div class="ess-panel">
+      <div class="row g-3 align-items-center mb-4">
+        <div class="col-md-5">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search by title, policy category, or keyword..."
+            [(ngModel)]="searchTerm"
+            (keyup.enter)="loadFeed()" />
+        </div>
+        <div class="col-md-4">
+          <select class="form-select" [(ngModel)]="noticeTypeFilter" (change)="loadFeed()">
+            <option value="ALL">All Types (Policies &amp; Announcements)</option>
+            <option value="POLICY">HR Policies Only</option>
+            <option value="ANNOUNCEMENT">Announcements Only</option>
+          </select>
+        </div>
+        <div class="col-md-3 text-md-end">
+          <button type="button" class="btn btn-outline-primary w-100" (click)="loadFeed()">Search</button>
+        </div>
+      </div>
+
+      @if (loading) {
+        <div class="text-center py-5 text-muted">Loading notices and policies...</div>
+      } @else if (items.length === 0) {
+        <div class="text-center py-5 text-muted">No announcements or policies match your filters.</div>
+      } @else {
+        <div class="row g-3">
+          @for (item of items; track item.id) {
+            <div class="col-lg-6">
+              <div class="notice-card h-100 d-flex flex-column justify-content-between" [class.pinned]="item.pinned">
+                <div>
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <div class="d-flex flex-wrap gap-1 align-items-center">
+                      @if (item.pinned) {
+                        <span class="badge bg-primary text-white">PINNED</span>
+                      }
+                      <span class="badge bg-primary-subtle text-primary">{{ item.noticeType }}</span>
+                      <span class="badge" [ngClass]="getPriorityClass(item.priority)">{{ item.priority }}</span>
+                    </div>
+                    @if (item.requiresAcknowledgement) {
+                      <span class="badge" [ngClass]="item.acknowledgedByMe ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis'">
+                        {{ item.acknowledgedByMe ? 'Acknowledged' : 'Action Required' }}
+                      </span>
+                    }
+                  </div>
+
+                  <h6 class="fw-bold text-dark mb-1">{{ item.title }}</h6>
+                  <div class="small text-muted mb-2">
+                    {{ item.category }}
+                    @if (item.effectiveDate) { • Effective: {{ item.effectiveDate | date:'dd MMM yyyy' }} }
+                    @if (item.publishedByName) { • By {{ item.publishedByName }} }
+                  </div>
+
+                  <p class="small text-secondary mb-3">{{ item.summary }}</p>
+                </div>
+
+                <div class="pt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                  <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="selectedNotice = item">
+                      Read Full
+                    </button>
+                    @if (item.hasAttachment) {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-primary"
+                        [disabled]="openingFileId === item.id"
+                        (click)="openAttachment(item)">
+                        {{ openingFileId === item.id ? 'Opening...' : 'View Document' }}
+                      </button>
+                    }
+                  </div>
+                  @if (item.requiresAcknowledgement && !item.acknowledgedByMe) {
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-primary"
+                      [disabled]="acknowledgingId === item.id"
+                      (click)="acknowledge(item)">
+                      {{ acknowledgingId === item.id ? 'Confirming...' : 'I Read & Acknowledge' }}
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Full Notice Reader Modal -->
+@if (selectedNotice) {
+  <div class="notice-modal-backdrop" (click)="selectedNotice = null">
+    <div class="notice-modal-card" (click)="$event.stopPropagation()">
+      <div class="notice-modal-header">
+        <div>
+          <h5 class="fw-bold text-white mb-0">{{ selectedNotice.title }}</h5>
+          <small class="text-white-50">{{ selectedNotice.noticeType }} • {{ selectedNotice.category }}</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" (click)="selectedNotice = null"></button>
+      </div>
+      <div class="notice-modal-body">
+        <div class="small text-muted mb-3">
+          Published by {{ selectedNotice.publishedByName || 'HR Admin' }}
+          @if (selectedNotice.effectiveDate) { • Effective {{ selectedNotice.effectiveDate | date:'dd MMM yyyy' }} }
+        </div>
+        <div class="p-3 rounded bg-light border mb-3" style="white-space: pre-line;">{{ selectedNotice.summary }}</div>
+      </div>
+      <div class="notice-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="selectedNotice = null">Close</button>
+        @if (selectedNotice.hasAttachment) {
+          <button type="button" class="btn btn-outline-primary" (click)="openAttachment(selectedNotice)">Open Document</button>
+        }
+        @if (selectedNotice.requiresAcknowledgement && !selectedNotice.acknowledgedByMe) {
+          <button type="button" class="btn btn-primary" (click)="acknowledge(selectedNotice)">I Read &amp; Acknowledge</button>
+        }
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,93 @@
+<section class="content mypagecontent">
+    <div class="container-fluid pt-2"
+        style="background-color: white;border-radius: 12px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+
+        <div class="main-container p-0 px-0 bg-gray-50 w-full">
+            <h4 class="pb-1">
+                <button mat-icon-button (click)="goBack('NO')" aria-label="Back">
+                    <mat-icon>chevron_left</mat-icon>
+                </button>
+                <span>{{ state.title }} Plan Service Mapping
+                </span>
+            </h4>
+
+            <form class="register-form m-1" [formGroup]="form">
+                <div class="row">
+
+               <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Select Plan</mat-label>
+                <mat-select formControlName="planId">
+                  <mat-option>
+                    <input type="text" placeholder="Search Plan..." [(ngModel)]="planSearch"
+                      (click)="$event.stopPropagation()" (keyup)="filterPlanList()"
+                      [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                  </mat-option>
+
+                  @for (plan of filteredPlanList; track plan) {
+                  <mat-option [value]="plan.id">
+                    {{ plan.planName }}
+                  </mat-option>
+                  }
+                </mat-select>
+
+                @if (form.get('planId')?.hasError('required') &&
+                form.get('planId')?.touched) {
+                <mat-error>Plan is required.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Select Service</mat-label>
+                <mat-select formControlName="serviceId">
+                  <mat-option>
+                    <input type="text" placeholder="Search Service..." [(ngModel)]="serviceSearch"
+                      (click)="$event.stopPropagation()" (keyup)="filterServiceList()"
+                      [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                  </mat-option>
+
+                  @for (service of filteredServiceList; track service) {
+                  <mat-option [value]="service.id">
+                    {{ service.serviceName }}
+                  </mat-option>
+                  }
+                </mat-select>
+
+                @if (form.get('serviceId')?.hasError('required') &&
+                form.get('serviceId')?.touched) {
+                <mat-error>Service is required.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+
+
+
+
+
+
+
+                </div>
+                <!-- Actions -->
+                <div class="row">
+                    <div class="col-xl-12 mb-3">
+                        <button class="btn-space" [disabled]="!form.valid" mat-raised-button color="primary"
+                            (click)="saveState()">
+                            Submit
+                        </button>
+                        <button type="button" mat-raised-button color="warn" (click)="goBack('YES')">Cancel</button>
+                    </div>
+                    @if(errorMessage && errorMessage != ''){
+                    <div class="col-xl-12 mb-3">
+                        <div class="alert alert-danger text-center mb-0" role="alert">
+                            {{ errorMessage }}
+                        </div>
+                    </div>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

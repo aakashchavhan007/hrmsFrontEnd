@@ -1,0 +1,597 @@
+// // UI CHANGES ACCORDING TO FIGMA
+
+// /* Main Title styling */
+// ::ng-deep {
+//     .main-title {
+
+//       color: #313638;
+//       font-weight: 600;
+//       font-size: 19px;
+//       line-height: 28.5px;
+//       letter-spacing: 0.25%;
+//       width: 245px;
+//       height: 29px;
+//       top: 125px;
+//       left: 280px;
+//       gap: 0px;
+//       opacity: 0px;
+//       white-space: nowrap;
+
+//     }
+//   }
+
+.breadcrumbsDiv {
+    width: 521px;
+    height: 24px;
+    top: 176px;
+    left: 280px;
+    gap: 0px;
+    opacity: 0px;
+  }
+  
+  /* Breadcrumb styling */
+  nav a {
+    color: #4a5568; /* gray-600 */
+    text-decoration: none;
+  }
+  nav a:hover {
+    text-decoration: underline;
+  }
+  
+  .previousUrlBreadcrumb {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 21px;
+    text-align: left;
+    text-underline-position: from-font;
+    text-decoration-skip-ink: none;
+  }
+  
+  .finalUrlBreadcrumb {
+    font-family: Poppins;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 19.5px;
+    text-align: left;
+    text-decoration-line: underline;
+    text-decoration-style: solid;
+    text-underline-position: from-font;
+    text-decoration-skip-ink: none;
+  }
+  
+  .breadcrumb-separator {
+    width: 18px;
+    height: 18px;
+    top: 6px;
+    left: 8.29px;
+    gap: 0px;
+    opacity: 0px;
+    color: #808080;
+  }
+  
+  .spearator-div {
+    width: 24px;
+    height: 24px;
+    top: 176px;
+    left: 576px;
+    padding: 6px 8.29px 6px 8.3px;
+    gap: 0px;
+    opacity: 0px;
+  }
+  
+  // add new button css
+  .addnewButton {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.01em;
+    text-align: center;
+    text-underline-position: from-font;
+    text-decoration-skip-ink: none;
+    color: #ffffff;
+    background-color: #0060ca;
+    height: 50px;
+  }
+  
+  //   // left dashboard searchbox
+  .searchBox {
+    height: 30px;
+  }
+  ::ng-deep {
+    .mat-mdc-form-field-subscript-wrapper.mat-mdc-form-field-bottom-align.ng-tns-c1205077789-2 {
+      display: none;
+    }
+  }
+  
+  ::ng-deep {
+    .mat-mdc-text-field-wrapper.mdc-text-field--outlined
+      .mat-mdc-form-field-infix {
+      padding-top: 14px;
+    }
+  }
+
+  .dynamic-truncate {
+    display: inline-block;   /* or block; necessary to apply a fixed width */
+    white-space: nowrap;     /* force text to stay on one line */
+    overflow: hidden;        /* hide anything that doesn’t fit */
+    text-overflow: ellipsis; /* add the "..." at the end when truncated */
+    
+  }
+
+  .user-select-text{
+    user-select: none; /* Disable text selection */
+            -webkit-user-select: none; /* For Safari */
+            -moz-user-select: none; /* For Firefox */
+            -ms-user-select: none; /* For IE/Edge */
+  }
+  .dynamic-truncateMobile {
+    display: inline-block;
+    white-space: normal; /* Allows wrapping to the next line */
+    overflow: hidden; /* Hides any overflow text */
+    text-overflow: ellipsis; /* Adds "..." for truncated text */
+    word-wrap: break-word; /* Ensures long words break and wrap to the next line */
+    word-break: break-word; /* Ensures long words break and wrap to the next line */
+}
+
+  
+  .read-more,
+  .read-less {
+    color: blue;
+    cursor: pointer;
+    text-decoration: underline;
+    margin-left: 5px;
+  }
+  
+  .read-more:hover,
+  .read-less:hover {
+    color: darkblue;
+  }
+  
+
+  //   //table design for dashboard along with action buttons
+  //   ::ng-deep {
+  
+  //     .mat-mdc-table .mat-mdc-header-row .mat-mdc-header-cell {
+  //       color: #5A5A5A;
+  //       font-family: 'Poppins', sans-serif;
+  //       font-size: 13px;
+  //       font-weight: 500;
+  //       line-height: 19.5px;
+  //       letter-spacing: 0.1px;
+  //       text-align: center;
+  //       text-underline-position: from-font;
+  //       text-decoration-skip-ink: none;
+  //       background-color: #E6EFFACC;
+  //       ;
+  //     }
+  
+  //     // Additional optional styling to customize the table appearance
+  //     .mat-cell {
+  //       padding: 16px; // Adjust cell padding if needed
+  //     }
+  
+  //     .mat-mdc-row, .mdc-data-table__content {
+  //       font-family: Poppins;
+  //     font-size: 12.8px;
+  //     font-weight: 400;
+  //     line-height: 19.2px;
+  //     text-align: left;
+  //     text-underline-position: from-font;
+  //     text-decoration-skip-ink: none;
+  //     color : #313638;
+  //     padding: 2rem;
+  //     }
+  
+  //     .rounded-chip {
+  //       cursor: pointer !important;
+  //     }
+  
+  //     }
+  body {
+    font-family: Poppins;
+  }
+  
+
+
+
+  .property-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    // padding: 16px;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 16px;
+    padding-bottom: 5px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    background-color: #fff;
+    position: relative; /* Make property-card a positioned container */
+  }
+  .property-card:hover {
+    border: 1px solid #a19c9c;
+    border-radius: 9px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    // background-color: #fbf9e5;
+  }
+
+  
+  
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0px; //16px
+  }
+  
+  .header-content {
+    padding-right: 20px;
+    margin-bottom: 3px; /* Reduce margin between elements inside .header-content */
+  }
+  
+  .card-header h3 {
+    margin: 0; /* Ensure no extra margin is applied to h3 */
+    font-size: 1.2rem;
+    font-weight: 500; /* Apply Poppins font weight */
+  }
+ 
+  .card-header h4 {
+    margin: 0; /* Ensure no extra margin is applied to h3 */
+    font-size: 1.2rem;
+    font-weight: 400; /* Apply Poppins font weight */
+  }
+  
+  .mobile-info {
+    display: inline-flex; /* Align the icon and text horizontally */
+    align-items: center; /* Vertically center the icon and text */
+    margin-left: 10px; /* Space between name and mobile number */
+  }
+  
+  .icon-color {
+    color: #015296; /* Indigo color for the icon */
+    margin-right: 8px; /* Space between the icon and the mobile number */
+    font-size: 1.4em; /* Adjust the icon size if needed */
+  }
+  
+  .copy-button {
+    color: #015296; /* Matches your theme */
+    transition: color 0.2s;
+  }
+  
+  .copy-button:hover {
+    color: #003f6f;
+  }
+  
+  .success-snackbar {
+    background-color: #4caf50; /* Green success color */
+    color: white;
+  }
+  
+  
+  .status-chip {
+    position: absolute; /* Absolute positioning to move it to the top-right corner of the property-card */
+    top: 0px; /* Space from the top of the property-card */
+  //  bottom: 0px;
+    right: 0px; /* Space from the right of the property-card */
+    // padding: 4px 8px;
+    // border-top-left-radius: 0px;
+    // border-bottom-left-radius: 4px;
+    // border-bottom-right-radius: 0px;
+    // border-top-right-radius: 4px;
+    // font-size: 0.75rem;
+    // font-weight: light;
+    
+    // text-transform: uppercase;
+    // background-color: #e0f7e9;
+    // color: #2b7a4b;
+    // box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  .bottom-date-descktop {
+    position: absolute; /* Absolute positioning to move it to the top-right corner of the property-card */
+    // top: 0px; /* Space from the top of the property-card */
+   bottom: 0px;
+    right: 0px; /* Space from the right of the property-card */
+    padding: 0px 8px;
+    // margin-right: 60px;
+    border-top-left-radius: 0px;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 0px;
+    border-top-right-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: light;
+    text-align: end;
+    text-transform: uppercase;
+    
+    // color: #2b7a4b;
+    // box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  
+  
+  .text-green-500 {
+    background-color: #c8f8e0;
+    color: #2c8c50;
+  }
+  
+  .text-yellow-500 {
+    background-color: #fff3cd;
+    color: #856404;
+  }
+  
+  .text-orange-500 {
+    background-color: #ffe8cc;
+    color: #c85600;
+  }
+  
+  .text-red-500 {
+    background-color: #f8d7da;
+    color: #a71d2a;
+  }
+  .card-body {
+    padding: 0px;
+  }
+  
+  // .card-details-grid {
+  //   display: grid;
+  //   grid-template-columns: repeat(6, 1fr); /* 4 equal columns */
+  //   gap: 16px; /* Space between the details */
+  //   align-items: center;
+  // }
+//   .card-details-grid {
+//     display: grid;
+//     // grid-template-columns: repeat(6, 1fr); /* 6 equal columns */
+//     grid-template-columns: 16% 20% 8% 18% 8% 30%;
+//     gap: 16px; /* Space between the details */
+//     align-items: center; /* Vertically aligns content in cells */
+//     justify-content: center; /* Horizontally aligns grid items */
+// }
+
+.card-details-grid {
+  display: grid;
+  grid-template-columns: 16% 20% 15% 5% 18% 11% 20%; /* Default: 6 columns */
+  gap: 16px; /* Space between the details */
+  align-items: center; /* Vertically aligns content in cells */
+  justify-content: center; /* Horizontally aligns grid items */
+}
+
+@media (max-width: 1055px) {
+  .card-details-grid {
+      grid-template-columns: 16% 30% 10% 28% 15%; /* 5 columns in first row */
+      grid-template-rows: auto auto; /* Allow for two rows */
+  }
+  .card-details-grid > :nth-child(6) {
+      grid-column: 1 / -1; /* Make the last column span across the row */
+      justify-self: end; /* Align the content of this column to the end */
+      margin-right: 30px;
+  }
+}
+
+
+ 
+
+
+   /** CUSTOM **/
+   [matBadgeColor=primary]{
+    .mat-badge-content{
+        background : indigo;
+        color: #fff;
+    }
+}
+   [matBadgeColor=accent]{
+    .mat-badge-content{
+        background : green;
+        color: #fff;
+    }
+}
+   [matBadgeColor=warn]{
+    .mat-badge-content{
+        background : red;
+        color: #fff;
+    }
+}
+  
+  .card-detail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .icon-label {
+    display: flex;
+    align-items: center; /* Aligns icon and label horizontally */
+    margin-bottom: 8px; /* Space between icon+label and value */
+  }
+  
+  .icon-bg {
+    background-color: #c3dcf2; /* Light blue background for icons */
+    border-radius: 50%; /* Circular shape */
+    padding: 5px; /* Space around the icon */
+    font-size: 14px; /* Icon size */
+    color: #000000; /* White icon color */
+    margin-right: 8px; /* Space between icon and label */
+  }
+  
+  .card-detail span {
+    font-weight: light;
+    font-size: 14px;
+    color: #837e7e;
+  }
+  
+  .card-detail strong {
+    font-size: 14px;
+    font-weight: 450;
+    margin-top: 4px; /* Small margin to separate value from label */
+  }
+  
+  // .btn-link {
+  //   display: inline-flex; /* To align text and arrow */
+  //   align-items: center; /* Centers text and arrow vertically */
+  //   padding: 8px 16px; /* Adjust padding for better button appearance */
+  //   border: 1px solid black; /* Add black border */
+  //   background-color: transparent; /* Transparent background */
+  //   color: black; /* Black text color */
+  //   text-decoration: none; /* Remove underline */
+  //   font-size: 12px; /* Adjust font size if necessary */
+  //   border-radius: 4px; /* Optional: rounded corners */
+  //   transition: all 0.3s ease; /* Smooth transition for hover effects */
+  // }
+  
+  // .btn-link:hover {
+  //   background-color: #f0f0f0; /* Light background color on hover */
+  //   cursor: pointer; /* Show pointer cursor on hover */
+  // }
+  
+  // .arrow {
+  //   margin-left: 8px; /* Space between text and arrow */
+  //   font-size: 18px; /* Slightly larger arrow */
+  // }
+  
+  .button-container {
+    margin-top: 16px; /* Space between the grid and button */
+    display: flex;
+    justify-content: flex-start; /* Align button to the left or center as needed */
+  }
+  
+  .btn-link {
+    display: inline-flex; /* To align text and arrow */
+    align-items: center; /* Centers text and arrow vertically */
+    padding: 8px 16px; /* Adjust padding for button appearance */
+    border: 1px solid rgb(83, 80, 80); /* Black border */
+    background-color: transparent; /* Transparent background */
+    color: black; /* Black text color */
+    text-decoration: none; /* Remove underline */
+    font-size: 12px; /* Adjust font size if necessary */
+    border-radius: 4px; /* Optional: rounded corners */
+    transition: all 0.3s ease; /* Smooth transition for hover effects */
+    white-space: nowrap; /* Prevent text from wrapping */
+    width: fit-content;
+  }
+  
+  .btn-link:hover {
+    background-color: #f0f0f0; /* Light background color on hover */
+    cursor: pointer; /* Show pointer cursor on hover */
+  }
+  
+  .arrow {
+    margin-left: 8px; /* Space between text and arrow */
+    font-size: 18px; /* Slightly larger arrow */
+  }
+  
+  
+  
+
+  .menu-button {
+    position: absolute; /* Position the button as needed */
+    // top: 10px; /* Adjust according to your layout */
+    // right: 10px; /* Adjust according to your layout */
+    opacity: 0; /* Initially hidden */
+    transform: scale(0.8); /* Initial scaling for animation */
+    transition: opacity 0.3s ease, transform 0.3s ease; /* Smooth transition for show/hide */
+    pointer-events: none; /* Prevent interaction when hidden */
+  }
+  
+  
+ 
+  .property-card:hover .menu-button {
+    opacity: 1; /* Fully visible on hover */
+    transform: scale(1); /* Return to original size */
+    pointer-events: auto; /* Enable interaction */
+  }
+  .mat-checkbox{
+    margin-top: -10px;
+     margin-left: -5px;
+
+     position: absolute; /* Position the button as needed */
+     top: 0px; /* Adjust according to your layout */
+     left: 0px; /* Adjust according to your layout */
+     opacity: 0; /* Initially hidden */
+     transform: scale(0.8); /* Initial scaling for animation */
+     transition: opacity 0.3s ease, transform 0.3s ease; /* Smooth transition for show/hide */
+     pointer-events: none; /* Prevent interaction when hidden */
+  }
+  .property-card:hover .mat-checkbox {
+    opacity: 1; /* Fully visible on hover */
+    transform: scale(1); /* Return to original size */
+    pointer-events: auto; /* Enable interaction */
+  }
+
+  // .sort-button-icon:hover{
+  //   position: absolute; /* Position the button as needed */
+  //   // top: 10px; /* Adjust according to your layout */
+  //   // right: 10px; /* Adjust according to your layout */
+  //   opacity: 0; /* Initially hidden */
+  //   transform: scale(0.8); /* Initial scaling for animation */
+  //   transition: opacity 0.3s ease, transform 0.3s ease; /* Smooth transition for show/hide */
+  //   pointer-events: none; /* Prevent interaction when hidden */
+  
+  // }
+ 
+
+  
+
+  @keyframes fadeInScale {
+    0% {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  
+  .property-card:hover .menu-button {
+    animation: fadeInScale 0.3s ease forwards;
+  }
+
+  
+  // =========================================================================
+  .card-detail .icon-label {
+  position: relative;
+}
+
+// .card-detail .icon-label .sort-icon {
+//   position: absolute;
+//   top: -5px;
+//   right: -15px;
+//   display: none; /* Initially hide the icon */
+//   cursor: pointer;
+//   color: gray; /* Optional: Set the color of the icon */
+//   background-color: #fbf9e5;
+//   transition: opacity 0.3s ease; /* Smooth transition for the visibility change */
+
+// }
+
+.card-detail .icon-label {
+  position: relative; /* Ensures the sort-icon is positioned relative to this container */
+}
+
+.card-detail .icon-label .sort-icon {
+  opacity: 0; 
+  position: absolute;
+  top: -5px;
+  right: -15px;
+  display: none; /* Initially hide the icon */
+  cursor: pointer;
+  color: black; /* Icon color */
+  background-color: #fbf9e5; /* Provided background color */
+  // border: 1px solid #fbf9e5; /* Add border to match the circular shape */
+  border-radius: 100%; /* Makes the icon circular */
+  width: 24px; /* Fixed width */
+  height: 24px; /* Fixed height */
+  display: flex; /* Center the icon inside */
+  align-items: center; /* Vertically center the content */
+  justify-content: center; /* Horizontally center the content */
+  transition: opacity 0.3s ease, transform 0.3s ease; /* Smooth transition */
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1); /* Optional shadow for aesthetics */
+}
+
+.card-detail .icon-label:hover .sort-icon {
+  display: flex; /* Show the icon on hover */
+  opacity: 1; /* Ensure visibility when hovered */
+  transform: scale(1.1); /* Slightly enlarge the icon on hover for a better effect */
+}
+
+
+.card-detail .icon-label:hover .sort-icon {
+  display: inline-block; /* Show the icon when hovering over the icon-label */
+}

@@ -1,0 +1,77 @@
+<section class="content mypagecontent">
+  <div class="container-fluid pt-2" style="background-color: white; border-radius: 12px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+    <div class="main-container p-0 px-0 bg-gray-50 w-full">
+      <h4 class="pb-1">
+        <button mat-icon-button (click)="goBack('NO')" aria-label="Back">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <span>{{ state.title }} Department</span>
+      </h4>
+
+      <form class="register-form m-1" [formGroup]="form">
+        <div class="row">
+          <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-2">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Select Organization *</mat-label>
+              <mat-select formControlName="organizationId">
+                <mat-option>
+                  <input type="text" placeholder="Search organization..." [(ngModel)]="orgSearch"
+                    (click)="$event.stopPropagation()" (keyup)="filterOrganizationList()"
+                    [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                </mat-option>
+                @for (org of filteredOrganizationList; track org.id) {
+                  <mat-option [value]="org.id">{{ org.organizationName }}</mat-option>
+                }
+              </mat-select>
+              <mat-error *ngIf="form.get('organizationId')?.hasError('required')">
+                Organization is <strong>required</strong>
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-2">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Department Name *</mat-label>
+              <input matInput formControlName="department" placeholder="e.g. Administration" />
+              <mat-error *ngIf="form.get('department')?.hasError('required')">
+                Department Name is <strong>required</strong>
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Department (Marathi)</mat-label>
+              <input matInput formControlName="departmentMr" placeholder="उदा. प्रशासन विभाग" />
+            </mat-form-field>
+          </div>
+
+          <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 mb-2">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Description</mat-label>
+              <textarea matInput formControlName="description" rows="3" placeholder="Department details..."></textarea>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="row mt-2">
+          <div class="col-xl-12 mb-3">
+            <button class="btn-space" [disabled]="!form.valid" mat-raised-button color="primary" (click)="saveState()">
+              Submit
+            </button>
+            <button type="button" mat-raised-button color="warn" (click)="goBack('YES')">Cancel</button>
+          </div>
+          @if(errorMessage && errorMessage != '') {
+          <div class="col-xl-12 mb-3">
+            <div class="alert alert-danger text-center mb-0" role="alert">
+              {{ errorMessage }}
+            </div>
+          </div>
+          }
+        </div>
+      </form>
+
+    </div>
+  </div>
+</section>

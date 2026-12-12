@@ -1,0 +1,246 @@
+<section class="content policies-admin-section">
+  <div class="container-fluid py-4 policies-admin-container">
+    <!-- Banner -->
+    <div class="policies-admin-banner p-4 mb-4 text-white">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill fw-semibold">
+            HR Communications &amp; Governance
+          </span>
+          <h3 class="mb-1 fw-bold text-white">Company Policies &amp; Announcements</h3>
+          <p class="mb-0 text-white-50">
+            Publish HR policies, townhall announcements, attach handbooks, and track employee acknowledgements
+          </p>
+        </div>
+        <button type="button" class="btn btn-light text-primary fw-bold" (click)="openCreateModal()">
+          + Publish Notice / Policy
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="policy-kpi-card">
+          <div class="kpi-icon bg-primary bg-opacity-10 text-primary"><mat-icon>campaign</mat-icon></div>
+          <div>
+            <div class="kpi-label">Active Publications</div>
+            <div class="kpi-value">{{ notices.length }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="policy-kpi-card">
+          <div class="kpi-icon bg-info bg-opacity-10 text-info"><mat-icon>policy</mat-icon></div>
+          <div>
+            <div class="kpi-label">HR Policies Published</div>
+            <div class="kpi-value">{{ totalPolicies }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="policy-kpi-card">
+          <div class="kpi-icon bg-warning bg-opacity-10 text-warning"><mat-icon>fact_check</mat-icon></div>
+          <div>
+            <div class="kpi-label">Mandatory Acknowledgement</div>
+            <div class="kpi-value">{{ ackMandatoryCount }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Panel -->
+    <div class="policy-panel">
+      <div class="row g-3 align-items-center mb-3">
+        <div class="col-md-5">
+          <input type="text" class="form-control" placeholder="Search title, category, or content..." [(ngModel)]="searchTerm" />
+        </div>
+        <div class="col-md-4">
+          <select class="form-select" [(ngModel)]="typeFilter">
+            <option value="ALL">All Types</option>
+            <option value="POLICY">HR Policies</option>
+            <option value="ANNOUNCEMENT">Announcements</option>
+          </select>
+        </div>
+        <div class="col-md-3 text-md-end">
+          <button type="button" class="btn btn-outline-primary w-100" (click)="loadNotices()">Refresh</button>
+        </div>
+      </div>
+
+      @if (loading) {
+        <div class="text-center py-5 text-muted">Loading publications...</div>
+      } @else if (filteredNotices.length === 0) {
+        <div class="text-center py-5 text-muted">No active announcements or policies yet. Click <strong>+ Publish Notice / Policy</strong> to create one.</div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Title &amp; Category</th>
+                <th>Type</th>
+                <th>Priority</th>
+                <th>Effective Date</th>
+                <th>Acknowledgements</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of filteredNotices; track item.id) {
+                <tr>
+                  <td>
+                    <div class="fw-bold">
+                      @if (item.pinned) { <span class="badge bg-primary me-1">PIN</span> }
+                      {{ item.title }}
+                    </div>
+                    <div class="small text-muted">
+                      {{ item.category }}
+                      @if (item.hasAttachment) { • File: {{ item.attachmentName }} }
+                    </div>
+                  </td>
+                  <td><span class="badge bg-primary-subtle text-primary">{{ item.noticeType }}</span></td>
+                  <td><span class="badge bg-light text-dark border">{{ item.priority }}</span></td>
+                  <td class="small">{{ item.effectiveDate ? (item.effectiveDate | date:'dd MMM yyyy') : 'Immediate' }}</td>
+                  <td>
+                    @if (item.requiresAcknowledgement) {
+                      <span class="fw-semibold text-primary">{{ item.acknowledgementCount || 0 }} / {{ item.targetUserCount || 0 }}</span>
+                    } @else {
+                      <span class="text-muted small">Informational</span>
+                    }
+                  </td>
+                  <td class="text-end">
+                    <div class="d-inline-flex gap-1">
+                      @if (item.requiresAcknowledgement) {
+                        <button type="button" class="btn btn-sm btn-outline-primary" (click)="viewCompliance(item)">Compliance</button>
+                      }
+                      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="openEditModal(item)">Edit</button>
+                      <button type="button" class="btn btn-sm btn-outline-danger" (click)="archiveNotice(item)">Archive</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Publish / Edit Modal -->
+@if (showFormModal) {
+  <div class="policy-modal-backdrop" (click)="showFormModal = false">
+    <div class="policy-modal-card" (click)="$event.stopPropagation()">
+      <div class="policy-modal-header">
+        <h5 class="fw-bold text-white mb-0">{{ draft.id ? 'Edit Notice / Policy' : 'Publish New Notice / HR Policy' }}</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="showFormModal = false"></button>
+      </div>
+      <div class="policy-modal-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Type</label>
+            <select class="form-select" [(ngModel)]="draft.noticeType">
+              @for (t of noticeTypes; track t) { <option [value]="t">{{ t }}</option> }
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Category</label>
+            <select class="form-select" [(ngModel)]="draft.category">
+              @for (c of categories; track c) { <option [value]="c">{{ c }}</option> }
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Priority</label>
+            <select class="form-select" [(ngModel)]="draft.priority">
+              @for (p of priorities; track p) { <option [value]="p">{{ p }}</option> }
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Title*</label>
+            <input type="text" class="form-control" [(ngModel)]="draft.title" placeholder="e.g. Updated Leave & Hybrid Work Policy 2026" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Effective Date</label>
+            <input type="date" class="form-control" [(ngModel)]="draft.effectiveDate" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Expiry Date (Optional)</label>
+            <input type="date" class="form-control" [(ngModel)]="draft.expiryDate" />
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Content Summary / Details*</label>
+            <textarea rows="4" class="form-control" [(ngModel)]="draft.summary"></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Attach Policy Document (Optional PDF/Doc)</label>
+            <input type="file" class="form-control form-control-sm" (change)="onFileSelected($event)" />
+          </div>
+          <div class="col-md-6 d-flex flex-column justify-content-center gap-2 pt-2">
+            <label class="form-check-label small d-flex align-items-center gap-2">
+              <input type="checkbox" class="form-check-input mt-0" [(ngModel)]="draft.requiresAcknowledgement" />
+              Require Employee Acknowledgement ("I Read &amp; Agree")
+            </label>
+            <label class="form-check-label small d-flex align-items-center gap-2">
+              <input type="checkbox" class="form-check-input mt-0" [(ngModel)]="draft.pinned" />
+              Pin to top of Employee Desk &amp; Policy Feed
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="policy-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="showFormModal = false">Cancel</button>
+        <button type="button" class="btn btn-primary" [disabled]="saving" (click)="saveNotice()">
+          {{ saving ? 'Publishing...' : 'Save & Publish' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Compliance Modal -->
+@if (showComplianceModal) {
+  <div class="policy-modal-backdrop" (click)="showComplianceModal = false">
+    <div class="policy-modal-card" style="max-width: 780px;" (click)="$event.stopPropagation()">
+      <div class="policy-modal-header">
+        <h5 class="fw-bold text-white mb-0">Acknowledgement Compliance</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="showComplianceModal = false"></button>
+      </div>
+      <div class="policy-modal-body">
+        @if (loadingCompliance) {
+          <div class="text-center py-4 text-muted">Loading compliance status...</div>
+        } @else if (complianceData) {
+          <h6 class="fw-bold mb-3">{{ complianceData.notice?.title }}</h6>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="border rounded-3 p-3 h-100">
+                <div class="fw-bold text-success mb-2">Acknowledged ({{ complianceData.acknowledgedList?.length || 0 }})</div>
+                @if ((complianceData.acknowledgedList?.length || 0) === 0) {
+                  <div class="text-muted small">No acknowledgements recorded yet.</div>
+                }
+                @for (a of complianceData.acknowledgedList; track a.id) {
+                  <div class="small py-1 border-bottom d-flex justify-content-between">
+                    <span>{{ a.employeeName }} ({{ a.employeeCode }})</span>
+                    <span class="text-muted">{{ a.acknowledgedAt | date:'dd MMM' }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="border rounded-3 p-3 h-100">
+                <div class="fw-bold text-warning-emphasis mb-2">Pending ({{ complianceData.pendingList?.length || 0 }})</div>
+                @if ((complianceData.pendingList?.length || 0) === 0) {
+                  <div class="text-success small">100% employees have acknowledged!</div>
+                }
+                @for (p of complianceData.pendingList; track p.userId) {
+                  <div class="small py-1 border-bottom">{{ p.employeeName }}</div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+      <div class="policy-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="showComplianceModal = false">Close</button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,702 @@
+<section class="content ess-page-section">
+  <div class="content-block">
+    <div class="container-fluid py-2 ess-container">
+      @if (loading) {
+        <div class="ess-card p-5 text-center text-muted">Loading employee profile...</div>
+      } @else {
+        <!-- Top Employee Summary Card -->
+        <div class="ess-card ess-hero-card mb-4">
+          <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+              <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-4">
+                <div class="ess-avatar-wrap position-relative">
+                  <div class="ess-avatar-circle">
+                    @if (profilePhotoUrl) {
+                      <img [src]="profilePhotoUrl" alt="Profile" class="ess-avatar-img" />
+                    } @else {
+                      <span>{{ initials }}</span>
+                    }
+                  </div>
+                  <label class="ess-avatar-upload-btn" title="Change profile photo">
+                    <mat-icon>photo_camera</mat-icon>
+                    <input type="file" accept=".jpg,.jpeg,.png,.gif" hidden (change)="onPhotoSelected($event)" />
+                  </label>
+                </div>
+                <div class="flex-grow-1">
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <h2 class="ess-emp-name mb-0">{{ profile?.fullName || '-' }}</h2>
+                    <span class="ess-status-pill">
+                      {{ profile?.employeeStatus || 'Current employee' }}
+                    </span>
+                    @if (tenure) {
+                      <span class="ess-tenure-pill">Tenure: {{ tenure }}</span>
+                    }
+                  </div>
+
+                  <div class="row g-2 ess-meta-grid">
+                    <div class="col-sm-6 d-flex align-items-center gap-2">
+                      <mat-icon class="ess-meta-icon">computer</mat-icon>
+                      <span>{{ profile?.designationName || 'Employee' }}</span>
+                    </div>
+                    <div class="col-sm-6 d-flex align-items-center gap-2">
+                      <mat-icon class="ess-meta-icon">badge</mat-icon>
+                      <span class="fw-medium">{{ profile?.employeeCode || '-' }}</span>
+                    </div>
+                    <div class="col-sm-6 d-flex align-items-center gap-2">
+                      <mat-icon class="ess-meta-icon">call</mat-icon>
+                      <span>{{ profile?.mobileNo || '-' }}</span>
+                    </div>
+                    <div class="col-sm-6 d-flex align-items-center gap-2">
+                      <mat-icon class="ess-meta-icon">alternate_email</mat-icon>
+                      <span class="text-truncate">{{ profile?.email || '-' }}</span>
+                    </div>
+                    <div class="col-sm-6 d-flex align-items-center gap-2">
+                      <mat-icon class="ess-meta-icon">hub</mat-icon>
+                      <span>{{ profile?.departmentName || profile?.branchName || '-' }}</span>
+                    </div>
+                    <div class="col-sm-6 d-flex align-items-center gap-2">
+                      <mat-icon class="ess-meta-icon">location_on</mat-icon>
+                      <span>{{ profile?.workLocation || profile?.branchName || '-' }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Manager & Department Team Avatars -->
+            <div class="col-lg-4 border-lg-start ps-lg-4">
+              <div class="mb-3">
+                <div class="ess-team-label mb-2">Manager</div>
+                @if (profile?.reportingManagerName) {
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="ess-mini-avatar" style="background: #dbeafe; color: #1d4ed8;">
+                      {{ getInitialsFor(profile.reportingManagerName) }}
+                    </div>
+                    <span class="fw-medium text-dark small">{{ profile.reportingManagerName }}</span>
+                  </div>
+                } @else {
+                  <span class="text-muted small">Not assigned</span>
+                }
+              </div>
+
+              <div>
+                <div class="ess-team-label mb-2">Department</div>
+                <div class="d-flex align-items-center">
+                  @for (peer of visibleColleagues; track peer.id; let idx = $index) {
+                    <div
+                      class="ess-mini-avatar ess-avatar-stack"
+                      [style.background]="getAvatarColor(idx)"
+                      [title]="peer.name">
+                      {{ getInitialsFor(peer.name) }}
+                    </div>
+                  }
+                  @if (remainingColleagueCount > 0) {
+                    <div class="ess-mini-avatar ess-avatar-stack ess-avatar-more">
+                      +{{ remainingColleagueCount }}
+                    </div>
+                  }
+                  @if (colleagues.length === 0) {
+                    <span class="text-muted small">No team members listed</span>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Salary Deposit Bank A/c Card (with Edit button matching Image 2) -->
+        <div class="ess-card ess-bank-card mb-4 position-relative">
+          <div class="d-flex justify-content-between align-items-start gap-3">
+            <div class="flex-grow-1">
+              <div class="ess-bank-badge mb-3">
+                <mat-icon style="font-size: 16px; width: 16px; height: 16px;">account_balance_wallet</mat-icon>
+                <span>Salary Deposit Bank A/c</span>
+              </div>
+
+              @if (!isEditingBank) {
+                <div class="ess-bank-name mb-1">
+                  {{ profile?.bankName || 'Bank details not updated' }}
+                  @if (profile?.bankBranch) {
+                    <span class="text-muted fw-normal">({{ profile.bankBranch }})</span>
+                  }
+                </div>
+                <div class="ess-bank-number mb-1">{{ profile?.accountNo || '-' }}</div>
+                <div class="ess-bank-ifsc">
+                  {{ profile?.ifscCode || '-' }}
+                  @if (profile?.accountType) {
+                    &nbsp;&bull;&nbsp; {{ profile.accountType }}
+                  }
+                </div>
+              } @else {
+                <div class="row g-3 mt-1" style="max-width: 720px;">
+                  <div class="col-md-6">
+                    <label class="ess-doc-field-label">Bank Name</label>
+                    <input class="form-control" [(ngModel)]="bankDraft.bankName" placeholder="e.g. HDFC Bank" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="ess-doc-field-label">Branch Name</label>
+                    <input class="form-control" [(ngModel)]="bankDraft.bankBranch" placeholder="e.g. Pune Main" />
+                  </div>
+                  <div class="col-md-5">
+                    <label class="ess-doc-field-label">Account Number</label>
+                    <input class="form-control" [(ngModel)]="bankDraft.accountNo" placeholder="Account number" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="ess-doc-field-label">IFSC Code</label>
+                    <input class="form-control" [(ngModel)]="bankDraft.ifscCode" placeholder="e.g. HDFC0001234" />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="ess-doc-field-label">Account Type</label>
+                    <select class="form-select" [(ngModel)]="bankDraft.accountType">
+                      <option value="Savings">Savings</option>
+                      <option value="Current">Current</option>
+                      <option value="Salary">Salary</option>
+                    </select>
+                  </div>
+                  <div class="col-12 d-flex gap-2">
+                    <button type="button" class="btn ess-doc-save-btn" [disabled]="savingBank" (click)="saveBankDetails()">
+                      {{ savingBank ? 'Saving...' : 'Save' }}
+                    </button>
+                    <button type="button" class="btn ess-doc-cancel-btn" (click)="toggleEditBank()">Cancel</button>
+                  </div>
+                </div>
+              }
+            </div>
+
+            @if (!isEditingBank) {
+              <button
+                type="button"
+                class="ess-edit-circle-btn flex-shrink-0"
+                title="Edit bank details"
+                (click)="toggleEditBank()">
+                <mat-icon>edit</mat-icon>
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Tabbed Profile Details -->
+        <div class="ess-card ess-tabs-card">
+          <div class="ess-main-tabs">
+            <button
+              type="button"
+              class="ess-tab-btn"
+              [class.active]="activeMainTab === 'personal'"
+              (click)="setMainTab('personal')">
+              PERSONAL DATA
+            </button>
+            <button
+              type="button"
+              class="ess-tab-btn"
+              [class.active]="activeMainTab === 'work'"
+              (click)="setMainTab('work')">
+              WORK PROFILE
+            </button>
+            <button
+              type="button"
+              class="ess-tab-btn"
+              [class.active]="activeMainTab === 'documents'"
+              (click)="setMainTab('documents')">
+              DOCUMENTS
+            </button>
+          </div>
+
+          <div class="ess-tab-body p-4">
+            @if (activeMainTab === 'personal') {
+              <div class="row g-4">
+                <div class="col-md-3 col-lg-2">
+                  <div class="ess-subnav">
+                    @for (item of personalMenu; track item.key) {
+                      <button
+                        type="button"
+                        class="ess-subnav-item"
+                        [class.active]="activePersonalSection === item.key"
+                        (click)="setPersonalSection(item.key)">
+                        <mat-icon class="subnav-icon">{{ item.icon }}</mat-icon>
+                        <span>{{ item.label }}</span>
+                      </button>
+                    }
+                  </div>
+                </div>
+
+                <div class="col-md-9 col-lg-10 ess-detail-pane position-relative">
+                  <div class="d-flex justify-content-end mb-2">
+                    @if (!isEditing) {
+                      <button
+                        type="button"
+                        class="ess-edit-circle-btn"
+                        title="Edit details"
+                        (click)="toggleEdit()">
+                        <mat-icon>edit</mat-icon>
+                      </button>
+                    } @else {
+                      <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="toggleEdit()">
+                          Cancel
+                        </button>
+                        <button type="button" class="btn btn-sm btn-primary" [disabled]="saving" (click)="saveProfileChanges()">
+                          {{ saving ? 'Saving...' : 'Save Changes' }}
+                        </button>
+                      </div>
+                    }
+                  </div>
+
+                  @if (activePersonalSection === 'about') {
+                    <div class="ess-fields-stack">
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">First Name</div>
+                        @if (!isEditing) {
+                          <div class="ess-field-value">{{ profile?.firstName || '-' }}</div>
+                        } @else {
+                          <input class="form-control ess-edit-input" [(ngModel)]="editDraft.firstName" />
+                        }
+                      </div>
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Middle Name (Optional)</div>
+                        @if (!isEditing) {
+                          <div class="ess-field-value">{{ profile?.middleName || '-' }}</div>
+                        } @else {
+                          <input class="form-control ess-edit-input" [(ngModel)]="editDraft.middleName" />
+                        }
+                      </div>
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Last Name</div>
+                        @if (!isEditing) {
+                          <div class="ess-field-value">{{ profile?.lastName || '-' }}</div>
+                        } @else {
+                          <input class="form-control ess-edit-input" [(ngModel)]="editDraft.lastName" />
+                        }
+                      </div>
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Gender</div>
+                        @if (!isEditing) {
+                          <div class="ess-field-value">{{ profile?.gender || '-' }}</div>
+                        } @else {
+                          <select class="form-select ess-edit-input" [(ngModel)]="editDraft.gender">
+                            <option value="">Select</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                          </select>
+                        }
+                      </div>
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Employee Code</div>
+                        <div class="ess-field-value">{{ profile?.employeeCode || '-' }}</div>
+                      </div>
+                    </div>
+                  }
+
+                  @if (activePersonalSection === 'address') {
+                    <div class="ess-fields-stack">
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Current Address</div>
+                        @if (!isEditing) {
+                          <div class="ess-field-value">{{ profile?.address || '-' }}</div>
+                        } @else {
+                          <textarea class="form-control ess-edit-input" rows="2" [(ngModel)]="editDraft.address"></textarea>
+                        }
+                      </div>
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Permanent Address</div>
+                        @if (!isEditing) {
+                          <div class="ess-field-value">{{ profile?.permanentAddress || '-' }}</div>
+                        } @else {
+                          <textarea class="form-control ess-edit-input" rows="2" [(ngModel)]="editDraft.permanentAddress"></textarea>
+                        }
+                      </div>
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Work Location</div>
+                        <div class="ess-field-value">{{ profile?.workLocation || profile?.branchName || '-' }}</div>
+                      </div>
+                    </div>
+                  }
+
+                  @if (activePersonalSection === 'contact') {
+                    <div class="ess-fields-stack">
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Work / Personal Email</div>
+                        <div class="ess-field-value">{{ profile?.email || '-' }}</div>
+                      </div>
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Mobile Number</div>
+                        @if (!isEditing) {
+                          <div class="ess-field-value">{{ profile?.mobileNo || '-' }}</div>
+                        } @else {
+                          <input class="form-control ess-edit-input" [(ngModel)]="editDraft.mobileNo" />
+                        }
+                      </div>
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Emergency Contact Name</div>
+                        @if (!isEditing) {
+                          <div class="ess-field-value">{{ profile?.emergencyContactName || '-' }}</div>
+                        } @else {
+                          <input class="form-control ess-edit-input" [(ngModel)]="editDraft.emergencyContactName" />
+                        }
+                      </div>
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Emergency Contact Number</div>
+                        @if (!isEditing) {
+                          <div class="ess-field-value">{{ profile?.emergencyContactNo || '-' }}</div>
+                        } @else {
+                          <input class="form-control ess-edit-input" [(ngModel)]="editDraft.emergencyContactNo" />
+                        }
+                      </div>
+                    </div>
+                  }
+
+                  @if (activePersonalSection === 'biodata') {
+                    <div class="ess-fields-stack">
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Blood Group</div>
+                        @if (!isEditing) {
+                          <div class="ess-field-value">{{ profile?.bloodGroup || '-' }}</div>
+                        } @else {
+                          <input class="form-control ess-edit-input" [(ngModel)]="editDraft.bloodGroup" />
+                        }
+                      </div>
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">PAN Number</div>
+                        @if (!isEditing) {
+                          <div class="ess-field-value">{{ profile?.panNo || '-' }}</div>
+                        } @else {
+                          <input class="form-control ess-edit-input" [(ngModel)]="editDraft.panNo" />
+                        }
+                      </div>
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Aadhaar Number</div>
+                        @if (!isEditing) {
+                          <div class="ess-field-value">{{ profile?.aadhaarNo || '-' }}</div>
+                        } @else {
+                          <input class="form-control ess-edit-input" [(ngModel)]="editDraft.aadhaarNo" />
+                        }
+                      </div>
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Passport Number</div>
+                        @if (!isEditing) {
+                          <div class="ess-field-value">{{ profile?.passportNo || '-' }}</div>
+                        } @else {
+                          <input class="form-control ess-edit-input" [(ngModel)]="editDraft.passportNo" />
+                        }
+                      </div>
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Driving Licence Number</div>
+                        @if (!isEditing) {
+                          <div class="ess-field-value">{{ profile?.drivingLicenceNo || '-' }}</div>
+                        } @else {
+                          <input class="form-control ess-edit-input" [(ngModel)]="editDraft.drivingLicenceNo" />
+                        }
+                      </div>
+                    </div>
+                  }
+
+                  @if (activePersonalSection === 'dates') {
+                    <div class="ess-fields-stack">
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Date of Birth</div>
+                        @if (!isEditing) {
+                          <div class="ess-field-value">{{ profile?.dateOfBirth ? (profile.dateOfBirth | date:'dd MMM yyyy') : '-' }}</div>
+                        } @else {
+                          <input type="date" class="form-control ess-edit-input" [(ngModel)]="editDraft.dateOfBirth" />
+                        }
+                      </div>
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Date of Joining</div>
+                        <div class="ess-field-value">{{ profile?.joiningDate ? (profile.joiningDate | date:'dd MMM yyyy') : '-' }}</div>
+                      </div>
+                    </div>
+                  }
+
+                  @if (activePersonalSection === 'dependents') {
+                    <div class="ess-fields-stack">
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Emergency Contact / Dependent</div>
+                        <div class="ess-field-value">{{ profile?.emergencyContactName || '-' }}</div>
+                      </div>
+                      <div class="ess-field-row">
+                        <div class="ess-field-label">Dependent Contact Number</div>
+                        <div class="ess-field-value">{{ profile?.emergencyContactNo || '-' }}</div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (activeMainTab === 'work') {
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <div class="ess-fields-stack">
+                    <div class="ess-field-row">
+                      <div class="ess-field-label">Organization</div>
+                      <div class="ess-field-value">{{ profile?.organizationName || '-' }}</div>
+                    </div>
+                    <div class="ess-field-row">
+                      <div class="ess-field-label">Branch</div>
+                      <div class="ess-field-value">{{ profile?.branchName || '-' }}</div>
+                    </div>
+                    <div class="ess-field-row">
+                      <div class="ess-field-label">Department</div>
+                      <div class="ess-field-value">{{ profile?.departmentName || '-' }}</div>
+                    </div>
+                    <div class="ess-field-row">
+                      <div class="ess-field-label">Designation</div>
+                      <div class="ess-field-value">{{ profile?.designationName || '-' }}</div>
+                    </div>
+                    <div class="ess-field-row">
+                      <div class="ess-field-label">Reporting Manager</div>
+                      <div class="ess-field-value">{{ profile?.reportingManagerName || '-' }}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="ess-fields-stack">
+                    <div class="ess-field-row">
+                      <div class="ess-field-label">Employment Type &amp; Status</div>
+                      <div class="ess-field-value">
+                        {{ profile?.employmentType || 'Full Time' }} &bull; {{ profile?.employeeStatus || 'Current employee' }}
+                      </div>
+                    </div>
+                    <div class="ess-field-row">
+                      <div class="ess-field-label">Date of Joining &amp; Tenure</div>
+                      <div class="ess-field-value">
+                        {{ profile?.joiningDate ? (profile.joiningDate | date:'dd MMM yyyy') : '-' }}
+                        @if (tenure) {
+                          <span class="text-muted">({{ tenure }})</span>
+                        }
+                      </div>
+                    </div>
+                    <div class="ess-field-row">
+                      <div class="ess-field-label">Work Location</div>
+                      <div class="ess-field-value">{{ profile?.workLocation || profile?.branchName || '-' }}</div>
+                    </div>
+                    <div class="ess-field-row">
+                      <div class="ess-field-label">Assigned Shift</div>
+                      <div class="ess-field-value">
+                        @if (shift) {
+                          {{ shift.shiftName }} ({{ shift.startTime }} - {{ shift.endTime }})
+                        } @else {
+                          General Shift
+                        }
+                      </div>
+                    </div>
+                    <div class="ess-field-row">
+                      <div class="ess-field-label">GPF / PF Account &amp; PAN</div>
+                      <div class="ess-field-value">
+                        {{ profile?.gpfAccountNo || '-' }}
+                        @if (profile?.panNo) {
+                          &nbsp;|&nbsp; PAN: {{ profile.panNo }}
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (activeMainTab === 'documents') {
+              <div class="row g-4">
+                <!-- Left Vertical Sub-Navigation: Identity / Other -->
+                <div class="col-md-3 col-lg-2">
+                  <div class="ess-subnav">
+                    <button
+                      type="button"
+                      class="ess-subnav-item"
+                      [class.active]="activeDocCategory === 'Identity'"
+                      (click)="setDocCategory('Identity')">
+                      <mat-icon class="subnav-icon">badge</mat-icon>
+                      <span>Identity</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="ess-subnav-item"
+                      [class.active]="activeDocCategory === 'Other'"
+                      (click)="setDocCategory('Other')">
+                      <mat-icon class="subnav-icon">assignment</mat-icon>
+                      <span>Other</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Right Content: Empty ADD state (Image 2) / Form / Saved List + ADD MORE (Image 3) -->
+                <div class="col-md-9 col-lg-10 ess-detail-pane">
+                  @if (showDocForm) {
+                    <div class="ess-doc-upload-panel">
+                      <div class="mb-3" style="max-width: 440px;">
+                        <label class="ess-doc-field-label">
+                          {{ activeDocCategory === 'Identity' ? 'Custom document' : 'Other document type' }}
+                        </label>
+                        <select class="form-select ess-doc-select" [(ngModel)]="selectedDocType">
+                          <option value="">
+                            {{ activeDocCategory === 'Identity' ? 'Select custom document' : 'Select document type' }}
+                          </option>
+                          @for (opt of currentDocTypeOptions; track opt) {
+                            <option [value]="opt">{{ opt }}</option>
+                          }
+                        </select>
+                      </div>
+
+                      <div class="row g-3 mb-3" style="max-width: 440px;">
+                        <div class="col-12">
+                          <label class="ess-doc-field-label">
+                            {{ activeDocCategory === 'Identity' ? 'Document / ID Number' : 'Document Reference / Title' }}
+                          </label>
+                          <input
+                            type="text"
+                            class="form-control"
+                            [(ngModel)]="documentNumber"
+                            placeholder="Enter document number or title" />
+                        </div>
+                        <div class="col-12">
+                          <label class="ess-doc-field-label">Notes / Name as per Document (Optional)</label>
+                          <input
+                            type="text"
+                            class="form-control"
+                            [(ngModel)]="documentNotes"
+                            placeholder="Optional remarks or name on document" />
+                        </div>
+                      </div>
+
+                      <div class="mb-3">
+                        <label class="ess-doc-field-label d-block">Attachments</label>
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                          <label class="ess-attach-box" title="Attach file">
+                            <span class="ess-attach-plus">+</span>
+                            <input
+                              type="file"
+                              accept=".gif,.jpeg,.jpg,.png,.pdf"
+                              hidden
+                              (change)="onDocFileSelected($event)" />
+                          </label>
+                          @if (selectedFile) {
+                            <div class="ess-selected-file-chip">
+                              <mat-icon style="font-size: 16px; width: 16px; height: 16px;">attach_file</mat-icon>
+                              <span>{{ selectedFile.name }}</span>
+                              <button type="button" class="btn-close btn-close-sm ms-2" (click)="selectedFile = null"></button>
+                            </div>
+                          } @else if (editingDocId) {
+                            <span class="text-muted small">Leave empty to keep existing attachment</span>
+                          }
+                        </div>
+                        <div class="ess-doc-note mt-2">
+                          Note:<br />
+                          Supported files: .gif, .jpeg, .jpg, .png and .pdf<br />
+                          Max size: 10MB
+                        </div>
+                      </div>
+
+                      <div class="d-flex gap-2">
+                        <button
+                          type="button"
+                          class="btn ess-doc-save-btn"
+                          [disabled]="uploadingDoc"
+                          (click)="saveDocument()">
+                          {{ uploadingDoc ? 'Saving...' : 'Save' }}
+                        </button>
+                        <button
+                          type="button"
+                          class="btn ess-doc-cancel-btn"
+                          (click)="cancelDocForm()">
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  } @else if (loadingDocs) {
+                    <div class="text-muted py-4">Loading documents...</div>
+                  } @else if (filteredDocuments.length === 0) {
+                    <!-- Empty State with ADD button & illustration (matching Image 2) -->
+                    <div class="row align-items-center py-3">
+                      <div class="col-md-6">
+                        <h4 class="ess-doc-empty-title mb-2">
+                          {{ activeDocCategory === 'Identity' ? 'Identity document details' : 'Other document details' }}
+                        </h4>
+                        <p class="ess-doc-empty-sub mb-4">Add your documents.</p>
+                        <button type="button" class="btn ess-doc-add-btn" (click)="openDocForm()">
+                          ADD
+                        </button>
+                      </div>
+                      <div class="col-md-6 text-center mt-4 mt-md-0">
+                        <svg width="240" height="170" viewBox="0 0 240 170" fill="none" xmlns="http://www.w3.org/2000/svg" class="img-fluid">
+                          <rect x="44" y="106" width="144" height="32" rx="4" transform="rotate(-14 44 106)" fill="#F1F5F9" stroke="#E2E8F0"/>
+                          <rect x="92" y="102" width="12" height="34" rx="2" transform="rotate(-14 92 102)" fill="#EF4444"/>
+                          <path d="M52 54L130 22L208 54L130 86L52 54Z" fill="#EAB308"/>
+                          <path d="M78 65V100C78 108 101 118 130 118C159 118 182 108 182 100V65L130 86L78 65Z" fill="#CA8A04"/>
+                          <line x1="186" y1="63" x2="186" y2="96" stroke="#F8FAFC" stroke-width="3"/>
+                          <circle cx="186" cy="99" r="5" fill="#E2E8F0"/>
+                          <circle cx="38" cy="40" r="3" fill="#93C5FD"/>
+                          <circle cx="212" cy="98" r="3" fill="#FCA5A5"/>
+                          <circle cx="66" cy="148" r="2.5" fill="#86EFAC"/>
+                          <circle cx="200" cy="30" r="2.5" fill="#FDE047"/>
+                        </svg>
+                      </div>
+                    </div>
+                  } @else {
+                    <!-- Saved Documents List + ADD MORE (matching Image 3) -->
+                    <div class="d-flex flex-column gap-4">
+                      @for (doc of filteredDocuments; track doc.id) {
+                        <div class="ess-saved-doc-block pb-4 border-bottom">
+                          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                            <div class="d-flex flex-wrap align-items-center gap-4">
+                              <h5 class="ess-saved-doc-title mb-0">{{ doc.documentType }}</h5>
+                              <button
+                                type="button"
+                                class="btn btn-link p-0 text-decoration-none ess-attachment-link"
+                                (click)="previewDocument(doc.filePath)">
+                                Attachments ({{ doc.fileName }})
+                              </button>
+                            </div>
+                            <div class="d-flex gap-2">
+                              <button
+                                type="button"
+                                class="ess-edit-circle-btn"
+                                title="Edit document"
+                                (click)="editDocument(doc)">
+                                <mat-icon>edit</mat-icon>
+                              </button>
+                              <button
+                                type="button"
+                                class="ess-edit-circle-btn ess-delete-circle-btn"
+                                title="Delete document"
+                                (click)="deleteDocument(doc.id)">
+                                <mat-icon>delete_outline</mat-icon>
+                              </button>
+                            </div>
+                          </div>
+
+                          <div class="ess-fields-stack" style="gap: 12px;">
+                            @if (doc.documentNumber) {
+                              <div class="ess-field-row">
+                                <div class="ess-field-label">Document Number</div>
+                                <div class="ess-field-value">{{ doc.documentNumber }}</div>
+                              </div>
+                            }
+                            @if (doc.notes) {
+                              <div class="ess-field-row">
+                                <div class="ess-field-label">Remarks / Name as per Document</div>
+                                <div class="ess-field-value">{{ doc.notes }}</div>
+                              </div>
+                            }
+                            <div class="ess-field-row">
+                              <div class="ess-field-label">Uploaded File</div>
+                              <div class="ess-field-value">{{ doc.fileName }} ({{ doc.sizeInMb || 0 }} MB)</div>
+                            </div>
+                          </div>
+                        </div>
+                      }
+
+                      <div>
+                        <button type="button" class="btn ess-doc-add-btn" (click)="openDocForm()">
+                          ADD MORE
+                        </button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

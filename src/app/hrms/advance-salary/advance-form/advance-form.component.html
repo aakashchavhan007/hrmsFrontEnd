@@ -1,0 +1,111 @@
+<section class="content">
+    <div class="content-block">
+        <div class="block-header">
+            <!-- Breadcrumbs or header can go here -->
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="body p-4">
+                        
+                        <!-- Header with Go Back Button -->
+                        <div class="d-flex align-items-center mb-4">
+                            <button mat-mini-fab color="primary" class="me-3" (click)="goBack()" matTooltip="Go Back">
+                                <mat-icon>arrow_back</mat-icon>
+                            </button>
+                            <h2 class="mb-0 fw-semibold text-primary font-24">{{ state.title }}</h2>
+                        </div>
+
+                        <!-- Form -->
+                        <form [formGroup]="form" autocomplete="off" (ngSubmit)="save()">
+                            <div class="row">
+                                <!-- Employee Selection -->
+                                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 mb-4">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Select Employee*</mat-label>
+                                        <mat-select formControlName="userId">
+                                            <mat-option>
+                                                <input type="text" placeholder="Search employee..." [(ngModel)]="employeeSearch"
+                                                       (click)="$event.stopPropagation()" (keyup)="filterEmployees()"
+                                                       [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                                            </mat-option>
+                                            @for (emp of filteredEmployees; track emp.id) {
+                                            <mat-option [value]="emp.id">
+                                                {{ emp.name }} ({{ emp.roleName }})
+                                            </mat-option>
+                                            }
+                                        </mat-select>
+                                        @if (form.get('userId')?.hasError('required') && form.get('userId')?.touched) {
+                                        <mat-error>Employee selection is required.</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- Advance Date -->
+                                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 mb-4">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Advance Date*</mat-label>
+                                        <input matInput type="date" formControlName="advanceDate" />
+                                        @if (form.get('advanceDate')?.hasError('required') && form.get('advanceDate')?.touched) {
+                                        <mat-error>Advance Date is required.</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <!-- Advance Amount -->
+                                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 mb-4">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Advance Amount (₹)*</mat-label>
+                                        <input matInput type="number" formControlName="advanceAmount" placeholder="Enter advance amount..." />
+                                        <span matPrefix class="pe-2">₹</span>
+                                        @if (form.get('advanceAmount')?.hasError('required') && form.get('advanceAmount')?.touched) {
+                                        <mat-error>Advance Amount is required.</mat-error>
+                                        }
+                                        @if (form.get('advanceAmount')?.hasError('min') && form.get('advanceAmount')?.touched) {
+                                        <mat-error>Amount must be greater than zero.</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- Reason -->
+                                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 mb-4">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Reason for Advance*</mat-label>
+                                        <input matInput formControlName="reason" placeholder="e.g. Medical emergency, Festival, etc." />
+                                        @if (form.get('reason')?.hasError('required') && form.get('reason')?.touched) {
+                                        <mat-error>Reason is required.</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+                            </div>
+
+                            <!-- Remarks -->
+                            <div class="row">
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 mb-4">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Remarks / Notes</mat-label>
+                                        <textarea matInput formControlName="remarks" rows="3" placeholder="Add additional remarks..."></textarea>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+
+                            <!-- Form Actions -->
+                            <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                                <button mat-flat-button color="primary" type="submit" class="px-4 font-14 py-2" style="border-radius: 6px;">
+                                    Save
+                                </button>
+                                <button mat-flat-button color="warn" type="button" class="px-4 font-14 py-2" style="border-radius: 6px;" (click)="goBack()">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

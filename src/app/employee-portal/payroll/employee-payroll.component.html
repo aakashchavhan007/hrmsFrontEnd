@@ -1,0 +1,349 @@
+<section class="content ess-payroll-section">
+  <div class="content-block">
+    <div class="container-fluid py-3 ess-payroll-container">
+      <!-- Header Banner -->
+      <div class="ess-payroll-banner p-4 mb-4 text-white">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill fw-semibold">
+              Compensation &amp; Tax Summary
+            </span>
+            <h3 class="mb-1 fw-bold text-white">My Payroll, Tax &amp; Payslips</h3>
+            <p class="mb-0 text-white-50">
+              Salary structure, PF/ESI/PT/TDS statutory breakdown, YTD earnings, and downloadable PDF payslips
+            </p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="btn ess-banner-btn"
+              (click)="openBreakdown(currentYearMonth)">
+              <mat-icon class="align-middle me-1" style="font-size: 18px; width: 18px; height: 18px;">receipt_long</mat-icon>
+              Preview Current Month ({{ formatYearMonth(currentYearMonth) }})
+            </button>
+            <button
+              type="button"
+              class="btn ess-banner-btn-outline"
+              [disabled]="downloadingMonth === currentYearMonth"
+              (click)="downloadPayslip(currentYearMonth)">
+              <mat-icon class="align-middle me-1" style="font-size: 18px; width: 18px; height: 18px;">download</mat-icon>
+              {{ downloadingMonth === currentYearMonth ? 'Generating...' : 'Download Current PDF' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      @if (loading) {
+        <div class="ess-panel text-center py-5 text-muted">Loading payroll details...</div>
+      } @else {
+        <!-- YTD & Statutory Summary KPI Cards -->
+        @if (ytdSummary || statutoryBreakdown) {
+          <div class="row g-3 mb-4">
+            <div class="col-md-3 col-sm-6">
+              <div class="ess-kpi-card">
+                <div class="kpi-icon bg-primary bg-opacity-10 text-primary">
+                  <mat-icon>account_balance_wallet</mat-icon>
+                </div>
+                <div>
+                  <div class="kpi-label">Monthly Net Take-Home</div>
+                  <div class="kpi-value">₹{{ (statutoryBreakdown?.monthlyNetTakeHome || 0) | number:'1.0-0' }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <div class="ess-kpi-card">
+                <div class="kpi-icon bg-success bg-opacity-10 text-success">
+                  <mat-icon>trending_up</mat-icon>
+                </div>
+                <div>
+                  <div class="kpi-label">FY {{ ytdSummary?.financialYear }} YTD Gross</div>
+                  <div class="kpi-value">₹{{ (ytdSummary?.ytdGross || 0) | number:'1.0-0' }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <div class="ess-kpi-card">
+                <div class="kpi-icon bg-danger bg-opacity-10 text-danger">
+                  <mat-icon>gavel</mat-icon>
+                </div>
+                <div>
+                  <div class="kpi-label">YTD Deductions &amp; Tax</div>
+                  <div class="kpi-value">₹{{ (ytdSummary?.ytdDeductions || 0) | number:'1.0-0' }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <div class="ess-kpi-card">
+                <div class="kpi-icon bg-info bg-opacity-10 text-info">
+                  <mat-icon>savings</mat-icon>
+                </div>
+                <div>
+                  <div class="kpi-label">Estimated Annual CTC</div>
+                  <div class="kpi-value">₹{{ (statutoryBreakdown?.annualCtc || 0) | number:'1.0-0' }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Salary Structure & Statutory Tax Card -->
+        <div class="ess-panel mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h5 class="fw-bold mb-0">Salary Structure &amp; Statutory Breakdown</h5>
+              <small class="text-muted">Monthly earnings, statutory deductions, employer PF/ESI, and New Regime tax projection</small>
+            </div>
+            @if (employeeInfo?.bankSummary && employeeInfo.bankSummary !== '-') {
+              <span class="badge bg-light text-dark border px-3 py-2">
+                Bank: {{ employeeInfo.bankSummary }} | PAN: {{ employeeInfo.panMasked }}
+              </span>
+            }
+          </div>
+
+          @if (salaryStructure || (statutoryBreakdown?.monthlyBasic || 0) > 0) {
+            <div class="row g-3">
+              <div class="col-lg-4 col-md-6">
+                <div class="border rounded-3 p-3 bg-light-subtle h-100">
+                  <div class="fw-bold text-success mb-2">Monthly Earnings</div>
+                  <div class="d-flex justify-content-between small py-1">
+                    <span>Basic Pay</span>
+                    <strong>₹{{ (salaryStructure?.basicPay || statutoryBreakdown?.monthlyBasic || 0) | number:'1.2-2' }}</strong>
+                  </div>
+                  <div class="d-flex justify-content-between small py-1"><span>HRA</span><span>₹{{ salaryStructure?.hra || 0 | number:'1.2-2' }}</span></div>
+                  <div class="d-flex justify-content-between small py-1"><span>DA</span><span>₹{{ salaryStructure?.da || 0 | number:'1.2-2' }}</span></div>
+                  <div class="d-flex justify-content-between small py-1"><span>Medical Allowance</span><span>₹{{ salaryStructure?.medicalAllowance || 0 | number:'1.2-2' }}</span></div>
+                  <div class="d-flex justify-content-between small py-1"><span>Travel Allowance</span><span>₹{{ salaryStructure?.travelAllowance || 0 | number:'1.2-2' }}</span></div>
+                  <div class="d-flex justify-content-between small py-1"><span>Special / Other</span><span>₹{{ ((salaryStructure?.specialAllowance || 0) + (salaryStructure?.otherAllowance || 0)) | number:'1.2-2' }}</span></div>
+                  <div class="d-flex justify-content-between small pt-2 mt-2 border-top fw-bold">
+                    <span>Monthly Gross</span>
+                    <span class="text-success">₹{{ statutoryBreakdown?.monthlyGross || 0 | number:'1.2-2' }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-4 col-md-6">
+                <div class="border rounded-3 p-3 bg-light-subtle h-100">
+                  <div class="fw-bold text-danger mb-2">Statutory &amp; Tax Deductions</div>
+                  <div class="d-flex justify-content-between small py-1"><span>Provident Fund (EPF)</span><span>₹{{ salaryStructure?.pf || 0 | number:'1.2-2' }}</span></div>
+                  <div class="d-flex justify-content-between small py-1"><span>ESI (0.75%)</span><span>₹{{ salaryStructure?.esi || 0 | number:'1.2-2' }}</span></div>
+                  <div class="d-flex justify-content-between small py-1"><span>Professional Tax (PT)</span><span>₹{{ salaryStructure?.professionalTax || 0 | number:'1.2-2' }}</span></div>
+                  <div class="d-flex justify-content-between small py-1"><span>Income Tax (TDS)</span><span>₹{{ salaryStructure?.tds || 0 | number:'1.2-2' }}</span></div>
+                  <div class="d-flex justify-content-between small py-1"><span>Other Deductions</span><span>₹{{ salaryStructure?.otherDeduction || 0 | number:'1.2-2' }}</span></div>
+                  <div class="d-flex justify-content-between small pt-2 mt-2 border-top fw-bold">
+                    <span>Total Monthly Deductions</span>
+                    <span class="text-danger">₹{{ statutoryBreakdown?.monthlyEmployeeDeductions || 0 | number:'1.2-2' }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-4 col-md-12">
+                <div class="border rounded-3 p-3 bg-primary-subtle bg-opacity-25 h-100">
+                  <div class="fw-bold text-primary mb-2">Employer Contribution &amp; Annual Tax</div>
+                  <div class="d-flex justify-content-between small py-1"><span>Employer EPF (12%)</span><strong>₹{{ statutoryBreakdown?.employerPf || 0 | number:'1.2-2' }}</strong></div>
+                  <div class="d-flex justify-content-between small py-1"><span>Employer ESI (3.25%)</span><span>₹{{ statutoryBreakdown?.employerEsi || 0 | number:'1.2-2' }}</span></div>
+                  <div class="d-flex justify-content-between small py-1"><span>Annual Gross (Est.)</span><span>₹{{ statutoryBreakdown?.annualGross || 0 | number:'1.0-0' }}</span></div>
+                  <div class="d-flex justify-content-between small py-1"><span>New Regime Std. Deduction</span><span>₹{{ statutoryBreakdown?.standardDeduction || 75000 | number:'1.0-0' }}</span></div>
+                  <div class="d-flex justify-content-between small py-1"><span>Est. Annual Tax (TDS Ref.)</span><span>₹{{ statutoryBreakdown?.estimatedAnnualTax || 0 | number:'1.0-0' }}</span></div>
+                  <div class="d-flex justify-content-between small pt-2 mt-2 border-top fw-bold text-primary">
+                    <span>YTD PF / PT / TDS ({{ ytdSummary?.monthsProcessed || 0 }} mo)</span>
+                    <span>₹{{ ((ytdSummary?.ytdPf || 0) + (ytdSummary?.ytdPt || 0) + (ytdSummary?.ytdTds || 0)) | number:'1.0-0' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          } @else {
+            <div class="text-muted small">Salary structure has not been configured yet. Contact HR / Payroll admin.</div>
+          }
+        </div>
+
+        <!-- Salary History & Payslips -->
+        <div class="ess-panel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h5 class="fw-bold mb-0">Monthly Salary History &amp; Payslips</h5>
+              <small class="text-muted">Inspect itemized monthly breakdown or download signed PDF payslips</small>
+            </div>
+          </div>
+
+          @if (salaryHistory.length > 0) {
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Month</th>
+                    <th>Present</th>
+                    <th>Leave</th>
+                    <th>Gross</th>
+                    <th>Deductions</th>
+                    <th>Net Salary</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of salaryHistory; track item.id || item.yearMonth) {
+                    <tr>
+                      <td class="fw-semibold">{{ formatYearMonth(item.yearMonth) }}</td>
+                      <td>{{ item.presentDays ?? 0 }}</td>
+                      <td>{{ item.leaveDays ?? 0 }}</td>
+                      <td>₹{{ item.grossSalary || 0 | number:'1.2-2' }}</td>
+                      <td class="text-danger">₹{{ item.totalDeduction || 0 | number:'1.2-2' }}</td>
+                      <td class="fw-bold text-success">₹{{ item.netSalary || 0 | number:'1.2-2' }}</td>
+                      <td>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                          {{ item.salaryStatus || 'PROCESSED' }}
+                        </span>
+                      </td>
+                      <td class="text-end">
+                        <div class="d-inline-flex gap-2">
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            (click)="openBreakdown(item.yearMonth)">
+                            View Breakdown
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-primary"
+                            [disabled]="downloadingMonth === item.yearMonth"
+                            (click)="downloadPayslip(item.yearMonth)">
+                            {{ downloadingMonth === item.yearMonth ? 'Downloading...' : 'Download PDF' }}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="text-muted small py-3">
+              No processed monthly salary history yet. You can still use <strong>Preview Current Month</strong> above to inspect and download your current month payslip estimate.
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Payslip Breakdown Modal -->
+@if (showSlipModal) {
+  <div class="payslip-modal-backdrop" (click)="closeBreakdown()">
+    <div class="payslip-modal-card" (click)="$event.stopPropagation()">
+      <div class="payslip-modal-header">
+        <div>
+          <h5 class="fw-bold mb-0 text-white">
+            Payslip Breakdown {{ selectedPayslip?.periodLabel ? '— ' + selectedPayslip.periodLabel : '' }}
+          </h5>
+          <small class="text-white-50">
+            {{ selectedPayslip?.employee?.organizationName || 'Spandan Cloud HRMS' }}
+          </small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" (click)="closeBreakdown()"></button>
+      </div>
+
+      <div class="payslip-modal-body">
+        @if (loadingSlip) {
+          <div class="text-center py-5 text-muted">Loading itemized payslip...</div>
+        } @else if (selectedPayslip) {
+          <!-- Employee Grid -->
+          <div class="row g-2 small p-3 rounded-3 bg-light border mb-3">
+            <div class="col-md-6"><strong>Name:</strong> {{ selectedPayslip.employee?.fullName }} ({{ selectedPayslip.employee?.employeeCode }})</div>
+            <div class="col-md-6"><strong>Status:</strong> <span class="badge bg-primary-subtle text-primary">{{ selectedPayslip.salaryStatus }}</span></div>
+            <div class="col-md-6"><strong>Department:</strong> {{ selectedPayslip.employee?.departmentName }}</div>
+            <div class="col-md-6"><strong>Designation:</strong> {{ selectedPayslip.employee?.designationName }}</div>
+            <div class="col-md-6"><strong>Bank / A/C:</strong> {{ selectedPayslip.employee?.bankSummary }}</div>
+            <div class="col-md-6"><strong>PAN:</strong> {{ selectedPayslip.employee?.panMasked }}</div>
+          </div>
+
+          <!-- Attendance Strip -->
+          <div class="d-flex flex-wrap gap-3 small p-2 px-3 rounded-3 border bg-white mb-3">
+            <span><strong>Total Days:</strong> {{ selectedPayslip.attendance?.totalDays }}</span>
+            <span><strong>Paid Days:</strong> {{ selectedPayslip.attendance?.paidDays }}</span>
+            <span class="text-success"><strong>Present:</strong> {{ selectedPayslip.attendance?.presentDays }}</span>
+            <span class="text-primary"><strong>Leave:</strong> {{ selectedPayslip.attendance?.leaveDays }}</span>
+            <span><strong>Week Off:</strong> {{ selectedPayslip.attendance?.weekOffDays }}</span>
+            <span class="text-danger"><strong>Absent/LOP:</strong> {{ selectedPayslip.attendance?.absentDays }}</span>
+          </div>
+
+          <!-- Earnings vs Deductions -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <div class="border rounded-3 overflow-hidden h-100">
+                <div class="px-3 py-2 fw-bold small bg-success-subtle text-success-emphasis">EARNINGS</div>
+                <div class="p-3">
+                  @for (e of selectedPayslip.earnings; track e.label) {
+                    <div class="d-flex justify-content-between small py-1">
+                      <span>{{ e.label }}</span>
+                      <strong>₹{{ e.amount | number:'1.2-2' }}</strong>
+                    </div>
+                  }
+                  <div class="d-flex justify-content-between small pt-2 mt-2 border-top fw-bold">
+                    <span>Gross Earnings</span>
+                    <span class="text-success">₹{{ selectedPayslip.grossEarnings | number:'1.2-2' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="border rounded-3 overflow-hidden h-100">
+                <div class="px-3 py-2 fw-bold small bg-danger-subtle text-danger-emphasis">DEDUCTIONS &amp; STATUTORY</div>
+                <div class="p-3">
+                  @if ((selectedPayslip.deductions?.length || 0) === 0) {
+                    <div class="text-muted small py-2">No deductions applicable.</div>
+                  }
+                  @for (d of selectedPayslip.deductions; track d.label) {
+                    <div class="d-flex justify-content-between small py-1">
+                      <span>{{ d.label }}</span>
+                      <strong>₹{{ d.amount | number:'1.2-2' }}</strong>
+                    </div>
+                  }
+                  <div class="d-flex justify-content-between small pt-2 mt-2 border-top fw-bold">
+                    <span>Total Deductions</span>
+                    <span class="text-danger">₹{{ selectedPayslip.totalDeductions | number:'1.2-2' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Net Pay Box -->
+          <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <div class="small text-success-emphasis fw-bold">NET PAYABLE TAKE-HOME</div>
+              <div class="small text-dark">{{ selectedPayslip.netSalaryInWords }}</div>
+            </div>
+            <div class="fs-4 fw-bold text-success">₹{{ selectedPayslip.netSalary | number:'1.2-2' }}</div>
+          </div>
+
+          <div class="small text-muted d-flex flex-wrap justify-content-between">
+            <span>Employer PF: ₹{{ selectedPayslip.employerPf | number:'1.2-2' }} | Employer ESI: ₹{{ selectedPayslip.employerEsi | number:'1.2-2' }}</span>
+            <span>LOP Deduction: ₹{{ selectedPayslip.attendance?.absentDeduction | number:'1.2-2' }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="payslip-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeBreakdown()">Close</button>
+        @if (selectedPayslip?.yearMonth) {
+          <button
+            type="button"
+            class="btn btn-outline-primary"
+            [disabled]="downloadingMonth === selectedPayslip.yearMonth"
+            (click)="downloadPayslip(selectedPayslip.yearMonth, true)">
+            View PDF
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="downloadingMonth === selectedPayslip.yearMonth"
+            (click)="downloadPayslip(selectedPayslip.yearMonth, false)">
+            {{ downloadingMonth === selectedPayslip.yearMonth ? 'Generating...' : 'Download PDF' }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}

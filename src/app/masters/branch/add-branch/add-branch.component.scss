@@ -1,0 +1,64 @@
+::ng-deep .mat-select-search-input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+}
+
+.time-presets {
+  margin-top: -8px;
+  margin-bottom: 8px;
+}
+
+.time-chip {
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 12px;
+  padding: 1px 8px !important;
+  background-color: #f8f9fa;
+  border-color: #dee2e6;
+  color: #495057;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background-color: #e8f0fe;
+    border-color: #1a73e8;
+    color: #1a73e8;
+  }
+}
+
+.preset-label {
+  font-size: 11px;
+  color: #6c757d;
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+.location-chips {
+  margin-top: -6px;
+  margin-bottom: 8px;
+
+  button {
+    font-size: 11px;
+    border-radius: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+}
+
+.spin-icon {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+input[type="time"] {
+  cursor: pointer;
+}
+

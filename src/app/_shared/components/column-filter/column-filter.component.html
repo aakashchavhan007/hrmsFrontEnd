@@ -1,0 +1,84 @@
+<div class="col-filter-wrapper">
+  <!-- Filter Trigger Icon -->
+  <button
+    type="button"
+    class="col-filter-trigger"
+    [class.active]="hasActiveFilter()"
+    [class.open]="isOpen"
+    cdkOverlayOrigin
+    #trigger="cdkOverlayOrigin"
+    (click)="toggleDropdown($event)"
+    [title]="'Filter by ' + title"
+  >
+    <mat-icon class="funnel-icon">filter_alt</mat-icon>
+    <span class="active-dot" *ngIf="hasActiveFilter()"></span>
+  </button>
+
+  <!-- Dropdown Popover via CDK Overlay (renders in body overlay container so it is NEVER clipped) -->
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="trigger"
+    [cdkConnectedOverlayOpen]="isOpen"
+    [cdkConnectedOverlayHasBackdrop]="true"
+    cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+    [cdkConnectedOverlayPositions]="overlayPositions"
+    [cdkConnectedOverlayPush]="true"
+    [cdkConnectedOverlayFlexibleDimensions]="true"
+    [cdkConnectedOverlayViewportMargin]="8"
+    (backdropClick)="closeDropdown()"
+  >
+    <div class="col-filter-dropdown" (click)="$event.stopPropagation()">
+      <!-- Top Funnel Icon -->
+      <div class="col-filter-top-icon">
+        <mat-icon>filter_alt</mat-icon>
+      </div>
+
+      <!-- Search Input -->
+      <div class="col-filter-search-box">
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          (input)="onSearchChange()"
+          placeholder="Search..."
+          class="col-filter-input"
+          autofocus
+        />
+      </div>
+
+      <!-- Options Container -->
+      <div class="col-filter-list">
+        <!-- (Select All) Item -->
+        <div class="col-filter-item select-all-item" (click)="toggleSelectAll()">
+          <input
+            type="checkbox"
+            [checked]="selectAllChecked"
+            [indeterminate]="selectAllIndeterminate"
+            (click)="$event.stopPropagation()"
+            (change)="onSelectAllCheckboxChange($any($event.target).checked)"
+          />
+          <span class="option-text">(Select All)</span>
+        </div>
+
+        <!-- No Data Message -->
+        <div *ngIf="filteredOptions.length === 0" class="col-filter-no-data">
+          No matches found
+        </div>
+
+        <!-- Individual Options -->
+        <div
+          *ngFor="let opt of filteredOptions"
+          class="col-filter-item"
+          (click)="toggleOption(opt)"
+        >
+          <input
+            type="checkbox"
+            [checked]="!!selectedMap[opt]"
+            (click)="$event.stopPropagation()"
+            (change)="onOptionCheckboxChange(opt, $any($event.target).checked)"
+          />
+          <span class="option-text" [title]="opt">{{ opt }}</span>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</div>

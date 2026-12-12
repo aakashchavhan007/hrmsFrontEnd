@@ -1,0 +1,273 @@
+
+ <!-- <section class="content mypagecontent"> -->
+  
+<!-- </section>  -->
+
+<section class="content">
+      <div class="container-fluid">
+<div class="container-fluid pt-1 panel-box"
+  style="background-color: white;border-radius: 12px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+
+      
+
+
+    <div class="main-container p-0 px-0 mt-1 bg-gray-50 w-full">
+
+
+
+      <form class="register-form m-1" [formGroup]="form">
+        <div class="row">
+        
+          <!-- Organization (ONLY for SUP-ADMIN) -->
+          @if (isSuperAdmin) {
+          <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 ">
+            <mat-form-field appearance="outline" class="example-full-width">
+              <mat-label>Select Organization</mat-label>
+              <mat-select formControlName="organizationId" (selectionChange)="onOrganizationChange()">
+                <mat-option [value]="null">All Organizations</mat-option>
+                @for (org of organizationsList; track org.id) {
+                <mat-option [value]="org.id">
+                  {{ org.organizationName }}
+                </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          }
+
+          @if (isAdminOrSuperAdmin) {
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 ">
+            <mat-form-field appearance="outline" class="example-full-width">
+              <mat-label>Select Branch</mat-label>
+              <mat-select formControlName="branchId" (selectionChange)="onBranchChange($event.value)">
+                <mat-option [value]="null">All Branches</mat-option>
+                <mat-option>
+                  <input type="text" placeholder="Search Branch..." [(ngModel)]="branchSearch"
+                    (click)="$event.stopPropagation()" (keyup)="filterBranchList()"
+                    [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                </mat-option>
+
+                @for (branch of filteredBranchList; track branch.id) {
+                <mat-option [value]="branch.id">
+                  {{ branch.branchName }}
+                </mat-option>
+                }
+              </mat-select>
+
+              @if (form.get('branchId')?.hasError('required') &&
+              form.get('branchId')?.touched) {
+              <mat-error>Branch is required.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          }
+
+          @if (role!=='STAFF') {
+         <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 " >
+  <mat-form-field appearance="outline" class="example-full-width">
+    <mat-label>Select Staff</mat-label>
+    <mat-select formControlName="userId" (selectionChange)=" this.getTableData({ searchParam: null, dropdown: false, page: 0, size: 10, sortBy: 'id', sortDir: 'asc' });">
+      
+      <!-- Search box -->
+      <mat-option>
+        <input type="text"
+               placeholder="Search Staff..."
+               [(ngModel)]="staffSearch"
+               (click)="$event.stopPropagation()"
+               (keyup)="filterStaffList()"
+               [ngModelOptions]="{ standalone: true }"
+               class="mat-select-search-input" />
+      </mat-option>
+
+      <!-- Staff result list -->
+      @for (staff of filteredStaffList; track staff.userId) {
+        <mat-option [value]="staff.userId">
+          {{ staff.fullName }}
+        </mat-option>
+      }
+
+    </mat-select>
+
+    @if (form.get('userId')?.hasError('required') && form.get('userId')?.touched) {
+      <mat-error>Staff is required.</mat-error>
+    }
+  </mat-form-field>
+</div>
+}
+  <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 ">
+    <mat-form-field appearance="outline" class="example-full-width">
+  <mat-label>Status</mat-label>
+  <mat-select formControlName="status" (selectionChange)=" this.getTableData({ searchParam: null, dropdown: false, page: 0, size: 10, sortBy: 'id', sortDir: 'asc' });">
+    <mat-option value="PENDING">PENDING</mat-option>
+    <mat-option value="APPROVED" style="color: green;">APPROVED</mat-option>
+    <mat-option value="REJECT" style="color: red;">REJECT</mat-option>
+    <mat-option value="RECOVERED" style="color: purple;">RECOVERED</mat-option>
+  </mat-select>
+
+  @if (form.get('status')?.hasError('required') && form.get('status')?.touched) {
+    <mat-error>Status is required.</mat-error>
+  }
+</mat-form-field>
+
+  </div>
+
+        </div>
+      </form>
+    </div>
+  </div>
+
+        
+        <div class="main-container p-0 px-0 bg-gray-50 w-full">
+
+            <!-- ========================= HEADER (unchanged) ========================= -->
+            <div class="materialTableHeader">
+                <div class="left">
+                    <ul class="header-buttons-left ms-0">
+                        <li class="tbl-title">
+                            <h2>Expenses</h2>
+                        </li>
+                        <li class="tbl-search-box">
+                            <label for="search-input"><i class="material-icons search-icon">search</i></label>
+                            <input id="search-input" placeholder="Search" type="text" #filter
+                                (keyup)="applyFilter($event)" class="browser-default search-field"
+                                aria-label="Search box">
+                        </li>
+                    </ul>
+                </div>
+                <div class="right">
+                    <div class="right-side-btn">
+
+                        <!-- <button mat-icon-button class="tbl-header-btn col-red" matTooltip="Delete">
+                            <mat-icon>delete_outline</mat-icon>
+                        </button> -->
+
+                        <!-- <app-table-show-hide-column [columnDefinitions]="columnDefinitions"></app-table-show-hide-column> -->
+
+              
+                        <button mat-mini-fab (click)="addNew()" class="tbl-header-btn " matTooltip="Add">
+                            <mat-icon>add</mat-icon>
+                        </button>
+                        <button mat-mini-fab class="tbl-header-btn col-brown ms-2"
+                            (click)="getTableData({ searchParam: null, dropdown: false, page: 0, size: 10, sortBy: 'asc', sortDir: 'id' })"
+                            matTooltip="Refresh">
+                            <mat-icon>refresh</mat-icon>
+                        </button>
+                        <!-- <button mat-icon-button class="tbl-header-btn col-blue" matTooltip="Xlsx Download">
+                            <mat-icon class="material-icons-outlined">file_download</mat-icon>
+                        </button> -->
+                    </div>
+                </div>
+            </div>
+            <!-- ========================= TABLE BODY ========================= -->
+            <div class="w-full p-0 table-container">
+                <div class="table-responsive" style="margin-bottom: -15px;">
+                    <table class="table table-bordered table-hover align-middle text-nowrap">
+                        <thead class="table-light">
+                            <tr>
+                                @for(col of columns;track col){
+
+                                <th [class]="col.css" [style.text-align]="col.align" [style.width]="col.width"
+                                    [style.cursor]="col.sortable ? 'pointer' : 'default'"
+                                    (click)="col.sortable && sortBy(col.key)">
+
+                                    <span class="fw-semibold">{{ col.label }}</span>
+
+                                    <!-- Index column uses currentSort -->
+                                    @if(col.key === 'index' && currentSort['index']){
+                                    <mat-icon class="ms-1" style="font-size: 16px;">
+                                        {{ currentSort['index'] === 'asc' ? 'arrow_upward' : 'arrow_downward' }}
+                                    </mat-icon>
+                                    }
+
+                                    <!-- Head / Comment columns use sortingDirectionFlaf -->
+                                    @if(col.key !== 'index' && col.sortable){
+                                    @if (sortingDirectionFlaf) {
+                                    <mat-icon class="sort-icon">arrow_drop_up</mat-icon>
+                                    } @else {
+                                    <mat-icon class="sort-icon">arrow_drop_down</mat-icon>
+                                    }
+                                    }
+
+                                </th>
+                                }
+                            </tr>
+
+
+                        </thead>
+
+                        <tbody>
+                            @for(row of moduleData.data; track row; let i = $index){
+                            <tr [ngStyle]="{'background-color': selection[i]==true ? 'lightblue' : 'white'}">
+
+                                <td style="text-align: center;">{{ i+1 }}</td>
+                                <td class>{{ row.branchName }}</td>
+                                <td class>{{ row.firstName }} {{row.lastName}}</td>
+                                <!-- <td class>{{ row.mobileNo }}</td> -->
+                                <td class>{{ row.amount }}</td>
+                                <td class>{{ row.staffRemark }}</td>
+                                <td>
+                                  @if (row.status === 'RECOVERED') {
+                                    <span class="badge rounded-pill px-2.5 py-1 font-12 fw-semibold" style="background-color: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe;">
+                                      {{ row.status }}
+                                    </span>
+                                  } @else if (row.status === 'APPROVED' || row.status === 'APPROVE') {
+                                    <span class="badge rounded-pill px-2.5 py-1 font-12 fw-semibold" style="background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;">
+                                      {{ row.status }}
+                                    </span>
+                                  } @else if (row.status === 'PENDING') {
+                                    <span class="badge rounded-pill px-2.5 py-1 font-12 fw-semibold" style="background-color: #fef9c3; color: #a16207; border: 1px solid #fef08a;">
+                                      {{ row.status }}
+                                    </span>
+                                  } @else if (row.status === 'REJECTED' || row.status === 'REJECT' || row.status === 'CANCEL') {
+                                    <span class="badge rounded-pill px-2.5 py-1 font-12 fw-semibold" style="background-color: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5;">
+                                      {{ row.status }}
+                                    </span>
+                                  } @else {
+                                    <span class="badge rounded-pill bg-light text-dark border px-2.5 py-1 font-12 fw-semibold">
+                                      {{ row.status }}
+                                    </span>
+                                  }
+                                </td>
+                                <!-- <td class><mat-slide-toggle style="transform: scale(0.8);"
+                                        [checked]="row.activeFlag === 'Y'"
+                                        (change)="onToggleActive(row, $event.checked)">
+                                    </mat-slide-toggle></td> -->
+                                <td class="text-center">
+                                    @if(!this.selection.includes(true)){
+                                    <button mat-icon-button aria-label="Row actions" (click)="actionTaken(row,'Edit')" matTooltip="View" matTooltipPosition="left">
+                                        <mat-icon style="color: navy;">visibility</mat-icon>
+                                    </button>
+                                    <!-- <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Row actions"
+                                        [id]="'menu-trigger-' + i">
+                                        <mat-icon>more_vert</mat-icon>
+                                    </button> -->
+                                    }
+                                    <mat-menu #menu="matMenu">
+                                        @for(btn of menuButtonList; track btn){
+                                        <button mat-menu-item (click)="actionTaken(row, btn)">
+                                            <mat-icon [ngStyle]="{ color: btn.iconColor }">{{ btn.icon
+                                                }}</mat-icon>
+                                            <span>{{ btn.name }}</span>
+                                        </button>
+                                        }
+                                    </mat-menu>
+                                </td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ========================= PAGINATION (unchanged) ========================= -->
+                <mat-paginator #paginator class="text-nowrap user-select-text" [length]="totalRows"
+                    [pageIndex]="currentPage" [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions"
+                    (page)="pageChanged($event)" showFirstLastButtons aria-label="Select page">
+                </mat-paginator>
+
+                @if(moduleData.data.length == 0 && contentLoaded){
+                <h3>No data available.</h3>
+                }
+            </div>
+        </div>
+    </div>
+</section>

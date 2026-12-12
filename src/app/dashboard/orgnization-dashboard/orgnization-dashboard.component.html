@@ -1,0 +1,518 @@
+<section class="content hrms-dashboard-section">
+  <div class="container-fluid px-2 py-0">
+    <!-- Top Welcome Banner & Role-Based Scope Controls -->
+    <div class="welcome-banner d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 mb-2">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <h2 class="welcome-title mb-0">Welcome To HR & Payroll Management ..!</h2>
+        @if (!isSuperAdmin && (organizationLabel || branchLabel)) {
+          <span class="scope-pill">
+            {{ organizationLabel || 'Organization' }}
+            @if (!isOrgAdmin && branchLabel) {
+              <span> · {{ branchLabel }}</span>
+            }
+          </span>
+        }
+      </div>
+
+      @if (isSuperAdmin || isOrgAdmin) {
+        <div class="dashboard-scope-filters d-flex flex-wrap align-items-center gap-2">
+          @if (isSuperAdmin) {
+            <select
+              class="form-select form-select-sm scope-select"
+              aria-label="Filter dashboard by organization"
+              [value]="selectedOrgId || ''"
+              (change)="onOrganizationFilterChange($any($event.target).value)"
+            >
+              <option value="">All Organizations</option>
+              @for (org of organizationList; track org.id) {
+                <option [value]="org.id">{{ org.organizationName }}</option>
+              }
+            </select>
+          }
+
+          <select
+            class="form-select form-select-sm scope-select"
+            aria-label="Filter dashboard by branch"
+            [value]="selectedBranchId || ''"
+            (change)="onBranchFilterChange($any($event.target).value)"
+          >
+            <option value="">All Branches</option>
+            @for (br of branchList; track br.id) {
+              <option [value]="br.id">{{ br.branchName }}</option>
+            }
+          </select>
+        </div>
+      }
+    </div>
+
+    <!-- 6 Top Metric Cards inside White Panel Card -->
+    <div class="metrics-panel-card mb-3">
+      <div class="row g-3">
+        <!-- Total Employees -->
+        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12">
+          <div class="stat-metric-card bg-stat-blue">
+            <div class="stat-metric-title">TOTAL EMPLOYEES</div>
+            <div class="stat-metric-value">
+              {{ stats.totalEmployees | number }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Employees -->
+        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12">
+          <div class="stat-metric-card bg-stat-green">
+            <div class="stat-metric-title">ACTIVE EMPLOYEES</div>
+            <div class="stat-metric-value">
+              {{ stats.activeEmployees | number }}
+            </div>
+          </div>
+        </div>
+
+        <!-- DDO -->
+        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12">
+          <div class="stat-metric-card bg-stat-cyan">
+            <div class="stat-metric-title">DDO</div>
+            <div class="stat-metric-value">{{ stats.ddoCount | number }}</div>
+          </div>
+        </div>
+
+        <!-- Designations -->
+        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12">
+          <div class="stat-metric-card bg-stat-purple">
+            <div class="stat-metric-title">DESIGNATIONS</div>
+            <div class="stat-metric-value">
+              {{ stats.designationsCount | number }}
+            </div>
+          </div>
+        </div>
+
+        <!-- New Joinings This Month -->
+        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12">
+          <div class="stat-metric-card bg-stat-orange">
+            <div class="stat-metric-title">NEW JOININGS THIS MONTH</div>
+            <div class="stat-metric-value">
+              {{ stats.newJoiningsThisMonth | number }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Retirements This Month -->
+        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12">
+          <div class="stat-metric-card bg-stat-red">
+            <div class="stat-metric-title">RETIREMENTS THIS MONTH</div>
+            <div class="stat-metric-value">
+              {{ stats.retirementsThisMonth | number }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 1: Department-wise Monthly Attendance -->
+    <div class="card hrms-card mb-3">
+      <div class="hrms-card-header d-flex align-items-center gap-2">
+        <span class="header-icon-box">📊</span>
+        <h5 class="mb-0 fw-bold">Department-wise Monthly Attendance</h5>
+      </div>
+
+      <div class="card-body p-3">
+        <!-- Dark Filter Bar -->
+        <div class="dark-filter-bar mb-3">
+          <div class="row g-3 align-items-center">
+            <div class="col-md-6 col-sm-12">
+              <label class="dark-filter-label">Department</label>
+              <select
+                class="form-select dark-select"
+                [value]="selectedDepartment"
+                (change)="onDepartmentChange($any($event.target).value)"
+              >
+                @for (dept of departmentOptions; track dept) {
+                  <option [value]="dept">{{ dept }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-6 col-sm-12">
+              <label class="dark-filter-label">Month</label>
+              <select
+                class="form-select dark-select"
+                [value]="selectedAttendanceMonth"
+                (change)="onAttendanceMonthChange($any($event.target).value)"
+              >
+                @for (m of monthOptions; track m) {
+                  <option [value]="m">{{ m }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attendance Table -->
+        <div class="table-responsive rounded-table-container">
+          <table
+            class="table table-bordered table-hover align-middle mb-0 hrms-table"
+          >
+            <thead class="hrms-table-header">
+              <tr>
+                <th class="text-start ps-3">
+                  <span class="col-icon">👤</span> Employee
+                </th>
+                <th class="text-center">
+                  <span class="col-icon">🏢</span> Department
+                </th>
+                <th class="text-center">
+                  <span class="col-icon">📅</span> Total Days
+                </th>
+                <th class="text-center">
+                  <span class="col-icon">✅</span> Present
+                </th>
+                <th class="text-center">
+                  <span class="col-icon">❌</span> Absent
+                </th>
+                <th class="text-center">
+                  <span class="col-icon">🛋️</span> Full Day Leave
+                </th>
+                <th class="text-center">
+                  <span class="col-icon">🌓</span> Half Day Leave
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (
+                row of paginatedAttendance;
+                track row.employeeId || row.employeeName
+              ) {
+                <tr>
+                  <td class="fw-semibold text-start ps-3 text-dark">
+                    {{ row.employeeName }}
+                  </td>
+                  <td class="text-center text-secondary">
+                    {{ row.departmentName }}
+                  </td>
+                  <td class="text-center fw-bold">{{ row.totalDays }}</td>
+                  <td class="text-center fw-bold text-success">
+                    {{ row.present }}
+                  </td>
+                  <td class="text-center fw-bold text-danger">
+                    {{ row.absent }}
+                  </td>
+                  <td class="text-center fw-semibold text-warning-emphasis">
+                    {{ row.fullDayLeave }}
+                  </td>
+                  <td class="text-center fw-semibold text-info-emphasis">
+                    {{ row.halfDayLeave }}
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" class="text-center py-4 text-muted">
+                    No attendance records found for selected filter.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Bar -->
+        @if (filteredAttendanceList.length > attendancePageSize) {
+          <div
+            class="d-flex justify-content-between align-items-center mt-3 px-2"
+          >
+            <small class="text-muted">
+              Showing {{ (attendancePage - 1) * attendancePageSize + 1 }} to
+              {{
+                attendancePage * attendancePageSize >
+                filteredAttendanceList.length
+                  ? filteredAttendanceList.length
+                  : attendancePage * attendancePageSize
+              }}
+              of {{ filteredAttendanceList.length }} entries
+            </small>
+            <div class="btn-group btn-group-sm">
+              <button
+                class="btn btn-outline-primary"
+                [disabled]="attendancePage === 1"
+                (click)="prevAttendancePage()"
+              >
+                Previous
+              </button>
+              <button class="btn btn-primary" disabled>
+                {{ attendancePage }} / {{ totalAttendancePages }}
+              </button>
+              <button
+                class="btn btn-outline-primary"
+                [disabled]="attendancePage === totalAttendancePages"
+                (click)="nextAttendancePage()"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Section 2: Month-wise Payroll -->
+    <div class="card hrms-card mb-4">
+      <div class="hrms-card-header d-flex align-items-center gap-2">
+        <span class="header-icon-box">💰</span>
+        <h5 class="mb-0 fw-bold">Month-wise Payroll</h5>
+      </div>
+
+      <div class="card-body p-3">
+        <!-- Dark Filter Bar -->
+        <div class="dark-filter-bar mb-3">
+          <div class="row g-3 align-items-center">
+            <div class="col-md-6 col-sm-12">
+              <label class="dark-filter-label">Month</label>
+              <select
+                class="form-select dark-select"
+                [value]="selectedPayrollMonth"
+                (change)="onPayrollMonthChange($any($event.target).value)"
+              >
+                @for (m of monthOptions; track m) {
+                  <option [value]="m">{{ m }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payroll Table -->
+        <div class="table-responsive rounded-table-container">
+          <table
+            class="table table-bordered table-hover align-middle mb-0 hrms-table"
+          >
+            <thead class="hrms-table-header">
+              <tr>
+                <th class="text-start ps-3" style="width: 45%">DDO</th>
+                <th class="text-center" style="width: 30%">
+                  Total Net Payable Amount
+                </th>
+                <th class="text-center" style="width: 25%">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of paginatedPayroll; track row.ddoId || row.ddoName) {
+                <tr>
+                  <td class="fw-semibold text-start ps-3 text-dark">
+                    {{ row.ddoName }}
+                  </td>
+                  <td class="text-center fw-bold font-monospace text-dark">
+                    {{ formatInr(row.totalNetPayable) }}
+                  </td>
+                  <td class="text-center">
+                    <span
+                      class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-1 px-2 py-1 font-11 fw-semibold letter-spacing-1"
+                    >
+                      {{ row.status }}
+                    </span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3" class="text-center py-4 text-muted">
+                    No payroll records found for this month.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Bar -->
+        @if (filteredPayrollList.length > payrollPageSize) {
+          <div
+            class="d-flex justify-content-between align-items-center mt-3 px-2"
+          >
+            <small class="text-muted">
+              Showing {{ (payrollPage - 1) * payrollPageSize + 1 }} to
+              {{
+                payrollPage * payrollPageSize > filteredPayrollList.length
+                  ? filteredPayrollList.length
+                  : payrollPage * payrollPageSize
+              }}
+              of {{ filteredPayrollList.length }} entries
+            </small>
+            <div class="btn-group btn-group-sm">
+              <button
+                class="btn btn-outline-primary"
+                [disabled]="payrollPage === 1"
+                (click)="prevPayrollPage()"
+              >
+                Previous
+              </button>
+              <button class="btn btn-primary" disabled>
+                {{ payrollPage }} / {{ totalPayrollPages }}
+              </button>
+              <button
+                class="btn btn-outline-primary"
+                [disabled]="payrollPage === totalPayrollPages"
+                (click)="nextPayrollPage()"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Section 3: Analytics Charts -->
+    <!-- 1. Monthly Joinings vs Retirements (Line Chart) -->
+    <div class="row g-4 mb-4">
+      <div class="col-xl-12 col-lg-12 col-md-12">
+        <div class="card hrms-card shadow-sm">
+          <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+            <h6 class="text-secondary fw-semibold mb-1 font-13">
+              Monthly Joinings vs Retirements
+            </h6>
+            <h5 class="fw-bold text-dark mb-0 font-16">
+              Monthly Joinings vs Retirements
+            </h5>
+          </div>
+          <div class="card-body p-3">
+            @if (
+              chartsLoaded &&
+              lineChartOptions.series &&
+              lineChartOptions.series.length > 0
+            ) {
+              <apx-chart
+                [series]="lineChartOptions.series!"
+                [chart]="lineChartOptions.chart!"
+                [xaxis]="lineChartOptions.xaxis!"
+                [yaxis]="lineChartOptions.yaxis!"
+                [colors]="lineChartOptions.colors!"
+                [stroke]="lineChartOptions.stroke!"
+                [markers]="lineChartOptions.markers!"
+                [grid]="lineChartOptions.grid!"
+                [legend]="lineChartOptions.legend!"
+                [tooltip]="lineChartOptions.tooltip!"
+                [dataLabels]="lineChartOptions.dataLabels!"
+              >
+              </apx-chart>
+            } @else if (!chartsLoaded) {
+              <div class="text-center py-5 text-muted">
+                <div
+                  class="spinner-border text-primary spinner-border-sm mb-2"
+                  role="status"
+                ></div>
+                <p class="font-12 mb-0">
+                  Loading dynamic joinings & retirements data...
+                </p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Row with Designation-wise Ratio (Pie Chart) & Gender Distribution (Donut Chart) -->
+    <div class="row g-4 mb-4">
+      <!-- Designation-wise Ratio (Pie Chart matching user image) -->
+      <div class="col-xl-6 col-lg-6 col-md-12">
+        <div class="card hrms-card shadow-sm h-100">
+          <div class="card-header bg-white border-bottom-0 pt-3 pb-0 ps-3">
+            <h5 class="fw-semibold text-dark mb-0 font-16">
+              Designation-wise Ratio
+            </h5>
+          </div>
+          <div
+            class="card-body p-3 d-flex justify-content-center align-items-center"
+            style="min-height: 350px"
+          >
+            @if (
+              chartsLoaded &&
+              pieChartOptions.series &&
+              pieChartOptions.series.length > 0
+            ) {
+              <div style="width: 100%; max-width: 480px">
+                <apx-chart
+                  [series]="pieChartOptions.series!"
+                  [chart]="pieChartOptions.chart!"
+                  [labels]="pieChartOptions.labels!"
+                  [colors]="pieChartOptions.colors!"
+                  [stroke]="pieChartOptions.stroke!"
+                  [plotOptions]="pieChartOptions.plotOptions!"
+                  [legend]="pieChartOptions.legend!"
+                  [dataLabels]="pieChartOptions.dataLabels!"
+                  [tooltip]="pieChartOptions.tooltip!"
+                >
+                </apx-chart>
+              </div>
+            } @else if (!chartsLoaded) {
+              <div class="text-center py-5 text-muted">
+                <div
+                  class="spinner-border text-primary spinner-border-sm mb-2"
+                  role="status"
+                ></div>
+                <p class="font-12 mb-0">Loading dynamic designation data...</p>
+              </div>
+            } @else {
+              <div class="text-center text-muted py-5">
+                <i class="fas fa-chart-pie fa-2x mb-2 text-secondary"></i>
+                <p class="mb-0">No designation data available.</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Gender Distribution (Full ring donut chart matching user image) -->
+      <div class="col-xl-6 col-lg-6 col-md-12">
+        <div class="card hrms-card shadow-sm h-100">
+          <div class="card-header bg-white border-bottom-0 pt-3 pb-0 ps-3">
+            <h5 class="fw-semibold text-dark mb-0 font-16">
+              Gender Distribution
+            </h5>
+          </div>
+          <div
+            class="card-body p-3 d-flex justify-content-center align-items-center"
+            style="min-height: 350px"
+          >
+            @if (
+              chartsLoaded &&
+              donutChartOptions.series &&
+              donutChartOptions.series.length > 0
+            ) {
+              <div style="width: 100%; max-width: 450px">
+                <apx-chart
+                  [series]="donutChartOptions.series!"
+                  [chart]="donutChartOptions.chart!"
+                  [labels]="donutChartOptions.labels!"
+                  [colors]="donutChartOptions.colors!"
+                  [stroke]="donutChartOptions.stroke!"
+                  [plotOptions]="donutChartOptions.plotOptions!"
+                  [legend]="donutChartOptions.legend!"
+                  [dataLabels]="donutChartOptions.dataLabels!"
+                  [tooltip]="donutChartOptions.tooltip!"
+                >
+                </apx-chart>
+              </div>
+            } @else if (!chartsLoaded) {
+              <div class="text-center py-5 text-muted">
+                <div
+                  class="spinner-border text-primary spinner-border-sm mb-2"
+                  role="status"
+                ></div>
+                <p class="font-12 mb-0">
+                  Loading dynamic gender distribution...
+                </p>
+              </div>
+            } @else {
+              <div class="text-center text-muted py-5">
+                <i class="fas fa-venus-mars fa-2x mb-2 text-secondary"></i>
+                <p class="mb-0">No gender distribution data available.</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Copyright Footer Bar -->
+  <footer class="hrms-bottom-footer text-center py-2">
+    <span>Copyright 2026@RuddraByte, All Rights Reserved</span>
+  </footer>
+</section>

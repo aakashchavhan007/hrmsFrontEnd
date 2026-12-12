@@ -1,0 +1,182 @@
+<div class="lh-date-picker-wrapper" #pickerContainer>
+  <!-- Trigger Button (Image 1) -->
+  <div
+    class="lh-trigger-box"
+    (click)="togglePicker($event)"
+    [class.active]="isOpen"
+    cdkOverlayOrigin
+    #trigger="cdkOverlayOrigin"
+  >
+    <div class="lh-trigger-content">
+      <span class="lh-trigger-title">{{ title }}</span>
+      <span class="lh-trigger-value">{{ getDisplayLabel() }}</span>
+    </div>
+    <div class="lh-trigger-icon">
+      <mat-icon>calendar_today</mat-icon>
+    </div>
+  </div>
+
+  <!-- Popover / Dropdown via CDK Overlay (renders outside, floating over page like Image 2) -->
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="trigger"
+    [cdkConnectedOverlayOpen]="isOpen"
+    [cdkConnectedOverlayHasBackdrop]="true"
+    cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+    [cdkConnectedOverlayPositions]="overlayPositions"
+    [cdkConnectedOverlayPush]="true"
+    (backdropClick)="closePicker()"
+  >
+    <div class="lh-popover-card" (click)="$event.stopPropagation()">
+    <!-- Left Presets Sidebar -->
+    <div class="lh-presets-sidebar">
+      <button
+        *ngFor="let p of presets"
+        type="button"
+        class="lh-preset-btn"
+        [class.active]="draftPreset === p.key"
+        (click)="selectPreset(p.key)"
+      >
+        {{ p.label }}
+      </button>
+    </div>
+
+    <!-- Right Date & Dual Calendar Panel -->
+    <div class="lh-calendar-panel">
+      <!-- Top Inputs Row -->
+      <div class="lh-inputs-row">
+        <!-- From Date -->
+        <div class="lh-date-input-group">
+          <label class="lh-input-label">From Date</label>
+          <input
+            type="text"
+            class="lh-text-input"
+            [value]="formatInputDate(draftFromDate, fromHour, fromMinute)"
+            readonly
+          />
+          <div class="lh-time-selects">
+            <select [(ngModel)]="fromHour" (ngModelChange)="onTimeChange()" class="lh-select">
+              <option *ngFor="let h of hours" [value]="h">{{ h }}</option>
+            </select>
+            <span class="lh-time-sep">:</span>
+            <select [(ngModel)]="fromMinute" (ngModelChange)="onTimeChange()" class="lh-select">
+              <option *ngFor="let m of minutes" [value]="m">{{ pad(m) }}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- To Date -->
+        <div class="lh-date-input-group">
+          <label class="lh-input-label">To Date</label>
+          <input
+            type="text"
+            class="lh-text-input"
+            [value]="formatInputDate(draftToDate, toHour, toMinute)"
+            readonly
+          />
+          <div class="lh-time-selects">
+            <select [(ngModel)]="toHour" (ngModelChange)="onTimeChange()" class="lh-select">
+              <option *ngFor="let h of hours" [value]="h">{{ h }}</option>
+            </select>
+            <span class="lh-time-sep">:</span>
+            <select [(ngModel)]="toMinute" (ngModelChange)="onTimeChange()" class="lh-select">
+              <option *ngFor="let m of minutes" [value]="m">{{ pad(m) }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual Calendars Row -->
+      <div class="lh-dual-calendars">
+        <!-- Left Calendar (From Month) -->
+        <div class="lh-calendar-box">
+          <div class="lh-cal-header">
+            <select [(ngModel)]="leftMonth" (ngModelChange)="onLeftMonthChange()" class="lh-month-select">
+              <option *ngFor="let m of months; let i = index" [value]="i">{{ m }}</option>
+            </select>
+            <select [(ngModel)]="leftYear" (ngModelChange)="onLeftMonthChange()" class="lh-year-select">
+              <option *ngFor="let y of years" [value]="y">{{ y }}</option>
+            </select>
+          </div>
+
+          <div class="lh-weekdays">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+
+          <div class="lh-days-grid">
+            <div
+              *ngFor="let day of leftCalendarDays"
+              class="lh-day-cell"
+              [class.other-month]="!day.isCurrentMonth"
+              [class.disabled-date]="day.isDisabled"
+              [class.future-date]="day.isFuture"
+              [class.from-date]="day.isFromDate"
+              [class.to-date]="day.isToDate"
+              [class.in-range]="day.isInRange && !day.isFromDate && !day.isToDate"
+              (click)="!day.isDisabled && onLeftDayClick(day)"
+            >
+              <span class="lh-day-num">{{ day.dayNumber }}</span>
+            </div>
+          </div>
+
+          <!-- Centered directly below Left Calendar (LiveHealth Image 1 & 4) -->
+          <div class="lh-cal-bottom-legend">
+            <span>From Date</span>
+            <span class="lh-dot lh-dot-green"></span>
+          </div>
+        </div>
+
+        <!-- Right Calendar (To Month) -->
+        <div class="lh-calendar-box">
+          <div class="lh-cal-header">
+            <select [(ngModel)]="rightMonth" (ngModelChange)="onRightMonthChange()" class="lh-month-select">
+              <option *ngFor="let m of months; let i = index" [value]="i">{{ m }}</option>
+            </select>
+            <select [(ngModel)]="rightYear" (ngModelChange)="onRightMonthChange()" class="lh-year-select">
+              <option *ngFor="let y of years" [value]="y">{{ y }}</option>
+            </select>
+          </div>
+
+          <div class="lh-weekdays">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+
+          <div class="lh-days-grid">
+            <div
+              *ngFor="let day of rightCalendarDays"
+              class="lh-day-cell"
+              [class.other-month]="!day.isCurrentMonth"
+              [class.disabled-date]="day.isDisabled"
+              [class.future-date]="day.isFuture"
+              [class.from-date]="day.isFromDate"
+              [class.to-date]="day.isToDate"
+              [class.in-range]="day.isInRange && !day.isFromDate && !day.isToDate"
+              (click)="!day.isDisabled && onRightDayClick(day)"
+            >
+              <span class="lh-day-num">{{ day.dayNumber }}</span>
+            </div>
+          </div>
+
+          <!-- Centered directly below Right Calendar (LiveHealth Image 1 & 4) -->
+          <div class="lh-cal-bottom-legend">
+            <span>To Date</span>
+            <span class="lh-dot lh-dot-red"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Row: Actions on right (LiveHealth Image 1 & 4) -->
+      <div class="lh-footer-row">
+        <div class="lh-actions ms-auto">
+          <button type="button" class="lh-btn lh-btn-apply" (click)="applySelection()">
+            Apply
+          </button>
+          <button type="button" class="lh-btn lh-btn-cancel" (click)="cancelSelection()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  </ng-template>
+</div>

@@ -1,0 +1,740 @@
+<section class="content">
+    <div class="content-block">
+        <div class="block-header">
+            <!-- Breadcrumb Header -->
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="body p-4">
+                        
+                        <!-- Page Title & Subtitle -->
+                        <div class="text-center mb-3">
+                            <h2 class="mb-1 fw-bold text-primary font-24">Enterprise Attendance Management</h2>
+                            <p class="text-muted font-13 mb-0">Multi-source workforce time-tracking: Manual Register, Excel Bulk Import, AI Face Recognition, and Biometric Thumb Readers</p>
+                        </div>
+
+                        <!-- MNC ATTENDANCE SOURCE PILL SWITCHER -->
+                        <div class="attendance-mode-selector-wrapper mb-4">
+                            <div class="mode-pills-container">
+                                <button type="button" class="mode-pill-btn" 
+                                    [class.active]="activeAttendanceMode === 'manual'"
+                                    (click)="setAttendanceMode('manual')">
+                                    <mat-icon class="pill-icon">calendar_month</mat-icon>
+                                    <span class="pill-text">Manual Sheet</span>
+                                    <span class="pill-badge">Monthly</span>
+                                </button>
+
+                                <button type="button" class="mode-pill-btn" 
+                                    [class.active]="activeAttendanceMode === 'excel'"
+                                    (click)="setAttendanceMode('excel')">
+                                    <mat-icon class="pill-icon">upload_file</mat-icon>
+                                    <span class="pill-text">Excel Upload</span>
+                                    <span class="pill-badge badge-accent">MNC Punch</span>
+                                </button>
+
+                                <button type="button" class="mode-pill-btn" 
+                                    [class.active]="activeAttendanceMode === 'face'"
+                                    (click)="setAttendanceMode('face')">
+                                    <mat-icon class="pill-icon">face</mat-icon>
+                                    <span class="pill-text">Face Recognition</span>
+                                    <span class="pill-status-dot online"></span>
+                                </button>
+
+                                <button type="button" class="mode-pill-btn" 
+                                    [class.active]="activeAttendanceMode === 'thumb'"
+                                    (click)="setAttendanceMode('thumb')">
+                                    <mat-icon class="pill-icon">fingerprint</mat-icon>
+                                    <span class="pill-text">Biometric Thumb</span>
+                                    <span class="pill-status-dot online"></span>
+                                </button>
+
+                                <button type="button" class="mode-pill-btn" 
+                                    [class.active]="activeAttendanceMode === 'regularization'"
+                                    (click)="setAttendanceMode('regularization')">
+                                    <mat-icon class="pill-icon">fact_check</mat-icon>
+                                    <span class="pill-text">Regularization &amp; WFH</span>
+                                    @if (pendingRegCount > 0) {
+                                      <span class="badge bg-danger text-white rounded-pill font-11">{{ pendingRegCount }}</span>
+                                    }
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ============================================================== -->
+                        <!-- MODE 1: MANUAL MONTHLY ATTENDANCE SHEET                        -->
+                        <!-- ============================================================== -->
+                        @if (activeAttendanceMode === 'manual') {
+                        <!-- Filters Card -->
+                        <div class="filters-card p-3 mb-4 rounded-3 d-flex align-items-center flex-wrap gap-2 justify-content-between">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <!-- Organization (ONLY for SUP-ADMIN) -->
+                                @if (isSuperAdmin) {
+                                <mat-form-field appearance="outline" class="filter-select">
+                                    <mat-label>Organization*</mat-label>
+                                    <mat-select [(ngModel)]="selectedOrganizationId" (selectionChange)="onOrganizationChange()">
+                                        <mat-option [value]="null">All Organizations</mat-option>
+                                        @for (org of organizationsList; track org.id) {
+                                        <mat-option [value]="org.id">{{ org.organizationName }}</mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+                                }
+
+                                <!-- Branch -->
+                                <mat-form-field appearance="outline" class="filter-select">
+                                    <mat-label>Branch*</mat-label>
+                                    <mat-select [(ngModel)]="selectedDepartmentId" (selectionChange)="onBranchChange()">
+                                        @if (isAdminOrSuperAdmin) {
+                                        <mat-option [value]="null">All Branches</mat-option>
+                                        }
+                                        @for (dept of departmentsList; track dept.id) {
+                                        <mat-option [value]="dept.id">{{ dept.branchName }}</mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+
+                                <!-- Month -->
+                                <mat-form-field appearance="outline" class="filter-select">
+                                    <mat-label>Month*</mat-label>
+                                    <mat-select [(ngModel)]="selectedMonth">
+                                        @for (m of monthsList; track m.value) {
+                                        <mat-option [value]="m.value">{{ m.label }}</mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+
+                                <!-- Year -->
+                                <mat-form-field appearance="outline" class="filter-select">
+                                    <mat-label>Year*</mat-label>
+                                    <mat-select [(ngModel)]="selectedYear">
+                                        @for (y of yearsList; track y) {
+                                        <mat-option [value]="y">{{ y }}</mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+
+                                <!-- Mark Attendance Bulk dropdown -->
+                                <mat-form-field appearance="outline" class="filter-select">
+                                    <mat-label>Mark Attendance</mat-label>
+                                    <mat-select [(ngModel)]="bulkMark" (selectionChange)="onBulkMarkChange($event)">
+                                        <mat-option value="">-- Select --</mat-option>
+                                        <mat-option value="PR">Mark All Present</mat-option>
+                                        <mat-option value="AB">Mark All Absent</mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+
+                            <!-- Buttons -->
+                            <div class="d-flex gap-2">
+                                <button mat-flat-button class="ok-btn text-white px-4 font-14" (click)="onQueryAttendance(true)">
+                                    OK
+                                </button>
+                                <button mat-flat-button class="save-btn text-white px-4 font-14" (click)="onSave()">
+                                    Save
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Search Box & Shortcuts -->
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+                            <mat-form-field appearance="outline" class="mb-0" style="width: 320px; background: white; border-radius: 4px;">
+                                <mat-icon matPrefix class="text-muted me-2" style="font-size: 20px; width: 20px; height: 20px; vertical-align: middle;">search</mat-icon>
+                                <input matInput placeholder="Search users by name..." [(ngModel)]="searchTerm" (keyup)="applyFilter()" style="font-size: 14px;">
+                            </mat-form-field>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-success-subtle text-success border border-success px-2 py-1 font-12 fw-semibold">PR: Present</span>
+                                <span class="badge bg-primary-subtle text-primary border border-primary px-2 py-1 font-12 fw-semibold">HL: Holiday (PR)</span>
+                                <span class="badge bg-warning-subtle text-warning border border-warning px-2 py-1 font-12 fw-semibold">HD: Half-Day</span>
+                                <span class="badge bg-danger-subtle text-danger border border-danger px-2 py-1 font-12 fw-semibold">AB: Absent</span>
+                                <span class="badge bg-secondary-subtle text-secondary border border-secondary px-2 py-1 font-12 fw-semibold">WO: Week-Off</span>
+                            </div>
+                        </div>
+
+                        <!-- Table Sheet -->
+                        @if (filteredAttendanceList.length > 0) {
+                        <div class="table-responsive border rounded-3 overflow-auto attendance-table-container">
+                            <table class="table table-bordered mb-0 align-middle text-center table-hover">
+                                <thead class="table-light text-secondary font-12 fw-semibold">
+                                    <!-- Row 1: Day Name (Wed, Thu) -->
+                                    <tr>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold first-col" rowspan="2">User Name</th>
+                                        @for (day of dayHeaders; track day.dayNum) {
+                                        <th class="p-2 border-bottom-0" [class.text-danger]="day.isWeekend && !day.isHoliday" [class.text-primary]="day.isHoliday" [title]="day.isHoliday ? (day.holidayName + ' (Holiday)') : ''">
+                                            {{ day.dayName }}
+                                        </th>
+                                        }
+                                    </tr>
+                                    <!-- Row 2: Day Number (1, 2) -->
+                                    <tr>
+                                        @for (day of dayHeaders; track day.dayNum) {
+                                        <th class="p-2 border-top-0 pt-0" [class.text-danger]="day.isWeekend && !day.isHoliday" [class.text-primary]="day.isHoliday" [title]="day.isHoliday ? (day.holidayName + ' (Holiday)') : ''">
+                                            {{ day.dayNum }}
+                                        </th>
+                                        }
+                                    </tr>
+                                </thead>
+
+                                <tbody class="font-13 text-dark">
+                                    @for (row of filteredAttendanceList; track row.userId) {
+                                    <tr>
+                                        <!-- Clickable User Name links to Edit Dialog modal -->
+                                        <td class="px-3 py-2 text-start font-13 fw-semibold text-primary user-link first-col">
+                                            <a href="javascript:void(0)" class="text-decoration-none" (click)="openEditModal(row)">
+                                                {{ row.userName }}
+                                            </a>
+                                        </td>
+                                        
+                                        <!-- Days Cells -->
+                                        @for (day of dayHeaders; track day.dayNum) {
+                                        <td class="p-2 cell-value" [class.weekend-bg]="day.isWeekend">
+                                            @if (getDayValue(row, day.dayNum) === 'PR') {
+                                            <span class="text-success fw-bold">PR</span>
+                                            } @else if (getDayValue(row, day.dayNum) === 'AB') {
+                                            <span class="text-danger fw-bold">AB</span>
+                                            } @else if (getDayValue(row, day.dayNum) === 'HD') {
+                                            <span class="text-warning fw-bold">HD</span>
+                                            } @else if (getDayValue(row, day.dayNum)) {
+                                            <span class="text-magenta fw-bold">{{ getDayValue(row, day.dayNum) }}</span>
+                                            }
+                                        </td>
+                                        }
+                                    </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        } @else {
+                        <!-- Empty State -->
+                        <div class="text-center py-5 text-muted font-15">
+                            <mat-icon style="font-size: 48px; width: 48px; height: 48px;" class="mb-2">event_busy</mat-icon>
+                            <p class="mb-0">No users or attendance records found.</p>
+                        </div>
+                        }
+                        }
+
+                        <!-- ============================================================== -->
+                        <!-- MODE 2: EXCEL BULK IMPORT (MNC IN/OUT PUNCH FORMAT)            -->
+                        <!-- ============================================================== -->
+                        @if (activeAttendanceMode === 'excel') {
+                        <div class="excel-upload-container">
+                            
+                            <!-- Top Action Banner & Template Downloader -->
+                            <div class="excel-hero-banner p-4 rounded-3 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <span class="badge bg-primary-subtle text-primary font-12 fw-bold px-2 py-1">MNC Standard</span>
+                                        <h4 class="mb-0 fw-bold text-dark font-18">Excel Attendance Timesheet Import</h4>
+                                    </div>
+                                    <p class="text-muted font-13 mb-0">Upload monthly biometric punch logs with <strong>Check-In Time</strong>, <strong>Check-Out Time</strong>, and total hours. Our engine automatically calculates Work Duration and Status (PR / HD / AB).</p>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button mat-flat-button class="btn-download-template" (click)="downloadExcelTemplate()">
+                                        <mat-icon class="me-1 font-18">cloud_download</mat-icon>
+                                        Download Standard Excel Template (.xlsx)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Format Specifications Guide Card -->
+                            <div class="format-guide-card p-3 rounded-3 mb-4">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <mat-icon class="text-primary font-20">info</mat-icon>
+                                    <span class="fw-bold font-14 text-dark">Standard Format Specification for Check-In & Check-Out Times:</span>
+                                </div>
+                                <div class="row g-2 font-13 text-secondary">
+                                    <div class="col-md-3 col-sm-6">
+                                        <div class="guide-item p-2 rounded bg-white border">
+                                            <span class="d-block fw-semibold text-dark">1. Employee Code & Name</span>
+                                            <small class="text-muted">e.g. EMP001 / Rahul Mahajan</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-sm-6">
+                                        <div class="guide-item p-2 rounded bg-white border">
+                                            <span class="d-block fw-semibold text-dark">2. Punch Date</span>
+                                            <small class="text-muted">Format: DD-MM-YYYY (e.g. 01-10-2026)</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-sm-6">
+                                        <div class="guide-item p-2 rounded bg-white border">
+                                            <span class="d-block fw-semibold text-dark">3. Check-In & Check-Out</span>
+                                            <small class="text-muted">Format: HH:mm (e.g. 09:15 to 18:30)</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-sm-6">
+                                        <div class="guide-item p-2 rounded bg-white border">
+                                            <span class="d-block fw-semibold text-dark">4. Auto Status Calculation</span>
+                                            <small class="text-muted">&gt;= 8 hrs: PR | &gt;= 4 hrs: HD | &lt; 4 hrs: AB</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- File Drag and Drop Zone -->
+                            <div class="file-dropzone p-5 text-center rounded-3 mb-4"
+                                [class.dragging]="isDraggingFile"
+                                (dragover)="onDragOver($event)"
+                                (dragleave)="onDragLeave($event)"
+                                (drop)="onFileDropped($event)">
+                                <input type="file" #excelInput (change)="onExcelFileSelected($event)" accept=".xlsx, .xls, .csv" style="display: none;">
+                                
+                                <div class="dropzone-icon mb-3">
+                                    <mat-icon style="font-size: 54px; width: 54px; height: 54px;" class="text-primary">cloud_upload</mat-icon>
+                                </div>
+                                
+                                <h5 class="fw-bold text-dark font-16 mb-1">
+                                    {{ selectedExcelFile ? selectedExcelFile.name : 'Drag & drop attendance Excel file here' }}
+                                </h5>
+                                <p class="text-muted font-13 mb-3">Supports Microsoft Excel (.xlsx, .xls) and CSV files</p>
+                                
+                                <div class="d-flex justify-content-center gap-2">
+                                    <button mat-flat-button color="primary" class="px-4" (click)="excelInput.click()">
+                                        <mat-icon class="me-1 font-18">folder_open</mat-icon> Browse Excel File
+                                    </button>
+                                    @if (selectedExcelFile) {
+                                    <button mat-stroked-button color="warn" (click)="clearExcelUpload()">
+                                        <mat-icon class="me-1 font-18">delete</mat-icon> Clear
+                                    </button>
+                                    }
+                                </div>
+
+                                @if (isProcessingExcel) {
+                                <div class="mt-3">
+                                    <mat-progress-bar mode="indeterminate" class="rounded"></mat-progress-bar>
+                                    <span class="font-12 text-muted mt-1 d-block">Parsing attendance records and validating check-in/out times...</span>
+                                </div>
+                                }
+                            </div>
+
+                            <!-- Upload Summary Cards -->
+                            @if (excelPreviewRecords.length > 0) {
+                            <div class="row g-3 mb-4">
+                                <div class="col-lg-2 col-md-4 col-6">
+                                    <div class="stat-card p-3 rounded-3 border bg-white text-center shadow-sm">
+                                        <span class="font-12 fw-semibold text-muted text-uppercase d-block mb-1">Total Rows</span>
+                                        <h3 class="mb-0 fw-bold text-dark font-22">{{ excelSummary.total }}</h3>
+                                    </div>
+                                </div>
+                                <div class="col-lg-2 col-md-4 col-6">
+                                    <div class="stat-card p-3 rounded-3 border bg-white text-center shadow-sm border-start border-4 border-success">
+                                        <span class="font-12 fw-semibold text-success text-uppercase d-block mb-1">Present (PR)</span>
+                                        <h3 class="mb-0 fw-bold text-success font-22">{{ excelSummary.present }}</h3>
+                                    </div>
+                                </div>
+                                <div class="col-lg-2 col-md-4 col-6">
+                                    <div class="stat-card p-3 rounded-3 border bg-white text-center shadow-sm border-start border-4 border-warning">
+                                        <span class="font-12 fw-semibold text-warning text-uppercase d-block mb-1">Half Day (HD)</span>
+                                        <h3 class="mb-0 fw-bold text-warning font-22">{{ excelSummary.halfDay }}</h3>
+                                    </div>
+                                </div>
+                                <div class="col-lg-2 col-md-4 col-6">
+                                    <div class="stat-card p-3 rounded-3 border bg-white text-center shadow-sm border-start border-4 border-danger">
+                                        <span class="font-12 fw-semibold text-danger text-uppercase d-block mb-1">Absent (AB)</span>
+                                        <h3 class="mb-0 fw-bold text-danger font-22">{{ excelSummary.absent }}</h3>
+                                    </div>
+                                </div>
+                                <div class="col-lg-2 col-md-4 col-6">
+                                    <div class="stat-card p-3 rounded-3 border bg-white text-center shadow-sm border-start border-4 border-info">
+                                        <span class="font-12 fw-semibold text-info text-uppercase d-block mb-1">Late Check-Ins</span>
+                                        <h3 class="mb-0 fw-bold text-info font-22">{{ excelSummary.late }}</h3>
+                                    </div>
+                                </div>
+                                <div class="col-lg-2 col-md-4 col-6">
+                                    <div class="stat-card p-3 rounded-3 border bg-white text-center shadow-sm border-start border-4 border-primary">
+                                        <span class="font-12 fw-semibold text-primary text-uppercase d-block mb-1">Valid Matches</span>
+                                        <h3 class="mb-0 fw-bold text-primary font-22">{{ excelSummary.valid }}</h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Preview Table Header Toolbar -->
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <mat-form-field appearance="outline" class="mb-0" style="width: 280px; background: white; border-radius: 4px;">
+                                        <mat-icon matPrefix class="text-muted me-2" style="font-size: 20px; width: 20px; height: 20px; vertical-align: middle;">search</mat-icon>
+                                        <input matInput placeholder="Filter preview rows..." [(ngModel)]="excelSearchTerm" (keyup)="filterExcelPreview()" style="font-size: 13px;">
+                                    </mat-form-field>
+                                    <span class="font-13 text-muted">Showing {{ filteredExcelPreview.length }} of {{ excelPreviewRecords.length }} entries</span>
+                                </div>
+
+                                <div class="d-flex align-items-center gap-2">
+                                    <button mat-flat-button class="btn-apply-grid text-white px-3 font-13" (click)="applyExcelAttendanceToGrid()">
+                                        <mat-icon class="me-1 font-18">playlist_add_check</mat-icon> Apply to Attendance Sheet
+                                    </button>
+                                    <button mat-flat-button class="save-btn text-white px-3 font-13" (click)="directSaveExcelAttendance()">
+                                        <mat-icon class="me-1 font-18">cloud_done</mat-icon> Direct Save to Database
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Parsed Records Table -->
+                            <div class="table-responsive border rounded-3 overflow-auto" style="max-height: 50vh;">
+                                <table class="table table-bordered table-hover mb-0 align-middle font-13 text-center">
+                                    <thead class="table-light font-12 fw-semibold text-secondary">
+                                        <tr>
+                                            <th>#</th>
+                                            <th class="text-start">Employee Name</th>
+                                            <th>Emp Code</th>
+                                            <th>Date</th>
+                                            <th>Shift</th>
+                                            <th>Check-In</th>
+                                            <th>Check-Out</th>
+                                            <th>Total Hours</th>
+                                            <th>Status</th>
+                                            <th>Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (row of filteredExcelPreview; track $index) {
+                                        <tr>
+                                            <td class="text-muted font-12">{{ $index + 1 }}</td>
+                                            <td class="text-start fw-semibold text-dark">
+                                                {{ row.empName }}
+                                                @if (row.matchedUserId) {
+                                                <mat-icon class="text-success ms-1 font-16" matTooltip="Matched with Branch Employee" style="font-size: 16px; width: 16px; height: 16px; vertical-align: sub;">verified</mat-icon>
+                                                }
+                                            </td>
+                                            <td><span class="badge bg-light text-dark border font-11">{{ row.empCode }}</span></td>
+                                            <td class="font-12">{{ row.dateStr }}</td>
+                                            <td class="font-12 text-muted">{{ row.shift }}</td>
+                                            <td>
+                                                <span class="fw-semibold">{{ row.inTime }}</span>
+                                                @if (row.isLate) {
+                                                <span class="badge bg-danger-subtle text-danger ms-1 font-10">Late</span>
+                                                }
+                                            </td>
+                                            <td><span class="fw-semibold">{{ row.outTime }}</span></td>
+                                            <td><span class="badge bg-primary-subtle text-primary font-12 px-2 py-1">{{ row.totalHours }} hrs</span></td>
+                                            <td>
+                                                @if (row.status === 'PR') {
+                                                <span class="badge bg-success text-white px-2 py-1 font-11">PR (Present)</span>
+                                                } @else if (row.status === 'HD') {
+                                                <span class="badge bg-warning text-dark px-2 py-1 font-11">HD (Half Day)</span>
+                                                } @else if (row.status === 'AB') {
+                                                <span class="badge bg-danger text-white px-2 py-1 font-11">AB (Absent)</span>
+                                                } @else {
+                                                <span class="badge bg-secondary text-white px-2 py-1 font-11">{{ row.status }}</span>
+                                                }
+                                            </td>
+                                            <td class="text-muted font-12 text-start">{{ row.remarks }}</td>
+                                        </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            }
+
+                        </div>
+                        }
+
+                        <!-- ============================================================== -->
+                        <!-- MODE 3: FACE RECOGNITION TERMINAL                              -->
+                        <!-- ============================================================== -->
+                        @if (activeAttendanceMode === 'face') {
+                        <div class="device-panel-container">
+                            <!-- Terminal Status Hero -->
+                            <div class="device-hero-card p-4 rounded-3 mb-4 border bg-white shadow-sm">
+                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="device-avatar-box rounded-circle bg-primary-subtle text-primary p-3 d-flex align-items-center justify-content-center">
+                                            <mat-icon style="font-size: 36px; width: 36px; height: 36px;">face</mat-icon>
+                                        </div>
+                                        <div>
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <h4 class="mb-0 fw-bold text-dark font-18">{{ faceDeviceStatus.name }}</h4>
+                                                <span class="badge bg-success-subtle text-success border border-success font-11 px-2 py-1">● {{ faceDeviceStatus.status }}</span>
+                                            </div>
+                                            <p class="text-muted font-13 mb-0">Model: <strong>{{ faceDeviceStatus.model }}</strong> | IP: <code>{{ faceDeviceStatus.ip }}</code> | Location: {{ faceDeviceStatus.location }}</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button mat-flat-button color="primary" class="px-4 py-2" [disabled]="isSyncingFace" (click)="syncFaceAttendance()">
+                                            <mat-icon class="me-1 font-18" [class.spin-anim]="isSyncingFace">sync</mat-icon>
+                                            {{ isSyncingFace ? 'Synchronizing Punches...' : 'Sync Machine Punches' }}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <hr class="my-3 text-muted">
+
+                                <div class="row g-3 text-center font-13">
+                                    <div class="col-md-3 col-6">
+                                        <span class="text-muted d-block">Network Latency</span>
+                                        <span class="fw-bold text-success">{{ faceDeviceStatus.ping }}</span>
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <span class="text-muted d-block">Recognition Accuracy</span>
+                                        <span class="fw-bold text-primary">{{ faceDeviceStatus.accuracy }}</span>
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <span class="text-muted d-block">Last Hardware Sync</span>
+                                        <span class="fw-semibold text-dark">{{ faceDeviceStatus.lastSync }}</span>
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <span class="text-muted d-block">Today Punches</span>
+                                        <span class="fw-bold text-dark font-16">{{ faceDeviceStatus.totalPunchesToday }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Live AI Face Recognition Log Stream -->
+                            <div class="card border rounded-3 p-3 bg-white">
+                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <mat-icon class="text-primary font-20">sensors</mat-icon>
+                                        <h5 class="mb-0 fw-bold font-15 text-dark">Live AI Face Punch Log Stream</h5>
+                                    </div>
+                                    <span class="badge bg-primary text-white font-11 px-2 py-1">Edge Stream Active</span>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0 text-center font-13">
+                                        <thead class="table-light font-12 fw-semibold text-secondary">
+                                            <tr>
+                                                <th>Log ID</th>
+                                                <th class="text-start">Employee Name</th>
+                                                <th>Timestamp</th>
+                                                <th>Direction</th>
+                                                <th>Confidence</th>
+                                                <th>Liveness Sense</th>
+                                                <th>Body Temp</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (log of facePunchLogs; track log.id) {
+                                            <tr>
+                                                <td><code class="font-11">{{ log.id }}</code></td>
+                                                <td class="text-start fw-semibold text-primary">{{ log.employeeName }}</td>
+                                                <td>{{ log.timestamp }}</td>
+                                                <td><span class="badge bg-success-subtle text-success font-11">{{ log.direction }}</span></td>
+                                                <td><span class="badge bg-info-subtle text-info font-11">{{ log.confidence }}</span></td>
+                                                <td class="text-muted font-12">{{ log.liveness }}</td>
+                                                <td><span class="badge bg-light text-dark border font-11">{{ log.temperature }}</span></td>
+                                                <td><span class="badge bg-success font-11">PR (Present)</span></td>
+                                            </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        }
+
+                        <!-- ============================================================== -->
+                        <!-- MODE 4: BIOMETRIC THUMB (FINGERPRINT SCANNER)                  -->
+                        <!-- ============================================================== -->
+                        @if (activeAttendanceMode === 'thumb') {
+                        <div class="device-panel-container">
+                            <!-- Terminal Status Hero -->
+                            <div class="device-hero-card p-4 rounded-3 mb-4 border bg-white shadow-sm">
+                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="device-avatar-box rounded-circle bg-success-subtle text-success p-3 d-flex align-items-center justify-content-center">
+                                            <mat-icon style="font-size: 36px; width: 36px; height: 36px;">fingerprint</mat-icon>
+                                        </div>
+                                        <div>
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <h4 class="mb-0 fw-bold text-dark font-18">{{ thumbDeviceStatus.name }}</h4>
+                                                <span class="badge bg-success-subtle text-success border border-success font-11 px-2 py-1">● {{ thumbDeviceStatus.status }}</span>
+                                            </div>
+                                            <p class="text-muted font-13 mb-0">Model: <strong>{{ thumbDeviceStatus.model }}</strong> | IP: <code>{{ thumbDeviceStatus.ip }}</code> | Location: {{ thumbDeviceStatus.location }}</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button mat-flat-button color="primary" class="px-4 py-2" [disabled]="isSyncingThumb" (click)="syncThumbAttendance()">
+                                            <mat-icon class="me-1 font-18" [class.spin-anim]="isSyncingThumb">sync</mat-icon>
+                                            {{ isSyncingThumb ? 'Synchronizing Punches...' : 'Sync Thumb Machine Punches' }}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <hr class="my-3 text-muted">
+
+                                <div class="row g-3 text-center font-13">
+                                    <div class="col-md-3 col-6">
+                                        <span class="text-muted d-block">Network Latency</span>
+                                        <span class="fw-bold text-success">{{ thumbDeviceStatus.ping }}</span>
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <span class="text-muted d-block">Sensor Specification</span>
+                                        <span class="fw-bold text-primary">{{ thumbDeviceStatus.sensor }}</span>
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <span class="text-muted d-block">Last Sync Time</span>
+                                        <span class="fw-semibold text-dark">{{ thumbDeviceStatus.lastSync }}</span>
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <span class="text-muted d-block">Today Punches</span>
+                                        <span class="fw-bold text-dark font-16">{{ thumbDeviceStatus.totalPunchesToday }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Live Biometric Fingerprint Log Stream -->
+                            <div class="card border rounded-3 p-3 bg-white">
+                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <mat-icon class="text-success font-20">fingerprint</mat-icon>
+                                        <h5 class="mb-0 fw-bold font-15 text-dark">Live Biometric Thumb Punch Stream</h5>
+                                    </div>
+                                    <span class="badge bg-success text-white font-11 px-2 py-1">Hardware Polling 1000ms</span>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0 text-center font-13">
+                                        <thead class="table-light font-12 fw-semibold text-secondary">
+                                            <tr>
+                                                <th>Log ID</th>
+                                                <th class="text-start">Employee Name</th>
+                                                <th>Timestamp</th>
+                                                <th>Direction</th>
+                                                <th>Finger Index</th>
+                                                <th>DPI Quality</th>
+                                                <th>Reader Terminal</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (log of thumbPunchLogs; track log.id) {
+                                            <tr>
+                                                <td><code class="font-11">{{ log.id }}</code></td>
+                                                <td class="text-start fw-semibold text-primary">{{ log.employeeName }}</td>
+                                                <td>{{ log.timestamp }}</td>
+                                                <td><span class="badge bg-success-subtle text-success font-11">{{ log.direction }}</span></td>
+                                                <td><span class="badge bg-light text-dark border font-11">{{ log.finger }}</span></td>
+                                                <td><span class="badge bg-info-subtle text-info font-11">{{ log.qualityScore }}</span></td>
+                                                <td class="text-muted font-12">{{ log.terminal }}</td>
+                                                <td><span class="badge bg-success font-11">PR (Present)</span></td>
+                                            </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        }
+
+                        <!-- ============================================================== -->
+                        <!-- MODE 5: ATTENDANCE REGULARIZATION & WFH APPROVALS              -->
+                        <!-- ============================================================== -->
+                        @if (activeAttendanceMode === 'regularization') {
+                        <div class="card border rounded-3 shadow-sm mb-4">
+                            <div class="card-header bg-light d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 px-4">
+                                <div>
+                                    <h5 class="mb-0 fw-semibold text-dark">Attendance Regularization &amp; WFH Approvals</h5>
+                                    <small class="text-muted">Approving a request automatically marks attendance and recalculates monthly work hours.</small>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <select class="form-select form-select-sm w-auto" [(ngModel)]="regStatusFilter" (change)="loadRegularizations()">
+                                        <option value="PENDING">Pending Requests</option>
+                                        <option value="APPROVED">Approved</option>
+                                        <option value="REJECTED">Rejected</option>
+                                        <option value="ALL">All Requests</option>
+                                    </select>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" (click)="loadRegularizations()">Refresh</button>
+                                </div>
+                            </div>
+                            <div class="card-body p-0">
+                                @if (loadingRegularizations) {
+                                    <div class="text-center py-5 text-muted">Loading regularization requests...</div>
+                                } @else if (regularizationList.length === 0) {
+                                    <div class="text-center py-5 text-muted">No {{ regStatusFilter === 'ALL' ? '' : regStatusFilter.toLowerCase() }} regularization requests found.</div>
+                                } @else {
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-middle mb-0 font-13">
+                                            <thead class="table-light text-secondary font-12">
+                                                <tr>
+                                                    <th class="px-3 py-3">Employee</th>
+                                                    <th class="px-3 py-3">Date</th>
+                                                    <th class="px-3 py-3">Type</th>
+                                                    <th class="px-3 py-3">In / Out</th>
+                                                    <th class="px-3 py-3">Reason</th>
+                                                    <th class="px-3 py-3">Reviewer / Remark</th>
+                                                    <th class="px-3 py-3">Status</th>
+                                                    <th class="px-3 py-3 text-end">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @for (req of regularizationList; track req.id) {
+                                                <tr>
+                                                    <td class="px-3 py-2 fw-semibold">{{ req.employeeName || ('User #' + req.userId) }}</td>
+                                                    <td class="px-3 py-2">{{ req.attendanceDate | date:'dd MMM yyyy' }}</td>
+                                                    <td class="px-3 py-2"><span class="badge bg-light text-dark border">{{ req.requestType?.replace('_', ' ') }}</span></td>
+                                                    <td class="px-3 py-2">{{ req.requestedInTime || '-' }} - {{ req.requestedOutTime || '-' }}</td>
+                                                    <td class="px-3 py-2">{{ req.reason }}</td>
+                                                    <td class="px-3 py-2 small text-muted">
+                                                        {{ req.reviewRemark || (req.reviewedByName ? 'by ' + req.reviewedByName : '-') }}
+                                                    </td>
+                                                    <td class="px-3 py-2">
+                                                        <span class="badge"
+                                                            [ngClass]="req.status === 'APPROVED' ? 'bg-success' : (req.status === 'REJECTED' ? 'bg-danger' : 'bg-warning text-dark')">
+                                                            {{ req.status }}
+                                                        </span>
+                                                    </td>
+                                                    <td class="px-3 py-2 text-end">
+                                                        @if (req.status === 'PENDING') {
+                                                            <div class="d-inline-flex gap-1">
+                                                                <button type="button" class="btn btn-sm btn-success py-1 px-2" (click)="openRegReviewModal(req, 'APPROVED')">
+                                                                    Approve
+                                                                </button>
+                                                                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" (click)="openRegReviewModal(req, 'REJECTED')">
+                                                                    Reject
+                                                                </button>
+                                                            </div>
+                                                        } @else {
+                                                            <span class="text-muted small">-</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        @if (regReviewTarget) {
+                        <div class="modal d-block" tabindex="-1" style="background: rgba(15, 23, 42, 0.45);">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content border-0 shadow-lg rounded-3">
+                                    <div class="modal-header border-bottom">
+                                        <h5 class="modal-title fw-semibold">
+                                            {{ regReviewAction === 'APPROVED' ? 'Approve Regularization' : 'Reject Regularization' }}
+                                        </h5>
+                                        <button type="button" class="btn-close" (click)="closeRegReviewModal()"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p class="small text-muted mb-2">
+                                            Employee: <strong class="text-dark">{{ regReviewTarget.employeeName }}</strong> &bull;
+                                            Date: <strong class="text-dark">{{ regReviewTarget.attendanceDate | date:'dd MMM yyyy' }}</strong>
+                                            ({{ regReviewTarget.requestedInTime }} - {{ regReviewTarget.requestedOutTime }})
+                                        </p>
+                                        <label class="form-label small fw-semibold">
+                                            {{ regReviewAction === 'REJECTED' ? 'Rejection Reason *' : 'Approval Remark (Optional)' }}
+                                        </label>
+                                        <textarea class="form-control" rows="3" [(ngModel)]="regReviewRemark" placeholder="Enter remark..."></textarea>
+                                    </div>
+                                    <div class="modal-footer border-top">
+                                        <button type="button" class="btn btn-outline-secondary" (click)="closeRegReviewModal()" [disabled]="isSubmittingRegReview">Cancel</button>
+                                        <button type="button" class="btn" [ngClass]="regReviewAction === 'APPROVED' ? 'btn-success' : 'btn-danger'" (click)="submitRegReview()" [disabled]="isSubmittingRegReview">
+                                            {{ isSubmittingRegReview ? 'Submitting...' : (regReviewAction === 'APPROVED' ? 'Confirm Approve' : 'Confirm Reject') }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        }
+                        }
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

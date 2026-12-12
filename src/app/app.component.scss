@@ -1,0 +1,86 @@
+/* LiveHealth-style Session Expired / Concurrent Login Modal */
+.session-expired-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.45);
+  z-index: 9999999;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 90px;
+  animation: sessionBackdropFade 0.18s ease-out forwards;
+}
+
+.session-expired-card {
+  background: #ffffff;
+  width: 480px;
+  max-width: calc(100vw - 32px);
+  border-radius: 4px;
+  box-shadow: 0 11px 35px 2px rgba(0, 0, 0, 0.25);
+  padding: 24px 28px 20px 28px;
+  box-sizing: border-box;
+  animation: sessionCardSlide 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.session-expired-message {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  color: #262626;
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.session-expired-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.btn-session-refresh {
+  background-color: #ffffff;
+  color: #2e7d32;
+  border: 1px solid #2e7d32;
+  border-radius: 3px;
+  padding: 6px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.15s ease-in-out;
+  box-shadow: none;
+
+  &:hover {
+    background-color: #f1f8e9;
+    border-color: #1b5e20;
+    color: #1b5e20;
+  }
+
+  &:active {
+    background-color: #2e7d32;
+    color: #ffffff;
+  }
+}
+
+@keyframes sessionBackdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sessionCardSlide {
+  from {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

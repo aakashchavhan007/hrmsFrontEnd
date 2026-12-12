@@ -1,0 +1,191 @@
+@if (isConcurrentLoginStep) {
+  <div class="concurrent-fullpage-wrapper min-vh-100 py-5 px-3">
+    <div class="concurrent-container mx-auto">
+      <div class="text-center mb-4">
+        <div class="brand-badge-modern mb-3 mx-auto">
+          <img src="assets/images/logo3.png" alt="Logo" height="24" />
+          <span class="brand-name">Spandan <span class="text-primary">HRMS</span></span>
+        </div>
+        <h2 class="concurrent-heading mb-2">Active Session Detected</h2>
+        <p class="concurrent-subheading mb-0">
+          Your employee account is active on another device. Terminate the other session to sign in here.
+        </p>
+      </div>
+
+      <div class="active-session-card mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="fw-semibold text-dark d-flex align-items-center gap-2">
+            <mat-icon class="text-primary">desktop_windows</mat-icon>
+            {{ pendingActiveSession?.device || 'Workstation' }}
+          </span>
+          <span class="text-muted small">{{ pendingActiveSession?.browser || 'Browser' }}</span>
+        </div>
+        <div class="text-muted small ps-4">
+          Last active: {{ (pendingActiveSession?.loginTime || pendingActiveSession?.lastLoginTime) | date:'MMM d, y, h:mm a' }}
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-center gap-3 mb-4">
+        <button type="button" class="btn btn-outline-secondary px-4" (click)="cancelConcurrentLogin()" [disabled]="isForceLoggingIn">
+          Keep Previous Session
+        </button>
+        <button type="button" class="btn btn-ess-primary px-4" (click)="confirmForceLogin()" [disabled]="isForceLoggingIn">
+          @if (isForceLoggingIn) {
+            <span>Signing in...</span>
+          } @else {
+            <span>Terminate Other &amp; Login</span>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="ess-login-wrapper container-fluid p-0">
+    <div class="row g-0 min-vh-100">
+      <!-- Left Login Column (SumHR-inspired clean ESS login) -->
+      <div class="col-12 col-md-5 col-lg-4 ess-left-col d-flex flex-column justify-content-between p-4 p-sm-5">
+        <div class="ess-form-box my-auto mx-auto w-100">
+          <!-- Brand Logo -->
+          <div class="text-center mb-4">
+            <div class="ess-brand-lockup d-inline-flex align-items-center gap-2 mb-3">
+              <img src="assets/images/logo3.png" alt="Spandan Cloud" class="ess-logo-img" />
+              <div class="text-start">
+                <div class="ess-brand-title">SPANDAN</div>
+                <div class="ess-brand-sub">HRMS PORTAL</div>
+              </div>
+            </div>
+            <h1 class="ess-heading mb-1">Employee Self-Service</h1>
+            <p class="ess-subheading text-muted mb-0">all-in-one HR platform!</p>
+          </div>
+
+          <!-- Login Form -->
+          <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" autocomplete="off">
+            @if (error) {
+              <div class="alert alert-danger d-flex align-items-start gap-2 py-2 px-3 mb-3 small ess-error-alert" role="alert">
+                <mat-icon class="ess-error-icon">error_outline</mat-icon>
+                <span class="ess-error-text">{{ error }}</span>
+              </div>
+            }
+
+            <div class="mb-3">
+              <label class="ess-label" for="empIdentifier">Email Id / Mobile Number / Employee Code</label>
+              <input
+                id="empIdentifier"
+                type="text"
+                formControlName="identifier"
+                class="form-control ess-input"
+                placeholder="e.g. aakash@company.com or EMP1001"
+                [ngClass]="{ 'is-invalid': submitted && form['identifier'].errors }"
+              />
+              @if (submitted && form['identifier'].errors) {
+                <div class="text-danger small mt-1">
+                  Email Id, Mobile Number, or Employee Code is required
+                </div>
+              }
+            </div>
+
+            <div class="mb-4">
+              <label class="ess-label" for="empPassword">Password</label>
+              <div class="ess-password-wrap position-relative">
+                <input
+                  id="empPassword"
+                  [type]="hide ? 'password' : 'text'"
+                  formControlName="password"
+                  class="form-control ess-input ess-password-input"
+                  placeholder="Enter your password"
+                  [ngClass]="{ 'is-invalid': submitted && form['password'].errors }"
+                />
+                <button
+                  type="button"
+                  class="ess-eye-btn"
+                  (click)="hide = !hide"
+                  tabindex="-1"
+                  [attr.aria-label]="hide ? 'Show password' : 'Hide password'">
+                  <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+              </div>
+              @if (submitted && form['password'].errors) {
+                <div class="text-danger small mt-1">Password is required</div>
+              }
+            </div>
+
+            <button type="submit" class="btn btn-ess-primary w-100 mb-3" [disabled]="isSubmitting">
+              {{ isSubmitting ? 'Logging in...' : 'Login' }}
+            </button>
+
+            <div class="text-center small text-muted mb-3 ess-terms">
+              By logging in, you agree to our
+              <a href="javascript:void(0)" class="ess-link">Terms of Use</a> and
+              <a href="javascript:void(0)" class="ess-link">Privacy Policy</a>
+            </div>
+
+            <div class="text-center small mb-3">
+              <span class="text-muted">Forgot password? </span>
+              <a [routerLink]="['/authentication/forgot-password']" [queryParams]="{ from: 'employee' }" class="ess-link fw-medium">Click here</a>
+            </div>
+
+            <div class="text-center text-muted ess-version mb-3">Version 1.2.6</div>
+
+            <div class="text-center pt-3 border-top">
+              <span class="text-muted small">Are you an HR / Admin?</span>
+              <a routerLink="/authentication/signin" class="ess-link fw-semibold small ms-1">
+                Admin Login &rarr;
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Showcase Column -->
+      <div class="col-md-7 col-lg-8 d-none d-md-flex ess-right-col flex-column justify-content-between position-relative">
+        <div class="ess-right-decor p-5 my-auto">
+          <div class="ess-showcase-card mx-auto">
+            <div class="ess-showcase-pill mb-3">
+              <mat-icon>badge</mat-icon>
+              <span>Employee Self-Service Portal</span>
+            </div>
+            <h2 class="ess-showcase-title mb-3">
+              Your workday, attendance, leaves &amp; payslips in one place.
+            </h2>
+            <p class="text-muted mb-4">
+              Clock in with one click, track monthly attendance, check leave balances, view holiday calendars, and download salary slips anytime.
+            </p>
+            <div class="row g-3">
+              <div class="col-4">
+                <div class="ess-mini-stat">
+                  <mat-icon class="text-primary">person_outline</mat-icon>
+                  <div class="fw-semibold small mt-1">Profile &amp; Bank</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="ess-mini-stat">
+                  <mat-icon class="text-success">schedule</mat-icon>
+                  <div class="fw-semibold small mt-1">Clock-In &amp; Logs</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="ess-mini-stat">
+                  <mat-icon class="text-warning">receipt_long</mat-icon>
+                  <div class="fw-semibold small mt-1">Payslips &amp; Leave</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Quote Banner (matching reference Image 2) -->
+        <div class="ess-quote-banner p-4 p-lg-5">
+          <div class="d-flex align-items-start gap-3">
+            <span class="ess-quote-mark">&ldquo;</span>
+            <div>
+              <p class="ess-quote-text mb-2">
+                &ldquo;Talent wins games, but teamwork and intelligence win championships.&rdquo; - Michael Jordan
+              </p>
+              <div class="ess-quote-sub">Welcome to your HRMS</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

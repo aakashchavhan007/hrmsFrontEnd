@@ -1,0 +1,20 @@
+<div class="file-drop-area">
+  <mat-icon class="upload-icon" fontIcon="attach_file"></mat-icon>
+
+  <span class="mx-2">{{ file ? file.name : ' Drag and drop file here' }}</span>
+  <input class="file-input" type="file">
+  @if(uploadedFilePath){
+<div class="w-100 flex items-center gap-2 mt-2">
+    <!-- ✅ Uploaded: {{ uploadedFilePath }} -->
+     <!-- Option 1: Preview button -->
+      <button mat-raised-button color="primary" (click)="previewFile(uploadedFilePath)">
+        Preview
+      </button>
+
+      <!-- Option 2: Hyperlink style -->
+      <!-- <a href="javascript:void(0)" (click)="previewFile(uploadedFilePath)">
+        Preview
+      </a> -->
+  </div>
+  }
+</div>

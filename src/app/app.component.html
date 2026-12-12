@@ -1,0 +1,18 @@
+<app-page-loader></app-page-loader>
+<router-outlet></router-outlet>
+<app-shared-loader [isLoading]="isLoading"></app-shared-loader>
+
+@if (isSessionExpired) {
+  <div class="session-expired-backdrop" (click)="$event.stopPropagation()">
+    <div class="session-expired-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="session-expired-message">
+        {{ sessionExpiredMessage }}
+      </div>
+      <div class="session-expired-actions">
+        <button type="button" class="btn-session-refresh" (click)="onRefreshSession()">
+          Refresh
+        </button>
+      </div>
+    </div>
+  </div>
+}

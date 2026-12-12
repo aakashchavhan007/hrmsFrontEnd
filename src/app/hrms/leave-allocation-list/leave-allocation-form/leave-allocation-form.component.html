@@ -1,0 +1,156 @@
+<section class="content">
+    <div class="content-block">
+        <div class="block-header">
+            <!-- Header with Back Arrow -->
+            <div class="d-flex align-items-center mb-3">
+                <button mat-icon-button (click)="onBack()" aria-label="Go back">
+                    <mat-icon>arrow_back</mat-icon>
+                </button>
+                <h4 class="mb-0 fw-semibold text-dark ms-2">{{ isEditMode ? 'Edit Leave Allocation' : 'Add Leave Allocation' }}</h4>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="body p-4">
+                        
+                        <fieldset class="border p-3 rounded-3 mb-4">
+                            <legend class="float-none w-auto px-2 text-primary font-14 fw-semibold">Leave Allocation</legend>
+                            
+                            <form [formGroup]="form" class="row">
+                                <!-- Branch -->
+                                <div class="col-md-3 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Branch*</mat-label>
+                                        <mat-select formControlName="branchId">
+                                            @for(dept of departmentsList; track dept.id) {
+                                            <mat-option [value]="dept.id">{{ dept.branchName }}</mat-option>
+                                            }
+                                        </mat-select>
+                                        @if (form.get('branchId')?.hasError('required') && form.get('branchId')?.touched) {
+                                        <mat-error>Branch is required.</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- Designation -->
+                                <div class="col-md-3 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Designation*</mat-label>
+                                        <mat-select formControlName="designationId">
+                                            @for(desig of designationsList; track desig.value) {
+                                            <mat-option [value]="desig.value">{{ desig.label }}</mat-option>
+                                            }
+                                        </mat-select>
+                                        @if (form.get('designationId')?.hasError('required') && form.get('designationId')?.touched) {
+                                        <mat-error>Designation is required.</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- Employee -->
+                                <div class="col-md-3 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Employee*</mat-label>
+                                        <mat-select formControlName="userId">
+                                            @for(emp of filteredEmployees; track emp.userId) {
+                                            <mat-option [value]="emp.userId">{{ emp.name }}</mat-option>
+                                            }
+                                        </mat-select>
+                                        @if (form.get('userId')?.hasError('required') && form.get('userId')?.touched) {
+                                        <mat-error>Employee is required.</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- Year -->
+                                <div class="col-md-3 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Year*</mat-label>
+                                        <mat-select formControlName="year">
+                                            @for(y of yearsList; track y) {
+                                            <mat-option [value]="y">{{ y }}</mat-option>
+                                            }
+                                        </mat-select>
+                                        @if (form.get('year')?.hasError('required') && form.get('year')?.touched) {
+                                        <mat-error>Year is required.</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+                            </form>
+                        </fieldset>
+
+                        <!-- Leaves Allocation Table Grid -->
+                        <div class="table-responsive border rounded-3 mb-4">
+                            <table class="table mb-0 align-middle">
+                                <thead class="table-light text-secondary font-13 fw-semibold">
+                                    <tr>
+                                        <th class="px-3 py-3" style="width: 250px;">Leave Type</th>
+                                        <th class="px-3 py-3" style="width: 150px;">Carry Forward</th>
+                                        <th class="px-3 py-3" style="width: 150px;">Credit</th>
+                                        <th class="px-3 py-3" style="width: 150px;">Total Allocated</th>
+                                        <th class="px-3 py-3" style="width: 150px;">Used</th>
+                                        <th class="px-3 py-3" style="width: 150px;">Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for(row of allocationsTable; track row; let i = $index) {
+                                    <tr>
+                                        <td class="px-3 py-2 fw-semibold text-secondary font-13">{{ row.leaveTypeName }}</td>
+                                        
+                                        <!-- Carry Forward Input -->
+                                        <td class="px-3 py-2">
+                                            <input type="number" class="form-control text-center py-2" [(ngModel)]="row.pendingLeaves" (ngModelChange)="onRowValueChange(row)" min="0">
+                                        </td>
+                                        
+                                        <!-- Credit Input -->
+                                        <td class="px-3 py-2">
+                                            <input type="number" class="form-control text-center py-2" [(ngModel)]="row.creditLeaves" (ngModelChange)="onRowValueChange(row)" min="0">
+                                        </td>
+                                        
+                                        <!-- Total Allocated (calculated read-only) -->
+                                        <td class="px-3 py-2">
+                                            <input type="number" class="form-control text-center py-2 bg-light border-0" [value]="row.totalAllocated" readonly>
+                                        </td>
+                                        
+                                        <!-- Used Input -->
+                                        <td class="px-3 py-2">
+                                            <input type="number" class="form-control text-center py-2" [(ngModel)]="row.usedLeaves" (ngModelChange)="onRowValueChange(row)" min="0">
+                                        </td>
+                                        
+                                        <!-- Balance (calculated read-only) -->
+                                        <td class="px-3 py-2">
+                                            <input type="number" class="form-control text-center py-2 bg-light border-0" [value]="row.unUsedLeaves" readonly>
+                                        </td>
+                                    </tr>
+                                    }
+                                    
+                                    <!-- Total row -->
+                                    <tr class="table-light fw-bold font-13 border-top-2 text-secondary">
+                                        <td class="px-3 py-3 text-center">Total</td>
+                                        <td class="px-3 py-3 text-center">{{ totalPending }}</td>
+                                        <td class="px-3 py-3 text-center">{{ totalCredit }}</td>
+                                        <td class="px-3 py-3 text-center">{{ totalAllocated }}</td>
+                                        <td class="px-3 py-3 text-center">{{ totalUsed }}</td>
+                                        <td class="px-3 py-3 text-center">{{ totalUnused }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Action Button -->
+                        <div class="row mt-4">
+                            <div class="col-md-12">
+                                <button mat-flat-button color="primary" class="w-100 py-3 save-btn text-white" (click)="onSave()">
+                                    Save
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

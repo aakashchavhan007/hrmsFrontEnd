@@ -1,0 +1,215 @@
+.shift-assign-page {
+  font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: 16px 0 32px;
+
+  .page-top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+
+    .header-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #eff6ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1a1a;
+      letter-spacing: -0.2px;
+    }
+
+    .add-btn {
+      background-color: #0b5ed7;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(11, 94, 215, 0.25);
+      transition: all 0.2s ease-in-out;
+
+      .plus-icon {
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      &:hover {
+        background-color: #094eb5;
+        box-shadow: 0 4px 8px rgba(11, 94, 215, 0.35);
+        transform: translateY(-1px);
+      }
+    }
+  }
+
+  .search-bar-row {
+    margin-bottom: 20px;
+
+    .search-input-box {
+      width: 340px;
+
+      .search-input {
+        width: 100%;
+        padding: 8px 14px;
+        font-size: 14px;
+        color: #212529;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        outline: none;
+        transition: all 0.2s;
+
+        &:focus {
+          border-color: #0b5ed7;
+          box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.12);
+        }
+      }
+    }
+  }
+
+  .table-card {
+    background: #ffffff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+
+    .assign-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+
+      thead {
+        tr {
+          background-color: #f8fafc;
+          border-bottom: 1px solid #e2e8f0;
+
+          th {
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            text-align: left;
+            white-space: nowrap;
+
+            &.col-sr {
+              width: 70px;
+              text-align: center;
+            }
+
+            &.col-actions {
+              width: 130px;
+              text-align: center;
+            }
+          }
+        }
+      }
+
+      tbody {
+        tr {
+          border-bottom: 1px solid #f1f5f9;
+          transition: background-color 0.15s ease-in-out;
+
+          &:hover {
+            background-color: #f8fafc;
+          }
+
+          td {
+            padding: 12px 16px;
+            vertical-align: middle;
+
+            &.col-sr {
+              text-align: center;
+              color: #64748b;
+            }
+
+            &.col-actions {
+              text-align: center;
+            }
+          }
+        }
+      }
+    }
+
+    .action-cell-content {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+
+      .custom-toggle-switch {
+        position: relative;
+        width: 38px;
+        height: 22px;
+        background-color: #cbd5e1;
+        border: none;
+        border-radius: 20px;
+        padding: 2px;
+        cursor: pointer;
+        transition: background-color 0.25s ease-in-out;
+
+        &.active {
+          background-color: #10b981;
+
+          .toggle-knob {
+            transform: translateX(16px);
+            background-color: #ffffff;
+          }
+        }
+
+        .toggle-knob {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 18px;
+          height: 18px;
+          background-color: #ffffff;
+          border-radius: 50%;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+          transition: transform 0.25s ease-in-out;
+
+          .check-mark {
+            font-size: 11px;
+            font-weight: 800;
+            color: #10b981;
+          }
+        }
+      }
+
+      .edit-icon-btn {
+        background: none;
+        border: none;
+        padding: 4px;
+        cursor: pointer;
+        color: #3b82f6;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        transition: all 0.2s;
+
+        mat-icon {
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+        }
+
+        &:hover {
+          background-color: #eff6ff;
+          color: #1d4ed8;
+        }
+      }
+    }
+  }
+}

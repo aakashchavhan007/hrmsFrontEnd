@@ -1,0 +1,170 @@
+<div class="dialog-container">
+    <!-- Header -->
+    <div class="dialog-header d-flex justify-content-between align-items-center p-3 bg-light border-bottom">
+        <h3 class="mb-0 fw-semibold text-primary font-18">Edit User Attendance</h3>
+        <button mat-icon-button (click)="onClose()">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <!-- Body -->
+    <div class="dialog-body p-4">
+        <!-- Details & Mark dropdown -->
+        <div class="row align-items-center mb-4">
+            <div class="col-md-8">
+                <div class="mb-2">
+                    <span class="fw-bold text-dark font-14">User Name:</span>
+                    <span class="ms-2 font-14 text-secondary fw-semibold">{{ userName }}</span>
+                </div>
+                <div>
+                    <span class="fw-bold text-dark font-14">Attendance Date:</span>
+                    <span class="ms-2 font-14 text-secondary fw-semibold">{{ yearMonthLabel }}</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <mat-form-field appearance="outline" class="w-100 mb-0">
+                    <mat-label>Mark Attendance</mat-label>
+                    <mat-select [(ngModel)]="bulkMark" (selectionChange)="onBulkMarkChange($event)">
+                        <mat-option value="">-- Select --</mat-option>
+                        <mat-option value="PR">Mark All Present</mat-option>
+                        <mat-option value="AB">Mark All Absent</mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+        </div>
+
+        <!-- Dynamic Grid of Tables -->
+        <div class="attendance-tables-wrapper mb-4">
+            <!-- Table 1: Days 1 to 15 -->
+            <div class="table-responsive border rounded mb-4">
+                <table class="table table-bordered mb-0 align-middle text-center attendance-edit-table">
+                    <thead>
+                        <!-- Row 1: Day Name -->
+                        <tr class="table-light font-12 fw-bold text-secondary">
+                            @for (day of row1Days; track day.dayNum) {
+                            <th class="p-2 border-bottom-0" [class.text-danger]="day.isWeekend">
+                                {{ day.dayName }}
+                            </th>
+                            }
+                        </tr>
+                        <!-- Row 2: Day Number -->
+                        <tr class="table-light font-13 fw-semibold text-dark">
+                            @for (day of row1Days; track day.dayNum) {
+                            <th class="p-2 border-top-0 pt-0" [class.text-danger]="day.isWeekend">
+                                {{ padDay(day.dayNum) }}{{ day.isWeekend ? ' *' : '' }}
+                            </th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Row 3: Action Checkboxes -->
+                        <tr>
+                            @for (day of row1Days; track day.dayNum) {
+                            <td class="p-2 align-middle cell-body" [class.weekend-bg]="day.isWeekend">
+                                @if (day.isWeekend) {
+                                    <div class="d-flex justify-content-center">
+                                        <input #cbHolidayRow1 type="checkbox" class="form-check-input cursor-pointer" style="width: 18px; height: 18px;" 
+                                            [checked]="isHolidayChecked(day.dayNum)"
+                                            (change)="onHolidayToggle(day.dayNum, cbHolidayRow1.checked)">
+                                    </div>
+                                    @if (!isHolidayChecked(day.dayNum)) {
+                                        <div class="mt-2 border-top pt-2 d-flex align-items-center justify-content-center gap-1">
+                                            <input #cbPresentHolidayRow1 type="checkbox" class="form-check-input cursor-pointer" style="width: 16px; height: 16px;" 
+                                                [checked]="isPresentChecked(day.dayNum)"
+                                                (change)="onPresentToggle(day.dayNum, cbPresentHolidayRow1.checked)">
+                                            <span class="fw-bold font-12" [class.text-success]="isPresentChecked(day.dayNum)" [class.text-danger]="!isPresentChecked(day.dayNum)">
+                                                {{ isPresentChecked(day.dayNum) ? 'PR' : 'AB' }}
+                                            </span>
+                                        </div>
+                                    }
+                                } @else {
+                                    <div class="d-flex align-items-center justify-content-center gap-1">
+                                        <input #cbPresentRow1 type="checkbox" class="form-check-input cursor-pointer" style="width: 16px; height: 16px;" 
+                                            [checked]="isPresentChecked(day.dayNum)"
+                                            (change)="onPresentToggle(day.dayNum, cbPresentRow1.checked)">
+                                        <span class="fw-bold font-12" [class.text-success]="isPresentChecked(day.dayNum)" [class.text-danger]="!isPresentChecked(day.dayNum)">
+                                            {{ isPresentChecked(day.dayNum) ? 'PR' : 'AB' }}
+                                        </span>
+                                    </div>
+                                }
+                            </td>
+                            }
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Table 2: Days 16 to end of month -->
+            <div class="table-responsive border rounded">
+                <table class="table table-bordered mb-0 align-middle text-center attendance-edit-table">
+                    <thead>
+                        <!-- Row 1: Day Name -->
+                        <tr class="table-light font-12 fw-bold text-secondary">
+                            @for (day of row2Days; track day.dayNum) {
+                            <th class="p-2 border-bottom-0" [class.text-danger]="day.isWeekend">
+                                {{ day.dayName }}
+                            </th>
+                            }
+                        </tr>
+                        <!-- Row 2: Day Number -->
+                        <tr class="table-light font-13 fw-semibold text-dark">
+                            @for (day of row2Days; track day.dayNum) {
+                            <th class="p-2 border-top-0 pt-0" [class.text-danger]="day.isWeekend">
+                                {{ padDay(day.dayNum) }}{{ day.isWeekend ? ' *' : '' }}
+                            </th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Row 3: Action Checkboxes -->
+                        <tr>
+                            @for (day of row2Days; track day.dayNum) {
+                            <td class="p-2 align-middle cell-body" [class.weekend-bg]="day.isWeekend">
+                                @if (day.isWeekend) {
+                                    <div class="d-flex justify-content-center">
+                                        <input #cbHolidayRow2 type="checkbox" class="form-check-input cursor-pointer" style="width: 18px; height: 18px;" 
+                                            [checked]="isHolidayChecked(day.dayNum)"
+                                            (change)="onHolidayToggle(day.dayNum, cbHolidayRow2.checked)">
+                                    </div>
+                                    @if (!isHolidayChecked(day.dayNum)) {
+                                        <div class="mt-2 border-top pt-2 d-flex align-items-center justify-content-center gap-1">
+                                            <input #cbPresentHolidayRow2 type="checkbox" class="form-check-input cursor-pointer" style="width: 16px; height: 16px;" 
+                                                [checked]="isPresentChecked(day.dayNum)"
+                                                (change)="onPresentToggle(day.dayNum, cbPresentHolidayRow2.checked)">
+                                            <span class="fw-bold font-12" [class.text-success]="isPresentChecked(day.dayNum)" [class.text-danger]="!isPresentChecked(day.dayNum)">
+                                                {{ isPresentChecked(day.dayNum) ? 'PR' : 'AB' }}
+                                            </span>
+                                        </div>
+                                    }
+                                } @else {
+                                    <div class="d-flex align-items-center justify-content-center gap-1">
+                                        <input #cbPresentRow2 type="checkbox" class="form-check-input cursor-pointer" style="width: 16px; height: 16px;" 
+                                            [checked]="isPresentChecked(day.dayNum)"
+                                            (change)="onPresentToggle(day.dayNum, cbPresentRow2.checked)">
+                                        <span class="fw-bold font-12" [class.text-success]="isPresentChecked(day.dayNum)" [class.text-danger]="!isPresentChecked(day.dayNum)">
+                                            {{ isPresentChecked(day.dayNum) ? 'PR' : 'AB' }}
+                                        </span>
+                                    </div>
+                                }
+                            </td>
+                            }
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Note -->
+        <p class="font-12 fw-bold text-dark mb-4">Note: Uncheck * to make holiday a working day.</p>
+
+        <!-- Footer Actions -->
+        <div class="d-flex justify-content-end gap-2">
+            <button mat-flat-button class="save-dialog-btn text-white px-4 py-2 font-14" (click)="onSave()">
+                Save
+            </button>
+            <button mat-flat-button class="clear-dialog-btn text-white px-4 py-2 font-14" (click)="onClear()">
+                Clear
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,235 @@
+<section class="content">
+  <div class="card m-4 p-3">
+    <h4 class="pb-1">
+      <button mat-icon-button (click)="goBack('NO')" aria-label="Example icon button with a vertical three dot icon">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <span>{{ id ? 'Update' : 'Add' }} Staff</span>
+    </h4>
+
+    <form [formGroup]="initialForm">
+      <div class="row">
+        <div class="col-md-6">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>First Name</mat-label>
+            <input matInput formControlName="firstName" />
+            @if (initialForm.get('firstName')?.hasError('required')) {
+            <mat-error>First name is required</mat-error>
+            } @else if (initialForm.get('firstName')?.hasError('pattern')) {
+            <mat-error>Only alphabets allowed</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-6">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Last Name</mat-label>
+            <input matInput formControlName="lastName" />
+            @if (initialForm.get('lastName')?.hasError('required')) {
+            <mat-error>Last name is required</mat-error>
+            } @else if (initialForm.get('lastName')?.hasError('pattern')) {
+            <mat-error>Only alphabets allowed</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-6">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Email</mat-label>
+            <input matInput formControlName="email" />
+            @if (i['email'].hasError('required')) {
+            <mat-error>Email is required</mat-error>
+            }
+            @if (i['email'].hasError('email')) {
+            <mat-error>Invalid email</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-6">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Mobile Number</mat-label>
+            <input matInput formControlName="mobileNo" maxlength="10" inputmode="numeric" pattern="[0-9]*" (keypress)="
+        ($event.charCode >= 48 && $event.charCode <= 57) ? true : $event.preventDefault()
+      " placeholder="Enter mobile number" />
+
+            @if (i['mobileNo'].hasError('required')) {
+            <mat-error>Mobile is required</mat-error>
+            }
+            @if (i['mobileNo'].hasError('pattern')) {
+            <mat-error>Must be 10 digits</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+      </div>
+
+      <div class="mb-2">
+        @if (!showFullForm) {
+        <button mat-raised-button color="primary" (click)="sendOtp()" [disabled]="disableSendOtp">
+          Send OTP
+        </button>
+        }
+        @if (showFullForm) {
+        <button mat-raised-button color="accent" (click)="editInitialForm()">
+          Edit Initial Details
+        </button>
+        }
+        @if (errorMessage) {
+        <div class="text-danger text-center d-flex justify-content-center">
+          {{ errorMessage }}
+        </div>
+        }
+      </div>
+    </form>
+
+    @if (showFullForm) {
+    <form [formGroup]="fullForm" (ngSubmit)="submitFullForm()">
+      <h3 class="mt-4">Complete Registration</h3>
+      <div class="row">
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Middle Name</mat-label>
+            <input matInput formControlName="middleName" />
+            @if (f['middleName'].hasError('required')) {
+            <mat-error>Required</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="example-full-width">
+            <mat-label>Select Organization</mat-label>
+            <mat-select formControlName="organizationId" (selectionChange)="getBranchList()">
+              <mat-option>
+                <input type="text" placeholder="Search organization..." [(ngModel)]="userSearch"
+                  (click)="$event.stopPropagation()" (keyup)="filterOrganizationList()"
+                  [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+              </mat-option>
+
+              @for (organization of filteredOrganizationList; track organization) {
+              <mat-option [value]="organization.id">
+                {{ organization.organizationName }}
+              </mat-option>
+              }
+            </mat-select>
+
+            @if (fullForm.get('organizationId')?.hasError('required') &&
+            fullForm.get('organizationId')?.touched) {
+            <mat-error>Organization is required.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="example-full-width">
+            <mat-label>Select Branch</mat-label>
+            <mat-select formControlName="branchId">
+              <mat-option>
+                <input type="text" placeholder="Search Branch..." [(ngModel)]="branchSearch"
+                  (click)="$event.stopPropagation()" (keyup)="filterBranchList()" [ngModelOptions]="{standalone: true}"
+                  class="mat-select-search-input" />
+              </mat-option>
+
+              @for (branch of filteredBranchList; track branch) {
+              <mat-option [value]="branch.id">
+                {{ branch.branchName }}
+              </mat-option>
+              }
+            </mat-select>
+
+            @if (fullForm.get('branchId')?.hasError('required') &&
+            fullForm.get('branchId')?.touched) {
+            <mat-error>Branch is required.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+
+
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Date of Birth</mat-label>
+            <input matInput formControlName="dateOfBirth" type="date" />
+            @if (f['dateOfBirth'].hasError('required')) {
+            <mat-error>Required</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Gender</mat-label>
+            <mat-select formControlName="gender">
+              <mat-option value="Male">Male</mat-option>
+              <mat-option value="Female">Female</mat-option>
+            </mat-select>
+            @if (f['gender'].hasError('required')) {
+            <mat-error>Required</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-6">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Address</mat-label>
+            <input matInput formControlName="address" />
+            @if (f['address'].hasError('required')) {
+            <mat-error>Required</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-6">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Pincode</mat-label>
+            <input matInput formControlName="pincode" />
+            @if (f['pincode'].hasError('pattern')) {
+            <mat-error>Invalid Pincode</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-6">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Username</mat-label>
+            <input matInput formControlName="username" />
+            @if (f['username'].hasError('required')) {
+            <mat-error>Required</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-6">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Password</mat-label>
+            <input matInput formControlName="password" type="password" />
+            @if (f['password'].hasError('minlength')) {
+            <mat-error>Min 6 characters</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-6">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>OTP</mat-label>
+            <input matInput formControlName="otp" />
+            @if (f['otp'].hasError('required')) {
+            <mat-error>Required</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </div>
+
+      <button mat-raised-button color="primary" type="submit" [disabled]="isRegisteredDisabled">
+        {{ id ? 'Update' : 'Register' }}
+      </button>
+      @if (errorMessage2) {
+      <div class="text-danger text-center d-flex justify-content-center">
+        {{ errorMessage2 }}
+      </div>
+      }
+    </form>
+    }
+  </div>
+</section>

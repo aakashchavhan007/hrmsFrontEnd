@@ -1,0 +1,240 @@
+<section class="content mypagecontent">
+    <div class="container-fluid pt-2"
+        style="background-color: white;border-radius: 12px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+
+        <div class="main-container p-0 px-0 bg-gray-50 w-full">
+            <h4 class="pb-1">
+                <button mat-icon-button (click)="goBack('NO')" aria-label="Back">
+                    <mat-icon>chevron_left</mat-icon>
+                </button>
+                <span>{{ state.title }} Branch Subscription
+                </span>
+            </h4>
+
+            <form class="register-form m-1" [formGroup]="form">
+                <div class="row">
+
+<div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-2">
+<app-dynamic-field
+  [config]="fields.fullName"
+  [control]="control('fullName')">
+</app-dynamic-field>
+
+
+  </div>
+
+<div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-2">
+                    
+          <app-google-dropdown
+    formControlName="organizationId"
+    [config]="organizationDropdown">
+</app-google-dropdown>
+</div>
+
+
+
+<div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-2">
+<app-google-dropdown
+   formControlName="branchId"
+   type="branch"
+   [params]="branchParams">
+</app-google-dropdown>
+
+
+
+</div>
+
+
+                   
+
+                  
+
+               <!-- Full Name -->
+                    <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-2">
+                        <mat-form-field appearance="outline" class="example-full-width">
+                            <mat-label>Enter Coupon Code</mat-label>
+                            <input matInput formControlName="cCode" (input)="checkCouponCode($event.target)" />
+                            @if (form.get('cCode')?.hasError('required') && form.get('cCode')?.touched) {
+                            <mat-error>First Name is required.</mat-error>
+                            }
+                            @if (form.get('cCode')?.hasError('pattern') && form.get('cCode')?.touched) {
+                            <mat-error>Only alphabets and spaces are allowed.</mat-error>
+                            }
+                        </mat-form-field>
+                    </div>
+
+  @if(form.get('couponAmount')?.value>0){
+                    <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-2">
+                        <mat-form-field appearance="outline" class="example-full-width">
+                            <mat-label>Coupon Amount</mat-label>
+                            <input matInput formControlName="couponAmount" />
+                            @if (form.get('couponAmount')?.hasError('required') && form.get('couponAmount')?.touched) {
+                            <mat-error>Coupon Amount is required.</mat-error>
+                            }
+                            @if (form.get('couponAmount')?.hasError('pattern') && form.get('couponAmount')?.touched) {
+                            <mat-error>Only alphabets and spaces are allowed.</mat-error>
+                            }
+                        </mat-form-field>
+                    </div>
+}
+
+
+
+<div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+  <mat-form-field appearance="outline" class="w-100">
+    <mat-label>Activation Date</mat-label>
+
+    <input
+      matInput
+      [matDatepicker]="activationPicker"
+      formControlName="activationDateTime"
+      [min]="minStartDateDate">
+
+    <mat-datepicker-toggle matSuffix [for]="activationPicker"></mat-datepicker-toggle>
+    <mat-datepicker #activationPicker></mat-datepicker>
+
+    @if (form.get('activationDateTime')?.hasError('required') &&
+         form.get('activationDateTime')?.touched) {
+      <mat-error>Activation Date is required.</mat-error>
+    }
+  </mat-form-field>
+</div>
+
+<div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+  <mat-form-field appearance="outline" class="w-100">
+    <mat-label>Expiry Date</mat-label>
+
+    <input
+      matInput
+      [matDatepicker]="expiryPicker"
+      formControlName="expiryDateTime"
+      [min]="form.get('activationDateTime')?.value">
+
+    <mat-datepicker-toggle matSuffix [for]="expiryPicker"></mat-datepicker-toggle>
+    <mat-datepicker #expiryPicker></mat-datepicker>
+
+    @if (form.get('expiryDateTime')?.hasError('required') &&
+         form.get('expiryDateTime')?.touched) {
+      <mat-error>Expiry Date is required.</mat-error>
+    }
+
+    @if (form.hasError('endBeforeStart')) {
+      <mat-error>Expiry Date must be greater than Start Date.</mat-error>
+    }
+  </mat-form-field>
+</div>
+
+
+<div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+  <mat-form-field appearance="outline" class="w-100">
+    
+    <mat-label>Purchase Amount</mat-label>
+
+    <!-- Currency Prefix -->
+    <span matTextPrefix>₹&nbsp;</span>
+
+  <input
+  matInput
+  type="number"
+  formControlName="purchaseAmount"
+  (wheel)="$event.preventDefault()">
+
+
+    <!-- Optional hint -->
+    <!-- <mat-hint>Enter amount in INR</mat-hint> -->
+
+    @if (form.get('purchaseAmount')?.hasError('required') &&
+         form.get('purchaseAmount')?.touched) {
+      <mat-error>Purchase Amount is required.</mat-error>
+    }
+
+    @if (form.get('purchaseAmount')?.hasError('min')) {
+      <mat-error>Amount must be greater than 0.</mat-error>
+    }
+
+  </mat-form-field>
+</div>
+
+<div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+  <mat-form-field appearance="outline" class="w-100">
+    
+    <mat-label>Discount Amount</mat-label>
+
+    <!-- Currency Prefix -->
+    <span matTextPrefix>₹&nbsp;</span>
+
+  <input
+  matInput
+  type="number"
+  formControlName="totalDiscount"
+  (wheel)="$event.preventDefault()">
+
+
+    <!-- Optional hint -->
+    <!-- <mat-hint>Enter amount in INR</mat-hint> -->
+
+    @if (form.get('totalDiscount')?.hasError('required') &&
+         form.get('totalDiscount')?.touched) {
+      <mat-error>Discount Amount is required.</mat-error>
+    }
+
+    @if (form.get('totalDiscount')?.hasError('min')) {
+      <mat-error>Amount must be greater than 0.</mat-error>
+    }
+
+  </mat-form-field>
+</div>
+
+
+
+<div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+<app-google-dropdown   formControlName="planId" [config]="planDropdown"></app-google-dropdown>
+</div>
+
+
+
+
+<div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+<app-google-dropdown  formControlName="referedBy"  [config]="referedByDropdown"></app-google-dropdown>
+</div>
+
+
+<div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+<app-google-dropdown
+  formControlName="planExpiryReminder"
+  [config]="planReminderDropdown">
+</app-google-dropdown>
+
+</div>
+
+<div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+<app-google-dropdown  formControlName="remaingPaymentReminder"   [config]="paymentReminderDropdown"  ></app-google-dropdown>
+</div>
+
+<div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+<app-google-dropdown   formControlName="status" [config]="statusDropdown"></app-google-dropdown>
+</div>
+
+                </div>
+                <!-- Actions -->
+                <div class="row">
+                    <div class="col-xl-12 mb-3">
+                        <!-- [disabled]="!form.valid" -->
+                        <button class="btn-space"  mat-raised-button color="primary"
+                            (click)="saveState()">
+                            Submit
+                        </button>
+                        <button type="button" mat-raised-button color="warn" (click)="goBack('YES')">Cancel</button>
+                    </div>
+                    @if(errorMessage && errorMessage != ''){
+                    <div class="col-xl-12 mb-3">
+                        <div class="alert alert-danger text-center mb-0" role="alert">
+                            {{ errorMessage }}
+                        </div>
+                    </div>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

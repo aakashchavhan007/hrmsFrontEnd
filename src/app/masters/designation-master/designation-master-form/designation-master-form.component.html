@@ -1,0 +1,109 @@
+<section class="content mypagecontent">
+  <div class="container-fluid pt-2" style="background-color: white; border-radius: 12px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+    <div class="main-container p-0 px-0 bg-gray-50 w-full">
+      <h4 class="pb-1">
+        <button mat-icon-button (click)="goBack('NO')" aria-label="Back">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <span>{{ state.title }} Designation</span>
+      </h4>
+
+      <form class="register-form m-1" [formGroup]="form">
+        <div class="row">
+          <!-- Organization Dropdown -->
+          <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 mb-2">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Select Organization *</mat-label>
+              <mat-select formControlName="organizationId" (selectionChange)="onOrganizationChange($event.value)">
+                <mat-option>
+                  <input type="text" placeholder="Search organization..." [(ngModel)]="orgSearch"
+                    (click)="$event.stopPropagation()" (keyup)="filterOrganizationList()"
+                    [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                </mat-option>
+                @for (org of filteredOrganizationList; track org.id) {
+                  <mat-option [value]="org.id">{{ org.organizationName }}</mat-option>
+                }
+              </mat-select>
+              <mat-error *ngIf="form.get('organizationId')?.hasError('required')">
+                Organization is <strong>required</strong>
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <!-- Department Dropdown -->
+          <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 mb-2">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Select Department *</mat-label>
+              <mat-select formControlName="departmentId">
+                <mat-option>
+                  <input type="text" placeholder="Search department..." [(ngModel)]="deptSearch"
+                    (click)="$event.stopPropagation()" (keyup)="filterDepartmentList()"
+                    [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                </mat-option>
+                @for (dept of filteredDepartmentList; track dept.id) {
+                  <mat-option [value]="dept.id">{{ dept.department }}</mat-option>
+                }
+              </mat-select>
+              <mat-error *ngIf="form.get('departmentId')?.hasError('required')">
+                Department is <strong>required</strong>
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <!-- Designation Name -->
+          <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 mb-2">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Designation Name *</mat-label>
+              <input matInput formControlName="designation" placeholder="e.g. Commissioner / Assistant Officer" />
+              <mat-error *ngIf="form.get('designation')?.hasError('required')">
+                Designation Name is <strong>required</strong>
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <!-- Designation (Marathi) -->
+          <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 mb-2">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Designation (Marathi)</mat-label>
+              <input matInput formControlName="designationMr" placeholder="उदा. आयुक्त / साहाय्यक अधिकारी" />
+            </mat-form-field>
+          </div>
+
+          <!-- Hierarchy Level / Order -->
+          <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 mb-2">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Hierarchy Level / Order</mat-label>
+              <input matInput type="number" formControlName="hierarchyNo" placeholder="e.g. 1, 2, 3" />
+            </mat-form-field>
+          </div>
+
+          <!-- Description -->
+          <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 mb-2">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Description</mat-label>
+              <input matInput formControlName="description" placeholder="Designation description..." />
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="row mt-2">
+          <div class="col-xl-12 mb-3">
+            <button class="btn-space" [disabled]="!form.valid" mat-raised-button color="primary" (click)="saveState()">
+              Submit
+            </button>
+            <button type="button" mat-raised-button color="warn" (click)="goBack('YES')">Cancel</button>
+          </div>
+          @if(errorMessage && errorMessage != '') {
+          <div class="col-xl-12 mb-3">
+            <div class="alert alert-danger text-center mb-0" role="alert">
+              {{ errorMessage }}
+            </div>
+          </div>
+          }
+        </div>
+      </form>
+
+    </div>
+  </div>
+</section>

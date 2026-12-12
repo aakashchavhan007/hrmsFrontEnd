@@ -1,0 +1,136 @@
+<div class="dialog-container">
+    <!-- ========================= HEADER ========================= -->
+    <div class="dialog-header d-flex justify-content-between align-items-center px-4 py-3 border-bottom">
+        <h4 class="mb-0 fw-semibold text-dark">{{ isEditMode ? 'Edit Leave Type' : 'Add Leave Type' }}</h4>
+        <button mat-icon-button (click)="onClose()" aria-label="Close dialog">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <!-- ========================= CONTENT ========================= -->
+    <mat-dialog-content class="px-4 py-4">
+        <form [formGroup]="form" class="leave-type-form">
+            <div class="row">
+                <!-- Leave Type Name (In English) -->
+                <div class="col-md-6 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Leave Type Name(In English)</mat-label>
+                        <input matInput formControlName="leaveTypeName" placeholder="e.g. PATERNITY LEAVE">
+                        @if (form.get('leaveTypeName')?.hasError('required') && form.get('leaveTypeName')?.touched) {
+                        <mat-error>English name is required.</mat-error>
+                        }
+                        @if (form.get('leaveTypeName')?.hasError('pattern') && form.get('leaveTypeName')?.touched) {
+                        <mat-error>Only alphabets and spaces are allowed.</mat-error>
+                        }
+                    </mat-form-field>
+                </div>
+
+                <!-- Leave Type Name (In Marathi) -->
+                <div class="col-md-6 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Leave Type Name(In Marathi)</mat-label>
+                        <input matInput formControlName="leaveTypeNameMr" placeholder="उदा. पितृत्वाची रजा">
+                        @if (form.get('leaveTypeNameMr')?.hasError('required') && form.get('leaveTypeNameMr')?.touched) {
+                        <mat-error>Marathi name is required.</mat-error>
+                        }
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Leave Type Code -->
+                <div class="col-md-6 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Leave Type Code</mat-label>
+                        <input matInput formControlName="shortCode" placeholder="e.g. PTL">
+                        @if (form.get('shortCode')?.hasError('required') && form.get('shortCode')?.touched) {
+                        <mat-error>Leave Type Code is required.</mat-error>
+                        }
+                    </mat-form-field>
+                </div>
+
+                <!-- Creditable -->
+                <div class="col-md-6 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Creditable</mat-label>
+                        <mat-select formControlName="creditable">
+                            <mat-option value="Y">Y</mat-option>
+                            <mat-option value="N">N</mat-option>
+                        </mat-select>
+                        @if (form.get('creditable')?.hasError('required') && form.get('creditable')?.touched) {
+                        <mat-error>Creditable choice is required.</mat-error>
+                        }
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Leave Credit -->
+                <div class="col-md-6 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Leave Credit</mat-label>
+                        <input matInput type="number" formControlName="creditLeaves" placeholder="e.g. 10">
+                        @if (form.get('creditLeaves')?.hasError('required') && form.get('creditLeaves')?.touched) {
+                        <mat-error>Leave Credit is required.</mat-error>
+                        }
+                        @if (form.get('creditLeaves')?.hasError('min') && form.get('creditLeaves')?.touched) {
+                        <mat-error>Credit must be a positive number.</mat-error>
+                        }
+                    </mat-form-field>
+                </div>
+
+                <!-- Carry Forward -->
+                <div class="col-md-6 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Carry Forward</mat-label>
+                        <mat-select formControlName="carryForward">
+                            <mat-option value="Y">Y</mat-option>
+                            <mat-option value="N">N</mat-option>
+                        </mat-select>
+                        @if (form.get('carryForward')?.hasError('required') && form.get('carryForward')?.touched) {
+                        <mat-error>Carry Forward choice is required.</mat-error>
+                        }
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <div class="row align-items-center">
+                <!-- Select Applicable Designation -->
+                <div class="col-md-6 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Select Applicable Designation</mat-label>
+                        <mat-select formControlName="applicableDesignationId" multiple>
+                            @for(desig of designationsList; track desig.value) {
+                            <mat-option [value]="desig.value">{{ desig.label }}</mat-option>
+                            }
+                        </mat-select>
+                        @if (form.get('applicableDesignationId')?.hasError('required') && form.get('applicableDesignationId')?.touched) {
+                        <mat-error>Designation is required.</mat-error>
+                        }
+                    </mat-form-field>
+                </div>
+
+                <!-- Leave Credit Type Radio group -->
+                <div class="col-md-6 mb-3">
+                    <div class="d-flex flex-column">
+                        <span class="text-muted mb-2 font-14">Leave Credit Type *</span>
+                        <mat-radio-group formControlName="leaveCreditType" class="d-flex gap-4">
+                            <mat-radio-button value="Yearly">Yearly</mat-radio-button>
+                            <mat-radio-button value="Half-Yearly">Half-Yearly</mat-radio-button>
+                        </mat-radio-group>
+                        @if (form.get('leaveCreditType')?.hasError('required') && form.get('leaveCreditType')?.touched) {
+                        <span class="text-danger mt-1 font-12">Leave Credit Type is required.</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </form>
+    </mat-dialog-content>
+
+    <!-- ========================= ACTIONS ========================= -->
+    <mat-dialog-actions class="px-4 pb-4 pt-0 border-top-0 justify-content-center">
+        <button mat-flat-button color="primary" class="save-btn text-white w-100 py-3" (click)="onSave()">
+            Save
+        </button>
+    </mat-dialog-actions>
+</div>

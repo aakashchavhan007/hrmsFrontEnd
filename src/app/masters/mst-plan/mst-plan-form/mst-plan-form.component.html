@@ -1,0 +1,141 @@
+<section class="content mypagecontent">
+    <div class="container-fluid pt-2"
+        style="background-color: white;border-radius: 12px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+
+        <div class="main-container p-0 px-0 bg-gray-50 w-full">
+            <h4 class="pb-1">
+                <button mat-icon-button (click)="goBack('NO')" aria-label="Back">
+                    <mat-icon>chevron_left</mat-icon>
+                </button>
+                <span>{{ state.title }} Plan
+                </span>
+            </h4>
+
+            <form class="register-form m-1" [formGroup]="form">
+                <div class="row">
+
+                    <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+  <mat-form-field appearance="outline" class="example-full-width">
+    <mat-label>Plan Name</mat-label>
+    <input matInput formControlName="planName" />
+    <mat-error *ngIf="form.get('planName')?.hasError('required')">
+      Plan Name is <strong>required</strong>
+    </mat-error>
+  </mat-form-field>
+</div>
+
+
+                    <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+  <mat-form-field appearance="outline" class="example-full-width">
+    <mat-label>Plan Details</mat-label>
+    <input matInput formControlName="planDetails" />
+    <mat-error *ngIf="form.get('planDetails')?.hasError('required')">
+      Plan Details are <strong>required</strong>
+    </mat-error>
+  </mat-form-field>
+</div>
+
+
+                    <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+  <mat-form-field appearance="outline" class="example-full-width">
+    <mat-label>Start Date</mat-label>
+    <input matInput type="date" formControlName="startDate" />
+    <mat-error *ngIf="form.get('startDate')?.hasError('required')">
+      Start Date is <strong>required</strong>
+    </mat-error>
+  </mat-form-field>
+</div>
+
+
+                    <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+  <mat-form-field appearance="outline" class="example-full-width">
+    <mat-label>End Date</mat-label>
+    <input matInput
+           type="date"
+           formControlName="endDate"
+           [min]="form.get('startDate')?.value" />
+
+    <mat-error *ngIf="form.get('endDate')?.hasError('required')">
+      End Date is <strong>required</strong>
+    </mat-error>
+
+    <mat-error *ngIf="form.hasError('endBeforeStart')">
+      End Date must be greater than Start Date
+    </mat-error>
+  </mat-form-field>
+</div>
+
+<div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+  <mat-form-field appearance="outline" class="example-full-width">
+    <mat-label>Price</mat-label>
+
+    <input
+      matInput
+      type="number"
+      formControlName="price"
+      class="no-spinner"
+      (wheel)="disableWheel($event)" />
+
+    <mat-error *ngIf="form.get('price')?.hasError('required')">
+      Price is <strong>required</strong>
+    </mat-error>
+  </mat-form-field>
+</div>
+
+
+
+<div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+  <mat-form-field appearance="outline" class="example-full-width">
+    <mat-label>Discounted Price</mat-label>
+
+    <input
+      matInput
+      type="number"
+      formControlName="discountedPrice"
+      class="no-spinner"
+      (wheel)="disableWheel($event)" />
+
+    <mat-error *ngIf="form.get('discountedPrice')?.hasError('required')">
+      Discounted Price is <strong>required</strong>
+    </mat-error>
+  </mat-form-field>
+</div>
+
+
+
+
+
+
+<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 mb-2">
+  <mat-form-field appearance="outline" class="example-full-width">
+    <mat-label>Description</mat-label>
+    <textarea matInput rows="3" formControlName="description"></textarea>
+    <mat-error *ngIf="form.get('description')?.hasError('required')">
+      Description is <strong>required</strong>
+    </mat-error>
+  </mat-form-field>
+</div>
+
+
+                </div>
+                <!-- Actions -->
+                <div class="row">
+                    <div class="col-xl-12 mb-3">
+                        <button class="btn-space" [disabled]="!form.valid" mat-raised-button color="primary"
+                            (click)="saveState()">
+                            Submit
+                        </button>
+                        <button type="button" mat-raised-button color="warn" (click)="goBack('YES')">Cancel</button>
+                    </div>
+                    @if(errorMessage && errorMessage != ''){
+                    <div class="col-xl-12 mb-3">
+                        <div class="alert alert-danger text-center mb-0" role="alert">
+                            {{ errorMessage }}
+                        </div>
+                    </div>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

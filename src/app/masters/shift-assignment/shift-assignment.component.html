@@ -1,0 +1,133 @@
+<section class="content">
+  <div class="container-fluid">
+    <div class="shift-assign-page">
+
+      <!-- Header Section -->
+      <div class="page-top-header">
+        <div class="d-flex align-items-center gap-2">
+          <div class="header-icon-badge">
+            <mat-icon class="text-primary">badge</mat-icon>
+          </div>
+          <div>
+            <h2 class="page-title mb-0">Employee Shift Assignment</h2>
+            <small class="text-muted">Schedule weekly rotations, date-wise shift assignments and night shifts for employees</small>
+          </div>
+        </div>
+        <button type="button" class="add-btn" (click)="openAddAssignmentDialog()">
+          <span class="plus-icon">+</span> Assign Shift
+        </button>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-bar-row">
+        <div class="search-input-box">
+          <input type="text"
+                 placeholder="Search by employee name, code, shift..."
+                 [value]="searchTerm"
+                 (input)="onSearchChange($event)"
+                 class="search-input" />
+        </div>
+      </div>
+
+      <!-- Table Section -->
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="assign-table">
+            <thead>
+              <tr>
+                <th class="col-sr">Sr.No.</th>
+                <th>Employee Name</th>
+                <th>Employee Code</th>
+                <th>Assigned Shift</th>
+                <th>Shift Timings</th>
+                <th>Effective Date Range</th>
+                <th>Status</th>
+                <th class="col-actions">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let row of paginatedAssignments; let i = index">
+                <td class="col-sr text-sr">
+                  {{ i + 1 + (currentPage * pageSize) }}
+                </td>
+                <td class="fw-semibold text-dark">
+                  {{ row.employeeName || 'Employee #' + row.employeeId }}
+                </td>
+                <td>
+                  <span class="badge bg-light text-muted border font-monospace">
+                    {{ row.employeeCode || '-' }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge rounded-pill px-2.5 py-1"
+                        [ngClass]="row.nightShift ? 'bg-indigo-subtle text-primary border border-primary-subtle' : 'bg-primary-subtle text-primary'">
+                    {{ row.shiftName || 'Shift #' + row.shiftId }} {{ row.nightShift ? '🌙' : '☀️' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="d-flex align-items-center gap-1 text-muted small">
+                    <mat-icon style="font-size: 15px; width: 15px; height: 15px;">schedule</mat-icon>
+                    <span>{{ row.shiftStartTime }} - {{ row.shiftEndTime }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge bg-light text-dark border px-2 py-1">
+                    {{ row.formattedRange }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge rounded-pill px-2.5 py-1"
+                        [ngClass]="row.activeFlag === 'Y' ? 'bg-success-subtle text-success-emphasis' : 'bg-danger-subtle text-danger-emphasis'">
+                    {{ row.activeFlag === 'Y' ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td class="col-actions">
+                  <div class="action-cell-content">
+                    <!-- Toggle Switch -->
+                    <button type="button"
+                            class="custom-toggle-switch"
+                            [class.active]="row.activeFlag === 'Y'"
+                            (click)="onToggleActive(row)"
+                            [title]="row.activeFlag === 'Y' ? 'Deactivate Assignment' : 'Activate Assignment'">
+                      <span class="toggle-knob">
+                        <span *ngIf="row.activeFlag === 'Y'" class="check-mark">✓</span>
+                      </span>
+                    </button>
+
+                    <!-- Edit Button -->
+                    <button type="button"
+                            class="edit-icon-btn"
+                            (click)="openEditAssignmentDialog(row)"
+                            title="Edit Assignment">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr *ngIf="paginatedAssignments.length === 0">
+                <td colspan="8" class="empty-state-row">
+                  <div class="empty-state py-4 text-center">
+                    <mat-icon class="empty-icon text-muted" style="font-size: 40px; width: 40px; height: 40px;">assignment_late</mat-icon>
+                    <p class="empty-text mt-2 text-muted">No shift assignments found</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <mat-paginator class="border-top"
+                       [length]="totalRows"
+                       [pageIndex]="currentPage"
+                       [pageSize]="pageSize"
+                       [pageSizeOptions]="pageSizeOptions"
+                       (page)="onPageChange($event)">
+        </mat-paginator>
+      </div>
+
+    </div>
+  </div>
+</section>

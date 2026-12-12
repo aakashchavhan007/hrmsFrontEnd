@@ -1,0 +1,93 @@
+.employee-form-page {
+  font-family: 'Outfit', sans-serif;
+  background-color: #fbfcfd;
+  min-height: calc(100vh - 80px);
+}
+
+.btn-go-back {
+  background-color: #0b57d0 !important;
+  color: #ffffff !important;
+  font-weight: 500;
+  font-size: 13.5px;
+  padding: 6px 18px;
+  border-radius: 4px;
+}
+
+.master-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
+  text-align: center;
+}
+
+.step-indicator {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.section-card {
+  border: 1px solid #1f2937; // Solid dark border as seen in screenshot
+  border-radius: 2px;
+  background-color: #ffffff;
+  overflow: hidden;
+
+  .section-header {
+    padding: 10px 16px 4px 16px;
+    background-color: #ffffff;
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+  }
+
+  .section-body {
+    background-color: #ffffff;
+  }
+}
+
+.custom-field {
+  ::ng-deep {
+    .mat-mdc-text-field-wrapper {
+      background-color: #f8fafc !important; // Light gray fill matching the screenshot input fields
+      border-radius: 3px;
+    }
+
+    .mat-mdc-form-field-flex {
+      min-height: 44px;
+    }
+
+    .mat-mdc-form-field-infix {
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+  }
+}
+
+.btn-step-prev {
+  background-color: #8bb4f8 !important; // Light blue as in screenshot
+  color: #ffffff !important;
+  font-weight: 500;
+  font-size: 13.5px;
+  padding: 6px 20px;
+  border-radius: 4px;
+
+  &:hover {
+    background-color: #6a9df5 !important;
+  }
+}
+
+.btn-step-next {
+  background-color: #198754 !important; // Green as in screenshot
+  color: #ffffff !important;
+  font-weight: 500;
+  font-size: 13.5px;
+  padding: 6px 24px;
+  border-radius: 4px;
+
+  &:hover {
+    background-color: #157347 !important;
+  }
+}

@@ -1,0 +1,221 @@
+<section class="content">
+    <div class="content-block">
+        <div class="block-header">
+            <!-- Breadcrumbs or header can go here -->
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="body p-4">
+                        
+                        <!-- Page Title -->
+                        <div class="text-center mb-4">
+                            <h2 class="mb-0 fw-semibold text-primary font-24">Salary Dashboard</h2>
+                        </div>
+
+                        <!-- Summary Cards Row -->
+                        <div class="row g-3 mb-4">
+                            <!-- Basic Salary Card -->
+                            <div class="col-lg-6 col-md-6 col-sm-12">
+                                <div class="card border-0 rounded-3 text-white shadow-sm p-3" style="background: linear-gradient(135deg, #1e3a8a, #3b82f6);">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="icon-circle bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                                            <mat-icon style="font-size: 32px; width: 32px; height: 32px; color: white;">payments</mat-icon>
+                                        </div>
+                                        <div>
+                                            <div class="text-uppercase font-12 fw-semibold text-white-50 letter-spacing-1">Total Basic Salary</div>
+                                            <div class="font-28 fw-bold mt-1">₹{{ totalBasicPay | number:'1.2-2' }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Net Salary Card -->
+                            <div class="col-lg-6 col-md-6 col-sm-12">
+                                <div class="card border-0 rounded-3 text-white shadow-sm p-3" style="background: linear-gradient(135deg, #15803d, #22c55e);">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="icon-circle bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                                            <mat-icon style="font-size: 32px; width: 32px; height: 32px; color: white;">account_balance_wallet</mat-icon>
+                                        </div>
+                                        <div>
+                                            <div class="text-uppercase font-12 fw-semibold text-white-50 letter-spacing-1">Total Final Net Salary</div>
+                                            <div class="font-28 fw-bold mt-1">₹{{ totalFinalNetSalary | number:'1.2-2' }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Filters Card -->
+                        <div class="filters-card p-3 mb-4 rounded-3 d-flex align-items-center flex-wrap gap-2 justify-content-between">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <!-- Organization -->
+                                @if (isSuperAdmin) {
+                                <mat-form-field appearance="outline" class="filter-select">
+                                    <mat-label>Organization*</mat-label>
+                                    <mat-select [(ngModel)]="selectedOrganizationId" (selectionChange)="onOrganizationChange()">
+                                        <mat-option [value]="null">All Organizations</mat-option>
+                                        @for (org of organizationsList; track org.id) {
+                                        <mat-option [value]="org.id">{{ org.organizationName }}</mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+                                }
+
+                                <!-- Branch -->
+                                <mat-form-field appearance="outline" class="filter-select">
+                                    <mat-label>Branch*</mat-label>
+                                    <mat-select [(ngModel)]="selectedDepartmentId" (selectionChange)="onBranchChange()">
+                                        @if (isAdminOrSuperAdmin) {
+                                        <mat-option [value]="null">All Branches</mat-option>
+                                        }
+                                        @for (dept of departmentsList; track dept.id) {
+                                        <mat-option [value]="dept.id">{{ dept.branchName }}</mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+
+                                <!-- Month -->
+                                <mat-form-field appearance="outline" class="filter-select">
+                                    <mat-label>Month*</mat-label>
+                                    <mat-select [(ngModel)]="selectedMonth">
+                                        @for (m of monthsList; track m.value) {
+                                        <mat-option [value]="m.value">{{ m.label }}</mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+
+                                <!-- Year -->
+                                <mat-form-field appearance="outline" class="filter-select">
+                                    <mat-label>Year*</mat-label>
+                                    <mat-select [(ngModel)]="selectedYear">
+                                        @for (y of yearsList; track y) {
+                                        <mat-option [value]="y">{{ y }}</mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+
+                                <!-- Salary Status -->
+                                <mat-form-field appearance="outline" class="filter-select">
+                                    <mat-label>Salary Status</mat-label>
+                                    <mat-select [(ngModel)]="selectedProcessStatus" (selectionChange)="onQuerySalary()">
+                                        <mat-option value="all">All</mat-option>
+                                        <mat-option value="unprocessed">Unprocessed</mat-option>
+                                        <mat-option value="processed">Processed</mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-flex gap-2">
+                                <button mat-flat-button class="ok-btn text-white px-4 font-14" (click)="onQuerySalary(true)">
+                                    Generate
+                                </button>
+                                @if (selectedProcessStatus === 'unprocessed' || selectedProcessStatus === 'all') {
+                                <button mat-flat-button class="save-btn text-white px-4 font-14" (click)="processSalary()">
+                                    <mat-icon class="me-1">settings</mat-icon> Process Salary
+                                </button>
+                                }
+                                <button mat-flat-button class="export-btn text-white px-4 font-14" (click)="exportExcel()">
+                                    <mat-icon class="me-1">file_download</mat-icon> Export Excel
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Search Box -->
+                        <div class="mb-4">
+                            <mat-form-field appearance="outline" class="w-100 mb-0" style="max-width: 400px; background: white; border-radius: 4px;">
+                                <mat-icon matPrefix class="text-muted me-2" style="font-size: 20px; width: 20px; height: 20px; vertical-align: middle;">search</mat-icon>
+                                <input matInput placeholder="Search by name, ID or role..." [(ngModel)]="searchTerm" (keyup)="applyFilter()" style="font-size: 14px;">
+                            </mat-form-field>
+                        </div>
+
+                        <!-- Data Table Grid -->
+                        @if (filteredSalaryData.length > 0) {
+                        <div class="table-responsive border rounded-3 overflow-auto salary-table-container">
+                            <table class="table table-bordered mb-0 align-middle text-center table-hover">
+                                <thead class="table-light text-secondary font-12 fw-semibold">
+                                    <tr>
+                                        <th class="align-middle px-2 py-3 font-13 text-dark fw-bold" style="min-width: 50px;">Sr. No.</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold text-start" style="min-width: 200px;">Employee Name</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold" style="min-width: 100px;">Role</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold text-end" style="min-width: 100px;">Basic Pay</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold text-end" style="min-width: 100px;">Allowance</th>
+                                        <th class="align-middle px-2 py-3 font-13 text-dark fw-bold" style="min-width: 70px;">Present</th>
+                                        <th class="align-middle px-2 py-3 font-13 text-dark fw-bold" style="min-width: 70px;">Absent</th>
+                                        <th class="align-middle px-2 py-3 font-13 text-dark fw-bold" style="min-width: 70px;">Leave</th>
+                                        <th class="align-middle px-2 py-3 font-13 text-dark fw-bold" style="min-width: 70px;">Week Off</th>
+                                        <th class="align-middle px-2 py-3 font-13 text-dark fw-bold" style="min-width: 70px;">Total Days</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold text-end" style="min-width: 110px;">Gross Salary</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold text-end" style="min-width: 100px;">Deduction</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold text-end" style="min-width: 120px;">Emp. Deduction</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold text-end" style="min-width: 100px;">Expense</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold text-end" style="min-width: 110px;">Net Salary</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold text-end" style="min-width: 110px;">Pending Advance</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold text-end" style="min-width: 130px;">Advance Deduction</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold text-end" style="min-width: 120px;">Total Deduction</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold text-end" style="min-width: 120px;">Final Net Salary</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold" style="min-width: 90px;">Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody class="font-13 text-dark">
+                                    @for (row of filteredSalaryData; track row.userId; let i = $index) {
+                                    <tr>
+                                        <td>{{ i + 1 }}</td>
+                                        <td class="text-start fw-semibold text-primary-dark">{{ row.employeeName }}</td>
+                                        <td>
+                                            <span class="badge rounded-pill bg-light text-dark border px-2 py-1 font-11">
+                                                {{ row.roleName }}
+                                            </span>
+                                        </td>
+                                        <td class="text-end fw-semibold">{{ row.basicPay | currency:'INR':'symbol':'1.2-2' }}</td>
+                                        <td class="text-end fw-semibold text-success">{{ (row.employeeTotalAllowance || 0) | currency:'INR':'symbol':'1.2-2' }}</td>
+                                        <td class="text-success fw-medium">{{ row.present }}</td>
+                                        <td class="text-danger fw-medium">{{ row.absent }}</td>
+                                        <td class="text-warning fw-medium">{{ row.leave }}</td>
+                                        <td class="text-info fw-medium">{{ row.weekOff }}</td>
+                                        <td class="fw-semibold">{{ row.totalDays }}</td>
+                                        <td class="text-end fw-semibold text-success-dark">{{ row.grossSalary | currency:'INR':'symbol':'1.2-2' }}</td>
+                                        <td class="text-end text-danger fw-medium">{{ row.deduction | currency:'INR':'symbol':'1.2-2' }}</td>
+                                        <td class="text-end text-danger fw-medium">{{ (row.employeeTotalDeduction || 0) | currency:'INR':'symbol':'1.2-2' }}</td>
+                                        <td class="text-end text-danger fw-medium">{{ (row.rejectedExpenseAmount || 0) | currency:'INR':'symbol':'1.2-2' }}</td>
+                                        <td class="text-end fw-bold text-secondary">{{ row.netSalary | currency:'INR':'symbol':'1.2-2' }}</td>
+                                        <td class="text-end text-danger fw-medium">{{ (row.advanceBalance || 0) | currency:'INR':'symbol':'1.2-2' }}</td>
+                                        <td>
+                                            <div class="d-flex align-items-center justify-content-end gap-1">
+                                                <input type="number" [(ngModel)]="row.advanceDeduction" (change)="onAdvanceDeductionChange(row)"
+                                                       [disabled]="(row.advanceBalance || 0) <= 0"
+                                                       class="form-control form-control-sm text-end" style="width: 80px; padding: 2px 6px; font-size: 13px;">
+                                                @if (row.advanceDeduction > 0 && row.advanceDeduction !== row.originalAdvanceDeduction) {
+                                                    <button mat-icon-button color="primary" matTooltip="Save Deduction Recovery" (click)="saveRowDeduction(row)">
+                                                        <mat-icon style="font-size: 18px; width: 18px; height: 18px; color: #16a34a;">check_circle</mat-icon>
+                                                    </button>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td class="text-end text-danger fw-medium">{{ (row.totalDeduction || 0) | currency:'INR':'symbol':'1.2-2' }}</td>
+                                        <td class="text-end fw-bold text-success">{{ (row.finalNetSalary !== undefined && row.finalNetSalary !== null ? row.finalNetSalary : row.netSalary) | currency:'INR':'symbol':'1.2-2' }}</td>
+                                        <td>
+                                            <button mat-icon-button color="primary" matTooltip="Download Salary Slip" (click)="printSalarySlip(row)">
+                                                <mat-icon style="color: #e11d48; font-size: 20px; width: 20px; height: 20px;">picture_as_pdf</mat-icon>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        } @else if (contentLoaded) {
+                        <div class="text-center py-5 border rounded-3 bg-light">
+                            <mat-icon class="text-muted mb-2" style="font-size: 48px; width: 48px; height: 48px;">payments</mat-icon>
+                            <h5 class="text-muted fw-normal">No salary dashboard data found for selected filters.</h5>
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

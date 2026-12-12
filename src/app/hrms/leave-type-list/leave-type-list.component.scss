@@ -1,0 +1,71 @@
+.main-container {
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+}
+
+.add-btn {
+  background-color: #012969 !important;
+  font-weight: 500;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: all 0.2s ease-in-out;
+  
+  &:hover {
+    background-color: #011d4d !important;
+    transform: translateY(-1px);
+  }
+}
+
+.form-control {
+  font-size: 14px;
+  border-color: #e2e8f0;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  
+  &:focus {
+    border-color: #012969;
+    box-shadow: 0 0 0 2px rgba(1, 41, 105, 0.15);
+  }
+}
+
+.table {
+  font-size: 14px;
+  
+  th {
+    background-color: #f8fafc;
+    border-bottom: 2px solid #edf2f7;
+    font-weight: 600;
+  }
+  
+  td {
+    color: #4a5568;
+    vertical-align: middle;
+  }
+  
+  tr {
+    transition: background-color 0.2s;
+    
+    &:hover {
+      background-color: #f7fafc;
+    }
+  }
+}
+
+.edit-icon-btn {
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
+  
+  mat-icon {
+    color: #4a5568;
+    transition: color 0.2s;
+    
+    &:hover {
+      color: #012969;
+    }
+  }
+}
+
+mat-paginator {
+  background: transparent;
+}

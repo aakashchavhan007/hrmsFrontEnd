@@ -1,0 +1,51 @@
+<section class="content">
+  <div class="card m-4 p-3">
+    <h4 class="pb-1"> <button mat-icon-button (click)="goBack('NO')"
+        aria-label="Example icon button with a vertical three dot icon">
+        <mat-icon>chevron_left</mat-icon>
+      </button> <span> {{ id ? 'Update' : 'Add'}} Module </span></h4>
+    <form [formGroup]="moduleForm" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Module Name</mat-label>
+            <input matInput formControlName="moduleName" />
+            @if(f['moduleName'].touched && f['moduleName'].hasError('required')){
+            <mat-error>
+              Module Name is required
+            </mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Module Key</mat-label>
+            <input matInput formControlName="moduleKey" />
+            @if(f['moduleKey'].touched && f['moduleKey'].hasError('required')){
+            <mat-error>
+              Module Key is required
+            </mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-12 ">
+          <button mat-raised-button color="primary" class="me-2" [disabled]="moduleForm.invalid">
+            {{ id ? 'Update' : 'Submit' }}
+          </button>
+          <button type="reset" mat-raised-button color="warn">Reset</button>
+        </div>
+        @if(errorMessage && errorMessage != ''){
+        <div class="col-xl-12 mb-3">
+          <div class="alert alert-danger text-center mb-0" role="alert">
+            {{ errorMessage }}
+          </div>
+        </div>
+        }
+      </div>
+    </form>
+  </div>
+</section>

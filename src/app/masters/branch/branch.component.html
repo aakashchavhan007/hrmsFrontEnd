@@ -1,0 +1,420 @@
+<section class="content">
+    <div class="container-fluid">
+
+        <div class="main-container p-0 px-0 bg-gray-50 w-full">
+
+            @if (!isMobileView) {
+
+            <div class="materialTableHeader mb-3">
+                <div class="left">
+                    <ul class="header-buttons-left ms-0">
+                        <li class="tbl-title">
+                            <h2>Branch </h2>
+                        </li>
+                        <li class="tbl-search-box">
+                            <label for="search-input"><i class="material-icons search-icon">search</i></label>
+                            <input placeholder="Search" type="text" (keyup)="applyFilter($event)" #filter
+                                class="browser-default search-field" aria-label="Search box">
+                        </li>
+                    </ul>
+                </div>
+                <div class="right">
+                    <ul class="tbl-export-btn">
+                        <li class="tbl-header-btn">
+                            <div class="m-l-10" matTooltip="ADD">
+                                <button mat-mini-fab (click)="addNew()">
+                                    <mat-icon>add</mat-icon>
+                                </button>
+                            </div>
+                        </li>
+                        <li class="tbl-header-btn">
+                            <div class="m-l-10" matTooltip="REFRESH">
+                                <button mat-mini-fab
+                                    (click)="getAllBranchData({ searchParam: null, dropdown: false, page: 0, size: 10, sortBy: 'asc', sortDir: 'id' });">
+                                    <mat-icon>refresh</mat-icon>
+                                </button>
+                            </div>
+                        </li>
+                        <li class="tbl-header-btn">
+                            <div class="m-l-10" matTooltip="SORT DATA">
+                                <button mat-mini-fab [matMenuTriggerFor]="menu"
+                                    aria-label="Example icon-button with a menu" #menuTriggerButton
+                                    (click)="onSortClick()">
+                                    <mat-icon>more_vert</mat-icon>
+                                </button>
+                                <mat-menu #menu="matMenu">
+                                    @for(btn of dataSortList;track btn){
+                                    <button mat-menu-item (click)="takeAction(btn)">
+                                        <mat-icon [color]="btn.iconColor">{{btn.icon}}</mat-icon>
+                                        <span>{{btn.name}}</span>
+                                    </button>
+                                    }
+
+                                </mat-menu>
+                            </div>
+                        </li>
+                        <!-- <li>
+          <div class="export-button m-l-10" matTooltip="XLSX">
+            <img src="assets/images/icons/xlsx.png" alt=""  />
+          </div>
+        </li> -->
+                    </ul>
+                </div>
+            </div>
+            }
+            @if(isMobileView && collapsedMenuExists){
+
+            <div class="materialTableHeaderMobile headerMobile mb-3">
+                @if (!isExpanded) {
+                <div class="left">
+                    <ul class="header-buttons-left ms-0">
+                        <li class="tbl-title" style="display: flex; align-items: center;">
+                            <div class="icon-container" style="margin-right: 10px;">
+                                <mat-icon (click)="mobileMenuSidebarOpen($event,'overlay-open')">menu</mat-icon>
+                            </div>
+                            <h5 style="margin: 0;">Branch</h5>
+                        </li>
+
+                    </ul>
+                </div>
+
+                <div class="right">
+                    <ul class="tbl-export-btn">
+                        <li class="tbl-header-btn">
+                            <div class="m-l-10" matTooltip="ADD">
+                                <!-- <div class="icon-container">
+            <mat-icon>search</mat-icon>
+            </div> -->
+                                <!-- search.component.html -->
+                                <div class="icon-container" (click)="toggleSearch($event)">
+                                    <mat-icon>search</mat-icon>
+                                </div>
+
+
+
+                            </div>
+                        </li>
+                        <li class="tbl-header-btn">
+                            <div class="m-l-10" matTooltip="REFRESH">
+                                <div class="icon-container" (click)="addNew()">
+                                    <mat-icon>add</mat-icon>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="tbl-header-btn">
+                            <div class="m-l-10" matTooltip="REFRESH">
+                                <div class="icon-container">
+                                    <mat-icon [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu"
+                                        #menuTriggerButton>more_vert</mat-icon>
+                                    <!-- <button mat-mini-fab  [matMenuTriggerFor]="menu"
+            aria-label="Example icon-button with a menu"
+            #menuTriggerButton color="primary" (click)="onSortClick()">
+              <mat-icon class="col-white">sort</mat-icon>
+            </button> -->
+                                    <mat-menu #menu="matMenu">
+                                        @for(btn of dataSortList; track btn){
+                                        <button mat-menu-item (click)="takeAction(btn)">
+                                            <mat-icon [color]="btn.iconColor">{{btn.icon}}</mat-icon>
+                                            <span>{{btn.name}}</span>
+                                        </button>
+                                        }
+
+                                    </mat-menu>
+                                </div>
+                            </div>
+                        </li>
+
+                    </ul>
+                </div>
+
+
+                }
+                @if (isExpanded) {
+
+                <div class="search-container" [class.expanded]="isExpanded">
+                    <span class="search-icon icon-container" (click)="toggleSearch($event)">
+                        <mat-icon>keyboard_backspace</mat-icon>
+                    </span>
+                    <div class="search-field-mobile">
+                        <input type="text" [(ngModel)]="searchText" placeholder="Search Patient's" (keyup)="onSearch()"
+                            #searchBox />
+                        <!--(keypress)="onSearchbarKeyPress($event)"  -->
+                        @if (searchText) {
+                        <span class="clear-icon icon-container" (click)="clearSearch()">
+                            <mat-icon>close</mat-icon>
+                        </span>
+
+                        }
+                    </div>
+
+                    @if (isExpanded && !searchText) {
+                    <span class="search-icon-mobile icon-container voice-icon">
+                        <mat-icon (click)="startVoiceInput()">keyboard_voice</mat-icon>
+                    </span>
+
+                    }
+                </div>
+                }
+
+            </div>
+            }
+            <!-- main table  -->
+            <div class="w-full p-0 table-container">
+
+                <!-- Mobile view container -->
+                @for (row of branches.data; track row; let i = $index) {
+                <div class="property-card" (mouseenter)="onHover(i, true)" (mouseleave)="onHover(i, false)"
+                    [ngStyle]="{'background-color': selection[i]==true ? 'lightblue' : 'white'}">
+                    @if(isMobileView){
+                    <div class="card-header" (mousedown)="onLongPressStart($event,row,i)"
+                        (mouseup)="onLongPressEnd(row)" (mouseleave)="onLongPressEnd(row)"
+                        (touchstart.passive)="onLongPressStart($event,row,i)" (touchend)="onLongPressEnd(row)"
+                        (click)="onSingleClick(row,i)" (contextmenu)="onRightClick($event,i,row)">
+                        <div class="header-content">
+                            @if(isAnyCheckboxSelected || hoveredIndexes.has(i)){
+                            <div class="mat-checkbox">
+                                <mat-checkbox [(ngModel)]="selection[i]"
+                                    (change)="checkAnySelected('laptop',i)"></mat-checkbox>
+                            </div>
+                            }
+                            <!-- Row-1 -->
+                            <span class="user-select-text fs-6 d-inline me-0"
+                                [ngStyle]="{'text-align': fullscreenIconIndex === i ? 'center' : 'left'}">
+                                {{ row.branchName }}
+                            </span>
+
+                            @if (fullscreenIconIndex === i) {
+                            <div>
+                                <div class="row">
+                                    <div class="col-md-3 col-6 b-r">
+                                        <strong>Id</strong>
+                                        <br>
+                                        <p class="text-muted">{{ row.id }}</p>
+                                    </div>
+                                    <div class="col-md-3 col-6 b-r">
+                                        <strong>Organization Name</strong>
+                                        <br>
+                                        <p class="text-muted">{{row.organizationName}}</p>
+                                    </div>
+                                    <div class="col-md-3 col-6 b-r">
+                                        <strong>Mobile</strong>
+                                        <br>
+                                        <p class="text-muted">{{row.mobileNumber}}</p>
+                                    </div>
+                                    <div class="col-md-3 col-6 b-r">
+                                        <strong>Email</strong>
+                                        <br>
+                                        <p class="text-muted">{{ row.email }}</p>
+                                    </div>
+                                    <div class="col-md-3 col-6 b-r">
+                                        <strong>Area</strong>
+                                        <br>
+                                        <p class="text-muted">{{row.areaName}}</p>
+                                    </div>
+                                    <div class="col-md-6 col-12 b-r">
+                                        <strong>Address</strong>
+                                        <br>
+                                        <p class="text-muted">{{row.address}}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <strong>Description</strong>
+                            <br>
+                            <span class="dynamic-truncateMobile">
+                                @if (!isExpandedMobileText[i]) {
+                                <ng-container class="mb-0 small">
+                                    {{ truncateMobile(testList, screenWidth / 15) }}
+                                    @if(testList.length > screenWidth / 15){
+                                    <span>...</span> <span class="read-more" (click)="toggleText(i, $event)">
+                                        Read more
+                                    </span>
+                                    }
+                                </ng-container>
+                                }
+                                @if(isExpandedMobileText[i]){
+                                <ng-container class="mb-0 small">
+                                    {{ testList }}
+                                    <span class="read-less" (click)="toggleText(i, $event)">Show less</span>
+                                </ng-container>
+                                }
+                            </span>
+                            }
+
+
+                            @if (fullscreenIconIndex !== i) {
+                            <span class="dynamic-truncate user-select-text mb-0 small">{{
+                                truncateText(testList,(screenWidth/10)) }}</span>
+
+                            }
+
+                        </div>
+                    </div>
+                    }@else if (!isMobileView) {
+
+                    <div class="card-body" (contextmenu)="onRightClick($event, i,row)" [id]="'card-body-' + i">
+                        @if (isAnyCheckboxSelected || hoveredIndexes.has(i)) {
+                        <div class="mat-checkbox">
+                            <mat-checkbox [(ngModel)]="selection[i]"
+                                (change)="checkAnySelected('Laptop',i)"></mat-checkbox>
+                        </div>
+
+                        }
+                        <!-- <div class="mat-checkbox">
+    <mat-checkbox [(ngModel)]="selection"></mat-checkbox>
+  </div> -->
+                        <div class="card-details-grid">
+                            <div class="card-detail">
+                                <div class="icon-label">
+                                    <!-- <h6 style="display: inline; margin-right: 0px; color: black;">Id:</h6> -->
+                                    <h6 style="display: inline; color: gray;">{{ row.id }} </h6>
+                                </div>
+                            </div>
+                            <div class="card-detail">
+                                <div class="icon-label">
+                                    <span class="fw-semibold fs-6 me-0">
+                                        {{ row.branchName }}
+                                    </span>
+                                </div>
+                            </div>
+
+
+
+                            <!-- <div class="card-detail">
+                                <div class="icon-label">
+                                    <span class="fw-semibold fs-6 me-0">{{ row.area }}
+                                    </span>
+                                </div>
+                            </div> -->
+                              <div class="card-detail">
+                                <div class="icon-label">
+                                    <mat-icon class="icon-bg">corporate_fare</mat-icon>
+                                    <span>{{ row.organizationName }}</span>
+                                </div>
+                            </div>
+
+
+
+                            <div class="card-detail">
+                                <div class="icon-label">
+                                    <mat-icon class="icon-bg">phone</mat-icon>
+                                    <span>{{ row.mobileNumber }}</span>
+                                </div>
+                            </div>
+
+                            <div class="card-detail">
+                                <div class="icon-label">
+                                    <mat-icon class="icon-bg">email</mat-icon>
+                                    <span>{{ row.email }}</span>
+                                </div>
+                            </div>
+
+
+                            <div class="card-detail">
+                                <div class="icon-label">
+                                    <mat-icon class="icon-bg">location_on</mat-icon>
+                                    <span>{{ row.areaName }},{{ row.address }} </span>
+                                </div>
+                            </div>
+                            <div class="card-detail">
+                                <mat-slide-toggle style="transform: scale(0.8);" [checked]="row.activeFlag === 'Y'"
+                                    (change)="onToggleActive(row, $event.checked)">
+                                </mat-slide-toggle>
+                            </div>
+
+
+
+                            <!-- <div class="card-detail">
+                                <div class="icon-label">
+                                    <div class="badge col-indigo" style="margin-right: 10px;" matBadge="7"
+                                        matBadgePosition="after" matBadgeColor="primary">Total</div>
+                                    <div class="badge col-green" style="margin-right: 10px;" matBadge="4"
+                                        matBadgePosition="after" matBadgeColor="accent">Complete</div>
+                                    <div class="badge col-red" style="margin-right: 10px;" matBadge="3"
+                                        matBadgePosition="after" matBadgeColor="warn">Incomplete</div>
+                                </div>
+                            </div> -->
+
+
+                        </div>
+
+                        <div
+                            style="display: flex; align-items: center; justify-content: space-between; border: 0px solid #ccc; padding: 0px;">
+                            <!-- First Column -->
+                            <!-- <div class="mat-checkbox">
+            <mat-checkbox [(ngModel)]="selection"></mat-checkbox>
+          </div> -->
+
+
+                            <!-- Second Column -->
+                            <div style="flex: 1;">
+                                <p class="mb-0 small">{{ testList }}</p>
+                            </div>
+
+                            <!-- Third Column -->
+                            <div style="display: flex; align-items: center; justify-content: flex-end;">
+                                @if (!this.selection.includes(true)) {
+                                <button class="menu-button" mat-icon-button [matMenuTriggerFor]="menu"
+                                    aria-label="Example icon-button with a menu" #menuTriggerButton
+                                    [id]="'menu-trigger-' + i" (mouseover)="hideBottomDate = i"
+                                    (mouseleave)="hideBottomDate = null">
+                                    <mat-icon>more_vert</mat-icon>
+                                </button>
+
+                                }
+                                <mat-menu #menu="matMenu">
+                                    @for (btn of menuButtonList; track btn) {
+                                    <button mat-menu-item (click)="actionTaken(row, btn)">
+                                        <mat-icon [color]="btn.iconColor">{{ btn.icon }}</mat-icon>
+                                        <span>{{ btn.name }}</span>
+                                    </button>
+                                    }
+                                </mat-menu>
+
+
+
+                            </div>
+                        </div>
+                    </div>
+                    }
+                    <!-- background-color: white; -->
+                    <div [ngStyle]="{'background-color': selection[i] ? 'lightblue' : 'white'}"
+                        class="status-chip icon-container" style="color: black" (click)="toggleFullscreenState(i)">
+
+                        @if (isMobileView) {
+                        <mat-icon>@if (!fullscreenIconState[i]) { fullscreen } @else { fullscreen_exit }</mat-icon>
+                        }
+                    </div>
+
+                    @if (isMobileView) {
+                    <div class="bottom-date-descktop user-select-text"
+                        [ngStyle]="{'background-color': selection[i] ? 'lightblue' : 'white'}" style="color: gray">
+                        @if (hideBottomDate !== i) {
+                        12/12/2025
+                        }
+                    </div>
+                    } @else {
+                    <div class="bottom-date-descktop user-select-text"
+                        [ngStyle]="{'background-color': selection[i] ? 'lightblue' : 'white'}" style="color: gray">
+                        <!-- 12/12/2025 -->
+                    </div>
+                    }
+
+                </div>
+                }
+
+
+                <mat-paginator #paginator class="text-nowrap user-select-text" [length]="totalRows"
+                    [pageIndex]="currentPage" [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions"
+                    (page)="pageChanged($event)" showFirstLastButtons aria-label="Select page">
+                </mat-paginator>
+
+                @if(branches.data.length == 0 && contentLoaded){
+                <h3>
+                    No data available.
+                </h3>
+                }
+
+            </div>
+        </div>
+    </div>
+</section>

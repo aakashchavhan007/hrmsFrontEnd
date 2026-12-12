@@ -1,0 +1,1601 @@
+{
+  "routes": [
+    {
+      "path": "",
+      "title": "MENUITEMS.MAIN.TEXT",
+      "icon": "",
+      "class": "header",
+      "groupTitle": true,
+      "submenu": []
+    },
+    {
+      "path": "",
+      "title": "MENUITEMS.HOME.TEXT",
+      "icon": "monitor",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "submenu": [
+        {
+          "path": "/dashboard/main",
+          "title": "MENUITEMS.HOME.LIST.DASHBOARD1",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [],
+          "module": "",
+          "submenu": []
+        },
+        {
+          "path": "/dashboard/dashboard2",
+          "title": "MENUITEMS.HOME.LIST.DASHBOARD2",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [],
+          "module": "",
+          "submenu": []
+        },
+        {
+          "path": "/dashboard/dashboard3",
+          "title": "MENUITEMS.HOME.LIST.DASHBOARD3",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [],
+          "module": "",
+          "submenu": []
+        },
+        {
+          "path": "/dashboard/organization-dashboard",
+          "title": "HRMS Dashboard",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "ADMIN",
+            "SUP-ADMIN",
+            "BRANCH-HEAD",
+            "STAFF"
+          ],
+          "module": "",
+          "submenu": []
+        }
+      ]
+    },
+    {
+      "path": "/dashboard/branch-dashboard",
+      "title": "Home",
+      "icon": "monitor",
+      "class": "",
+      "groupTitle": false,
+      "role": [
+        "STAFF",
+        "BRANCH-HEAD"
+      ],
+      "module": "patient_master",
+      "submenu": []
+    },
+    {
+      "path": "advance-table",
+      "title": "MENUITEMS.ADVANCE-TABLE.TEXT",
+      "icon": "trello",
+      "class": "",
+      "groupTitle": false,
+      "submenu": []
+    },
+    {
+      "path": "",
+      "title": "MENUITEMS.APPS.TEXT",
+      "icon": "",
+      "class": "",
+      "groupTitle": true,
+      "submenu": []
+    },
+    {
+      "path": "calendar",
+      "title": "MENUITEMS.CALENDAR.TEXT",
+      "icon": "calendar",
+      "class": "",
+      "groupTitle": false,
+      "submenu": []
+    },
+    {
+      "path": "",
+      "title": "MASTER",
+      "icon": "settings",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "role": [
+        "ADMIN",
+        "SUP-ADMIN",
+        "BRANCH-HEAD",
+        "STAFF"
+      ],
+      "module": "",
+      "submenu": [
+        {
+          "path": "/masters/state-list",
+          "title": "State Master",
+          "icon": "map",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN"
+          ],
+          "module": "state_master",
+          "submenu": []
+        },
+        {
+          "path": "/masters/district-list",
+          "title": "District Master",
+          "icon": "map-pin",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN"
+          ],
+          "module": "district_master",
+          "submenu": []
+        },
+        {
+          "path": "/masters/taluka-list",
+          "title": "Taluka Master",
+          "icon": "navigation",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN"
+          ],
+          "module": "taluka_master",
+          "submenu": []
+        },
+        {
+          "path": "/masters/document-type",
+          "title": "Document Type",
+          "icon": "file-text",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN"
+          ],
+          "module": "document_type",
+          "submenu": []
+        },
+        {
+          "path": "/masters/access-control",
+          "title": "Access Control",
+          "icon": "lock",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "ADMIN",
+            "SUP-ADMIN",
+            "BRANCH-HEAD"
+          ],
+          "module": "access_control",
+          "submenu": []
+        },
+        {
+          "path": "/masters/message-templates",
+          "title": "Message Template Master",
+          "icon": "message-square",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "ADMIN",
+            "SUP-ADMIN",
+            "BRANCH-HEAD",
+            "STAFF"
+          ],
+          "module": "message_template_master",
+          "submenu": []
+        },
+        {
+          "path": "/masters/module-list",
+          "title": "Module Master",
+          "icon": "grid",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN"
+          ],
+          "module": "module_master",
+          "submenu": []
+        },
+        {
+          "path": "/masters/payment-mode-details",
+          "title": "Payment Config",
+          "icon": "map",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "ADMIN"
+          ],
+          "module": "payment_config",
+          "submenu": []
+        },
+        {
+          "path": "/masters/service-type",
+          "title": "Service Type",
+          "icon": "map",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN"
+          ],
+          "module": "service_type",
+          "submenu": []
+        },
+        {
+          "path": "/masters/service",
+          "title": "Service",
+          "icon": "map",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN"
+          ],
+          "module": "service",
+          "submenu": []
+        },
+        {
+          "path": "/masters/branch-service-mapping",
+          "title": "Branch Service Mapping",
+          "icon": "map",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN"
+          ],
+          "module": "branch_service_mapping",
+          "submenu": []
+        },
+        {
+          "path": "/masters/plan",
+          "title": "Plan",
+          "icon": "map",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN"
+          ],
+          "module": "plan",
+          "submenu": []
+        },
+        {
+          "path": "/masters/plan-service-mapping",
+          "title": "Plan Service Mapping",
+          "icon": "map",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN"
+          ],
+          "module": "plan_service_mapping",
+          "submenu": []
+        },
+        {
+          "path": "/masters/branch-plan-mapping",
+          "title": "Branch Plan Mapping",
+          "icon": "map",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN"
+          ],
+          "module": "branch_plan_mapping",
+          "submenu": []
+        },
+        {
+          "path": "/masters/reminder",
+          "title": "Reminder Master",
+          "icon": "map",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN"
+          ],
+          "module": "reminder_master",
+          "submenu": []
+        },
+        {
+          "path": "/masters/coupon",
+          "title": "Coupon Master",
+          "icon": "map",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN"
+          ],
+          "module": "coupon_master",
+          "submenu": []
+        },
+        {
+          "path": "/masters/branch-subscription",
+          "title": "Branch Subscription",
+          "icon": "map",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN"
+          ],
+          "module": "branch_subscription",
+          "submenu": []
+        },
+        {
+          "path": "/masters/loans",
+          "title": "My Loans",
+          "icon": "map",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN",
+            "ADMIN",
+            "BRANCH-HEAD"
+          ],
+          "module": "my_loans",
+          "submenu": []
+        }
+      ]
+
+    },
+    {
+      "path": "",
+      "title": "Users",
+      "icon": "users",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "role": [],
+      "module": "users",
+      "submenu": [
+        {
+          "path": "/masters/super-admin-list",
+          "title": "Super Admin Master",
+          "icon": "shield",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN"
+          ],
+          "module": "super_admin_master",
+          "submenu": []
+        },
+        {
+          "path": "/masters/admin-list",
+          "title": "Admin Master",
+          "icon": "user-check",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "SUP-ADMIN"
+          ],
+          "module": "admin_master",
+          "submenu": []
+        },
+        {
+          "path": "/masters/branch-manager-list",
+          "title": "Branch Manager Master",
+          "icon": "user",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "ADMIN",
+            "SUP-ADMIN"
+          ],
+          "module": "branch_manager_master",
+          "submenu": []
+        },
+        {
+          "path": "/masters/staff-list",
+          "title": "Staff Master",
+          "icon": "users",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "ADMIN",
+            "SUP-ADMIN",
+            "BRANCH-HEAD"
+          ],
+          "module": "staff_master",
+          "submenu": []
+        },
+        {
+          "path": "/masters/user-list",
+          "title": "User Master",
+          "icon": "users",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "ADMIN",
+            "SUP-ADMIN",
+            "BRANCH-HEAD",
+            "STAFF",
+            "DOCTOR",
+            "VENDOR"
+          ],
+          "module": "user_master",
+          "submenu": []
+        },
+        {
+          "path": "/masters/vendor-list",
+          "title": "Vendor Master",
+          "icon": "truck",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "ADMIN",
+            "SUP-ADMIN",
+            "BRANCH-HEAD",
+            "STAFF"
+          ],
+          "module": "vendor_master",
+          "submenu": []
+        },
+        {
+          "path": "/masters/bank",
+          "title": "Bank Master",
+          "icon": "briefcase",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "ADMIN",
+            "SUP-ADMIN",
+            "BRANCH-HEAD",
+            "STAFF"
+          ],
+          "module": "bank_master",
+          "submenu": []
+        },
+        {
+          "path": "/masters/bank-branch",
+          "title": "Bank Branch Master",
+          "icon": "map-pin",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "ADMIN",
+            "SUP-ADMIN",
+            "BRANCH-HEAD",
+            "STAFF"
+          ],
+          "module": "bank branch master",
+          "submenu": []
+        }
+      ]
+    },
+    {
+      "path": "/masters/head-branch-list",
+      "title": "Organization",
+      "icon": "briefcase",
+      "class": "",
+      "groupTitle": false,
+      "role": [
+        "SUP-ADMIN"
+      ],
+      "module": "organization",
+      "submenu": []
+    },
+    {
+      "path": "/masters/branch-list",
+      "title": "Branch ",
+      "icon": "map-pin",
+      "class": "",
+      "groupTitle": false,
+      "role": [
+        "ADMIN",
+        "SUP-ADMIN"
+      ],
+      "module": "branch",
+      "submenu": []
+    },
+    {
+      "path": "expense/user-expense-table",
+      "title": "Expense",
+      "icon": "credit-card",
+      "class": "",
+      "groupTitle": false,
+      "role": [
+        "ADMIN",
+        "SUP-ADMIN",
+        "BRANCH-HEAD",
+        "STAFF"
+      ],
+      "module": "expense",
+      "submenu": []
+    },
+    {
+      "path": "",
+      "title": "HRMS",
+      "icon": "briefcase",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "role": [
+        "ADMIN",
+        "SUP-ADMIN",
+        "BRANCH-HEAD",
+        "STAFF"
+      ],
+      "module": "hrms",
+      "submenu": [
+        {
+          "path": "",
+          "title": "People & Onboarding",
+          "icon": "users",
+          "class": "ml-sub-menu",
+          "groupTitle": false,
+          "role": [
+            "ADMIN",
+            "SUP-ADMIN",
+            "BRANCH-HEAD",
+            "STAFF"
+          ],
+          "module": "",
+          "submenu": [
+            {
+              "path": "/masters/employee",
+              "title": "Employee Master",
+              "icon": "user-check",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD",
+                "STAFF"
+              ],
+              "module": "employee_master",
+              "submenu": []
+            },
+            {
+              "path": "/masters/department",
+              "title": "Departments",
+              "icon": "layers",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD",
+                "STAFF"
+              ],
+              "module": "department_master",
+              "submenu": []
+            },
+            {
+              "path": "/masters/designation",
+              "title": "Designations",
+              "icon": "award",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD",
+                "STAFF"
+              ],
+              "module": "designation_master",
+              "submenu": []
+            },
+            {
+              "path": "/hrms/onboarding",
+              "title": "Onboarding",
+              "icon": "check-square",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD"
+              ],
+              "module": "",
+              "submenu": []
+            },
+            {
+              "path": "/hrms/exit-management",
+              "title": "Exit Management",
+              "icon": "log-out",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD"
+              ],
+              "module": "",
+              "submenu": []
+            }
+          ]
+        },
+        {
+          "path": "",
+          "title": "Time & Leave",
+          "icon": "clock",
+          "class": "ml-sub-menu",
+          "groupTitle": false,
+          "role": [
+            "ADMIN",
+            "SUP-ADMIN",
+            "BRANCH-HEAD",
+            "STAFF"
+          ],
+          "module": "",
+          "submenu": [
+            {
+              "path": "/hrms/attendance",
+              "title": "Attendance",
+              "icon": "check-circle",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD",
+                "STAFF"
+              ],
+              "module": "attendance",
+              "submenu": []
+            },
+            {
+              "path": "/hrms/leave-application-list",
+              "title": "Leave Requests",
+              "icon": "calendar",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD",
+                "STAFF"
+              ],
+              "module": [
+                "leave_application",
+                "leave_applications"
+              ],
+              "submenu": []
+            },
+            {
+              "path": "/hrms/leave-allocation-list",
+              "title": "Leave Allocation",
+              "icon": "sliders",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD",
+                "STAFF"
+              ],
+              "module": "leave_allocation",
+              "submenu": []
+            },
+            {
+              "path": "/hrms/leave-type-list",
+              "title": "Leave Types",
+              "icon": "list",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD",
+                "STAFF"
+              ],
+              "module": "leave_type",
+              "submenu": []
+            },
+            {
+              "path": "/masters/holiday",
+              "title": "Holiday Master",
+              "icon": "sun",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD",
+                "STAFF"
+              ],
+              "module": "holiday_master",
+              "submenu": []
+            },
+            {
+              "path": "/masters/shift-master",
+              "title": "Shift Master",
+              "icon": "clock",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD",
+                "STAFF"
+              ],
+              "module": [
+                "shift_master",
+                "shift"
+              ],
+              "submenu": []
+            },
+            {
+              "path": "/masters/shift-assignment",
+              "title": "Shift Assignment",
+              "icon": "repeat",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD",
+                "STAFF"
+              ],
+              "module": [
+                "shift_assignment",
+                "employee_shift_assignment"
+              ],
+              "submenu": []
+            }
+          ]
+        },
+        {
+          "path": "",
+          "title": "Payroll & Tax",
+          "icon": "credit-card",
+          "class": "ml-sub-menu",
+          "groupTitle": false,
+          "role": [
+            "ADMIN",
+            "SUP-ADMIN",
+            "BRANCH-HEAD"
+          ],
+          "module": "",
+          "submenu": [
+            {
+              "path": "/hrms/salary-dashboard",
+              "title": "Salary Dashboard",
+              "icon": "bar-chart-2",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD"
+              ],
+              "module": "salary_dashboard",
+              "submenu": []
+            },
+            {
+              "path": "/hrms/salary-structure-list",
+              "title": "Salary Structure",
+              "icon": "file-text",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD"
+              ],
+              "module": "salary_structure",
+              "submenu": []
+            },
+            {
+              "path": "/hrms/advance-list",
+              "title": "Advance Salary",
+              "icon": "dollar-sign",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD"
+              ],
+              "module": "advance_salary",
+              "submenu": []
+            },
+            {
+              "path": "/hrms/reimbursements",
+              "title": "Reimbursements",
+              "icon": "credit-card",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD"
+              ],
+              "module": "",
+              "submenu": []
+            },
+            {
+              "path": "/hrms/tax-declarations",
+              "title": "Tax Declarations",
+              "icon": "percent",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD"
+              ],
+              "module": "",
+              "submenu": []
+            }
+          ]
+        },
+        {
+          "path": "",
+          "title": "Talent & Support",
+          "icon": "shield",
+          "class": "ml-sub-menu",
+          "groupTitle": false,
+          "role": [
+            "ADMIN",
+            "SUP-ADMIN",
+            "BRANCH-HEAD"
+          ],
+          "module": "",
+          "submenu": [
+            {
+              "path": "/hrms/performance-appraisals",
+              "title": "Appraisals",
+              "icon": "trending-up",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD"
+              ],
+              "module": "",
+              "submenu": []
+            },
+            {
+              "path": "/hrms/learning-compliance",
+              "title": "Training & LMS",
+              "icon": "book-open",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD"
+              ],
+              "module": "",
+              "submenu": []
+            },
+            {
+              "path": "/hrms/policies-notices",
+              "title": "Policies & Notices",
+              "icon": "file-text",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD"
+              ],
+              "module": "",
+              "submenu": []
+            },
+            {
+              "path": "/hrms/asset-management",
+              "title": "Asset Management",
+              "icon": "monitor",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD"
+              ],
+              "module": "",
+              "submenu": []
+            },
+            {
+              "path": "/hrms/helpdesk",
+              "title": "Helpdesk & Tickets",
+              "icon": "headphones",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "role": [
+                "ADMIN",
+                "SUP-ADMIN",
+                "BRANCH-HEAD"
+              ],
+              "module": "",
+              "submenu": []
+            }
+          ]
+        }
+      ]
+
+    },
+    {
+      "path": "task",
+      "title": "MENUITEMS.TASK.TEXT",
+      "icon": "check-circle",
+      "class": "",
+      "groupTitle": false,
+      "submenu": []
+    },
+    {
+      "path": "contacts",
+      "title": "MENUITEMS.CONTACTS.TEXT",
+      "icon": "users",
+      "class": "",
+      "groupTitle": false,
+      "submenu": []
+    },
+    {
+      "path": "",
+      "title": "MENUITEMS.EMAIL.TEXT",
+      "icon": "mail",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "submenu": [
+        {
+          "path": "/email/inbox",
+          "title": "MENUITEMS.EMAIL.LIST.INBOX",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/email/compose",
+          "title": "MENUITEMS.EMAIL.LIST.COMPOSE",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/email/read-mail",
+          "title": "MENUITEMS.EMAIL.LIST.READ",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        }
+      ]
+    },
+    {
+      "path": "",
+      "title": "MENUITEMS.MORE-APPS.TEXT",
+      "icon": "command",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "submenu": [
+        {
+          "path": "/apps/chat",
+          "title": "MENUITEMS.MORE-APPS.LIST.CHAT",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/apps/dragdrop",
+          "title": "MENUITEMS.MORE-APPS.LIST.DRAG-DROP",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/apps/contact-grid",
+          "title": "MENUITEMS.MORE-APPS.LIST.CONTACT-GRID",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/apps/support",
+          "title": "MENUITEMS.MORE-APPS.LIST.SUPPORT",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        }
+      ]
+    },
+    {
+      "path": "",
+      "title": "MENUITEMS.COMPONENTS.TEXT",
+      "icon": "",
+      "class": "header",
+      "groupTitle": true,
+      "submenu": []
+    },
+    {
+      "path": "",
+      "title": "REPORT",
+      "icon": "file-text",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "role": [],
+      "module": "",
+      "submenu": [
+        {
+          "path": "/reports/ledger-report",
+          "title": "Ledger Report",
+          "icon": "map",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "role": [
+            "ADMIN",
+            "STAFF",
+            "BRANCH-HEAD"
+          ],
+          "module": "ledger",
+          "submenu": []
+        }
+      ]
+    },
+    {
+      "path": "",
+      "title": "MENUITEMS.WIDGETS.TEXT",
+      "icon": "briefcase",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "submenu": [
+        {
+          "path": "/widget/chart-widget",
+          "title": "MENUITEMS.WIDGETS.LIST.CHART-WIDGET",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/widget/data-widget",
+          "title": "MENUITEMS.WIDGETS.LIST.DATA-WIDGET",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        }
+      ]
+    },
+    {
+      "path": "",
+      "title": "MENUITEMS.FORMS.TEXT",
+      "icon": "layout",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "submenu": [
+        {
+          "path": "/forms/form-controls",
+          "title": "MENUITEMS.FORMS.LIST.CONTROLS",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/forms/advance-controls",
+          "title": "MENUITEMS.FORMS.LIST.ADVANCE",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/forms/form-example",
+          "title": "MENUITEMS.FORMS.LIST.EXAMPLE",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/forms/form-validation",
+          "title": "MENUITEMS.FORMS.LIST.VALIDATION",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/forms/wizard",
+          "title": "MENUITEMS.FORMS.LIST.WIZARD",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/forms/editors",
+          "title": "MENUITEMS.FORMS.LIST.EDITORS",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        }
+      ]
+    },
+    {
+      "path": "",
+      "title": "MENUITEMS.TABLES.TEXT",
+      "icon": "grid",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "submenu": [
+        {
+          "path": "/tables/basic-tables",
+          "title": "MENUITEMS.TABLES.LIST.BASIC",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/tables/material-tables",
+          "title": "MENUITEMS.TABLES.LIST.MATERIAL",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/tables/ngx-datatable",
+          "title": "MENUITEMS.TABLES.LIST.NGX-DATATABLE",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        }
+      ]
+    },
+    {
+      "path": "",
+      "title": "Charts",
+      "icon": "pie-chart",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "submenu": [
+        {
+          "path": "/charts/echart",
+          "title": "Echart",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/charts/apex",
+          "title": "Apex",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/charts/chartjs",
+          "title": "ChartJS",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/charts/ngx-charts",
+          "title": "Ngx-Charts",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/charts/gauge",
+          "title": "Gauge",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        }
+      ]
+    },
+    {
+      "path": "",
+      "title": "User Interface (UI)",
+      "icon": "copy",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "submenu": [
+        {
+          "path": "/ui/alerts",
+          "title": "Alerts",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/ui/badges",
+          "title": "Badges",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/ui/chips",
+          "title": "Chips",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/ui/modal",
+          "title": "Modal",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/ui/buttons",
+          "title": "Buttons",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/ui/expansion-panel",
+          "title": "Expansion Panel",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/ui/bottom-sheet",
+          "title": "Bottom Sheet",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/ui/dialogs",
+          "title": "Dialogs",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/ui/cards",
+          "title": "Cards",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/ui/labels",
+          "title": "Labels",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/ui/list-group",
+          "title": "List Group",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/ui/snackbar",
+          "title": "Snackbar",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/ui/preloaders",
+          "title": "Preloaders",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/ui/progressbars",
+          "title": "Progress Bars",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/ui/tabs",
+          "title": "Tabs",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/ui/typography",
+          "title": "Typography",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/ui/helper-classes",
+          "title": "Helper Classes",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        }
+      ]
+    },
+    {
+      "path": "",
+      "title": "Icons",
+      "icon": "feather",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "submenu": [
+        {
+          "path": "/icons/material",
+          "title": "Material Icons",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/icons/font-awesome",
+          "title": "Font Awesome",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/icons/simple-line",
+          "title": "Simple Line Icons",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/icons/themify",
+          "title": "Themify Icons",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        }
+      ]
+    },
+    {
+      "path": "",
+      "title": "Maps",
+      "icon": "map-pin",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "submenu": [
+        {
+          "path": "/maps/google",
+          "title": "Google Map",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        }
+      ]
+    },
+    {
+      "path": "",
+      "title": "EXTRA",
+      "icon": "",
+      "class": "header",
+      "groupTitle": true,
+      "submenu": []
+    },
+    {
+      "path": "",
+      "title": "Timeline",
+      "icon": "git-pull-request",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "submenu": [
+        {
+          "path": "/timeline/timeline1",
+          "title": "Timeline 1",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/timeline/timeline2",
+          "title": "Timeline 2",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        }
+      ]
+    },
+    {
+      "path": "",
+      "title": "Authentication",
+      "icon": "user-check",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "submenu": [
+        {
+          "path": "/authentication/signin",
+          "title": "Sign In",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/authentication/signup",
+          "title": "Sign Up",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/authentication/forgot-password",
+          "title": "Forgot Password",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/authentication/locked",
+          "title": "Locked",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/authentication/page404",
+          "title": "404 - Not Found",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/authentication/page500",
+          "title": "500 - Server Error",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        }
+      ]
+    },
+    {
+      "path": "",
+      "title": "Extra Pages",
+      "icon": "anchor",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "submenu": [
+        {
+          "path": "/extra-pages/profile",
+          "title": "Profile",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/extra-pages/pricing",
+          "title": "Pricing",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/extra-pages/invoice",
+          "title": "Invoice",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/extra-pages/faqs",
+          "title": "Faqs",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/extra-pages/blank",
+          "title": "Blank Page",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        }
+      ]
+    },
+    {
+      "path": "",
+      "title": "Multi level Menu",
+      "icon": "chevrons-down",
+      "class": "menu-toggle",
+      "groupTitle": false,
+      "submenu": [
+        {
+          "path": "/multilevel/first1",
+          "title": "First",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        },
+        {
+          "path": "/",
+          "title": "Second",
+          "icon": "",
+          "class": "ml-sub-menu",
+          "groupTitle": false,
+          "submenu": [
+            {
+              "path": "/multilevel/secondlevel/second1",
+              "title": "Second 1",
+              "icon": "",
+              "class": "ml-menu2",
+              "groupTitle": false,
+              "submenu": []
+            },
+            {
+              "path": "/",
+              "title": "Second 2",
+              "icon": "",
+              "class": "ml-sub-menu2",
+              "groupTitle": false,
+              "submenu": [
+                {
+                  "path": "/multilevel/thirdlevel/third1",
+                  "title": "third 1",
+                  "icon": "",
+                  "class": "ml-menu3",
+                  "groupTitle": false,
+                  "submenu": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "/multilevel/first3",
+          "title": "Third",
+          "icon": "",
+          "class": "ml-menu",
+          "groupTitle": false,
+          "submenu": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+<mat-form-field appearance="outline" class="w-100">
+
+  <mat-label>
+    {{bindLabelName}}
+    <span *ngIf="control?.hasError('required')" [ngStyle]="{color: control?.invalid && control?.touched ? '#C36664' : 'inherit'}">*</span>
+  </mat-label>
+
+  <mat-select
+    [value]="value"
+    [multiple]="multiple"
+    [compareWith]="compareByValue"
+    (selectionChange)="setValue($event.value)"
+    (openedChange)="handleDropdown($event)">
+
+    <!-- ✅ SELECT TRIGGER -->
+    <mat-select-trigger   [class.expanded-trigger]="expanded">
+
+      <!-- MULTI -->
+      @if(multiple){
+
+        @if(value?.length){
+
+          <!-- <div class="multi-trigger">
+
+            @for(val of value; track val){
+
+              @let selected = getSelectedItem(val);
+
+              @if(selected){
+                <span
+                  class="status-pill"
+                  [ngClass]="selected.color || ''">
+
+                  {{selected[bindLabel]}}
+
+                </span>
+              }
+
+            }
+
+          </div> -->
+
+       <div class="trigger-container">
+
+  <!-- <div class="multi-trigger"
+       [class.collapsed]="!expanded">
+
+    @for(val of value; track val){
+
+      @let selected = getSelectedItem(val);
+
+      @if(selected){
+        <span class="status-pill">
+          {{selected[bindLabel]}}
+        </span>
+      }
+
+    }
+
+  </div> -->
+<!-- <span class="trigger-text">
+  {{getSummaryParts()?.text}}
+
+  @if(getSummaryParts()?.count){
+    <span class="summary-count">
+      +{{getSummaryParts()?.count}}
+    </span>
+  }
+</span> -->
+<span class="trigger-text"> 
+
+  {{summaryParts?.text}}
+
+  @if(summaryParts?.count){
+    <span class="summary-count">
+      +{{summaryParts?.count}}
+    </span>
+  }
+
+</span>
+
+
+
+  <!-- Toggle -->
+  @if(value?.length > 1 && !isPanelOpen){
+
+    <button
+      mat-icon-button
+      class="expand-btn"
+      (click)="toggleExpanded($event)"
+       [matTooltip]="expanded ? 'Collapse' : 'Expand'"
+  matTooltipPosition="above"
+  matTooltipShowDelay="200"
+      >
+
+      @if(expanded){
+        <mat-icon>unfold_less</mat-icon>
+      } @else {
+        <mat-icon>unfold_more</mat-icon>
+      }
+
+    </button>
+  }
+
+</div>
+
+       
+        }
+
+      }
+
+      <!-- SINGLE -->
+      @else {
+
+        @if(value){
+
+          @let selected = getSelectedItem(value);
+
+          @if(selected){
+
+            @if(selected.color){
+              <span class="status-pill" [ngClass]="selected.color">
+                {{selected[bindLabel]}}
+              </span>
+            } @else {
+              {{selected[bindLabel]}}
+            }
+
+          }
+
+        }
+
+      }
+
+    </mat-select-trigger>
+
+
+    <!-- 🔍 SEARCH -->
+    @if(showSearch){
+      <mat-option class="search-option">
+
+        <div class="search-container" (click)="$event.stopPropagation()">
+
+          <!-- <input
+            #searchInput
+            [(ngModel)]="searchText"
+            placeholder="Type to search..."
+            (keyup)="onSearch(searchText)"
+            (keydown)="handleKeydown($event)"
+            class="search-input"/> -->
+            <input
+  #searchInput
+  [(ngModel)]="searchText"
+  placeholder="Type to search..."
+  (keyup)="onSearch(searchText,$event)"
+  (keydown)="handleKeydown($event)"
+  (keydown.space)="$event.stopPropagation()"
+  class="search-input"/>
+
+
+          @if(searchText?.length > 0){
+            <button
+              mat-icon-button
+              class="clear-btn"
+              (click)="clearSearch($event)">
+            <span class="clear-icon">✕</span>  
+            </button>
+          }
+
+        </div>
+
+      </mat-option>
+    } 
+
+
+    <!-- LOADING -->
+    @if (loading) {
+      <mat-option disabled>
+        🔄 Searching...
+      </mat-option>
+    }
+
+   @for (item of list; track item[bindValue]) {
+
+  <mat-option [value]="item[bindValue]">
+
+    <span 
+      class="option-label"
+      [ngClass]="item.color">
+
+      <!-- HTML MODE -->
+      <ng-container *ngIf="isHtml(); else normalLabel">
+        <span [innerHTML]="config.labelFormatter?.(item)"></span>
+      </ng-container>
+
+      <!-- NORMAL MODE -->
+      <ng-template #normalLabel>
+        {{item[bindLabel]}}
+      </ng-template>
+
+    </span>
+
+  </mat-option>
+
+}
+
+
+  </mat-select>
+
+  <!-- ✅ ERROR MUST BE HERE -->
+  <mat-hint
+    *ngIf="control?.invalid && control?.touched"
+    class="text-danger">
+
+    <small *ngIf="control?.hasError('required')">
+      {{placeholder}} is required
+    </small>
+
+  </mat-hint>
+
+</mat-form-field>

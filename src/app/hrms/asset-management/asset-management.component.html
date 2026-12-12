@@ -1,0 +1,390 @@
+<section class="content asset-mgmt-section">
+  <div class="container-fluid py-4 asset-mgmt-container">
+    <!-- Banner -->
+    <div class="asset-mgmt-banner p-4 mb-4 text-white">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill fw-semibold">
+            IT &amp; Hardware Inventory
+          </span>
+          <h3 class="mb-1 fw-bold text-white">Company Asset Management</h3>
+          <p class="mb-0 text-white-50">
+            Track laptops, monitors, access badges, employee custody, acknowledgements, and return condition history
+          </p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="tab-switch">
+            <button type="button" class="tab-btn" [class.active]="activeTab === 'inventory'" (click)="switchTab('inventory')">
+              Inventory
+            </button>
+            <button type="button" class="tab-btn" [class.active]="activeTab === 'history'" (click)="switchTab('history')">
+              Assignment History
+            </button>
+          </div>
+          <button type="button" class="btn btn-light text-primary fw-bold" (click)="openAddModal()">
+            + Add Asset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3 col-sm-6">
+        <div class="asset-kpi-card">
+          <div class="kpi-icon bg-primary bg-opacity-10 text-primary"><mat-icon>inventory_2</mat-icon></div>
+          <div>
+            <div class="kpi-label">Total Assets</div>
+            <div class="kpi-value">{{ summary.totalAssets || 0 }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="asset-kpi-card">
+          <div class="kpi-icon bg-success bg-opacity-10 text-success"><mat-icon>check_circle</mat-icon></div>
+          <div>
+            <div class="kpi-label">Available in Stock</div>
+            <div class="kpi-value">{{ summary.availableCount || 0 }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="asset-kpi-card">
+          <div class="kpi-icon bg-info bg-opacity-10 text-info"><mat-icon>person_pin</mat-icon></div>
+          <div>
+            <div class="kpi-label">Assigned to Staff</div>
+            <div class="kpi-value">{{ summary.assignedCount || 0 }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="asset-kpi-card">
+          <div class="kpi-icon bg-warning bg-opacity-10 text-warning"><mat-icon>payments</mat-icon></div>
+          <div>
+            <div class="kpi-label">Portfolio Value</div>
+            <div class="kpi-value">₹{{ (summary.totalValue || 0) | number:'1.0-0' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVENTORY TAB -->
+    @if (activeTab === 'inventory') {
+      <div class="asset-panel">
+        <div class="row g-3 align-items-center mb-3">
+          <div class="col-md-4">
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Search tag, name, model, serial, assignee..."
+              [(ngModel)]="searchTerm"
+              (keyup.enter)="loadAssets()" />
+          </div>
+          <div class="col-md-3">
+            <select class="form-select" [(ngModel)]="categoryFilter" (change)="loadAssets()">
+              <option value="ALL">All Categories</option>
+              @for (c of categories; track c) { <option [value]="c">{{ c }}</option> }
+            </select>
+          </div>
+          <div class="col-md-3">
+            <select class="form-select" [(ngModel)]="statusFilter" (change)="loadAssets()">
+              <option value="ALL">All Statuses</option>
+              <option value="AVAILABLE">Available</option>
+              <option value="ASSIGNED">Assigned</option>
+              <option value="UNDER_REPAIR">Under Repair</option>
+              <option value="RETIRED">Retired</option>
+            </select>
+          </div>
+          <div class="col-md-2 text-md-end">
+            <button type="button" class="btn btn-outline-primary w-100" (click)="loadAssets()">Filter</button>
+          </div>
+        </div>
+
+        @if (loading) {
+          <div class="text-center py-5 text-muted">Loading assets...</div>
+        } @else if (assets.length === 0) {
+          <div class="text-center py-5 text-muted">No assets found matching filters. Click <strong>+ Add Asset</strong> to register equipment.</div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Asset Tag / Name</th>
+                  <th>Category / Model</th>
+                  <th>Serial &amp; Warranty</th>
+                  <th>Condition</th>
+                  <th>Assigned To</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (asset of assets; track asset.id) {
+                  <tr>
+                    <td>
+                      <div class="fw-bold">{{ asset.assetName }}</div>
+                      <span class="tag-chip">{{ asset.assetTag }}</span>
+                    </td>
+                    <td>
+                      <div>{{ asset.category }}</div>
+                      <div class="small text-muted">{{ asset.brandModel || '-' }}</div>
+                    </td>
+                    <td class="small">
+                      <div>S/N: {{ asset.serialNumber || '-' }}</div>
+                      <div class="text-muted">Warranty: {{ asset.warrantyExpiryDate ? (asset.warrantyExpiryDate | date:'dd MMM yyyy') : '-' }}</div>
+                    </td>
+                    <td><span class="badge bg-light text-dark border">{{ asset.conditionStatus || 'GOOD' }}</span></td>
+                    <td>
+                      @if (asset.assignedUserId) {
+                        <div class="fw-semibold">{{ asset.assignedEmployeeName }}</div>
+                        <div class="small text-muted">
+                          {{ asset.assignedEmployeeCode }}
+                          @if (asset.employeeAcknowledged === 'Y') {
+                            <span class="text-success fw-semibold">• Acknowledged</span>
+                          } @else {
+                            <span class="text-warning-emphasis">• Ack Pending</span>
+                          }
+                        </div>
+                      } @else {
+                        <span class="text-muted small">In Inventory</span>
+                      }
+                    </td>
+                    <td>
+                      <span class="badge" [ngClass]="getStatusBadgeClass(asset.status)">{{ asset.status }}</span>
+                    </td>
+                    <td class="text-end">
+                      <div class="d-inline-flex gap-1">
+                        @if (asset.status === 'AVAILABLE') {
+                          <button type="button" class="btn btn-sm btn-primary" (click)="openAssignModal(asset)">Assign</button>
+                        }
+                        @if (asset.status === 'ASSIGNED') {
+                          <button type="button" class="btn btn-sm btn-warning" (click)="openReturnModal(asset)">Return</button>
+                        }
+                        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="openEditModal(asset)">Edit</button>
+                        @if (asset.status !== 'ASSIGNED') {
+                          <button type="button" class="btn btn-sm btn-outline-danger" (click)="archiveAsset(asset)">Archive</button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- HISTORY TAB -->
+    @if (activeTab === 'history') {
+      <div class="asset-panel">
+        <h5 class="fw-bold mb-3">Asset Assignment &amp; Return Audit Log</h5>
+        @if (loadingHistory) {
+          <div class="text-center py-5 text-muted">Loading audit history...</div>
+        } @else if (history.length === 0) {
+          <div class="text-center py-5 text-muted">No assignment events logged yet.</div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Asset</th>
+                  <th>Employee</th>
+                  <th>Event</th>
+                  <th>Issued</th>
+                  <th>Returned</th>
+                  <th>Condition</th>
+                  <th>Handled By</th>
+                  <th>Remark</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (h of history; track h.id) {
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">{{ h.assetName }}</div>
+                      <span class="tag-chip">{{ h.assetTag }}</span>
+                    </td>
+                    <td>
+                      <div>{{ h.employeeName }}</div>
+                      <div class="small text-muted">{{ h.employeeCode }}</div>
+                    </td>
+                    <td><span class="badge bg-light text-dark border">{{ h.actionType }}</span></td>
+                    <td>{{ h.assignedDate ? (h.assignedDate | date:'dd MMM yyyy') : '-' }}</td>
+                    <td>{{ h.returnedDate ? (h.returnedDate | date:'dd MMM yyyy') : '-' }}</td>
+                    <td class="small">{{ h.conditionOnReturn || h.conditionOnIssue || '-' }}</td>
+                    <td class="small">{{ h.performedByName || '-' }}</td>
+                    <td class="small text-muted">{{ h.remark || '-' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Add / Edit Asset Modal -->
+@if (showAssetModal) {
+  <div class="asset-modal-backdrop" (click)="showAssetModal = false">
+    <div class="asset-modal-card" (click)="$event.stopPropagation()">
+      <div class="asset-modal-header">
+        <h5 class="fw-bold text-white mb-0">{{ assetDraft.id ? 'Edit Asset' : 'Register New Asset' }}</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="showAssetModal = false"></button>
+      </div>
+      <div class="asset-modal-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Asset Tag (auto if blank)</label>
+            <input type="text" class="form-control" [(ngModel)]="assetDraft.assetTag" placeholder="e.g. AST-LAP-001" />
+          </div>
+          <div class="col-md-8">
+            <label class="form-label small fw-semibold">Asset Name*</label>
+            <input type="text" class="form-control" [(ngModel)]="assetDraft.assetName" placeholder="e.g. MacBook Pro 14 M3" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Category*</label>
+            <select class="form-select" [(ngModel)]="assetDraft.category">
+              @for (c of categories; track c) { <option [value]="c">{{ c }}</option> }
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Brand / Model</label>
+            <input type="text" class="form-control" [(ngModel)]="assetDraft.brandModel" placeholder="e.g. Apple / Dell Latitude" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Serial Number</label>
+            <input type="text" class="form-control" [(ngModel)]="assetDraft.serialNumber" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Purchase Date</label>
+            <input type="date" class="form-control" [(ngModel)]="assetDraft.purchaseDate" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Warranty Expiry</label>
+            <input type="date" class="form-control" [(ngModel)]="assetDraft.warrantyExpiryDate" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Purchase Value (₹)</label>
+            <input type="number" class="form-control" [(ngModel)]="assetDraft.purchaseValue" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Condition</label>
+            <select class="form-select" [(ngModel)]="assetDraft.conditionStatus">
+              @for (c of conditions; track c) { <option [value]="c">{{ c }}</option> }
+            </select>
+          </div>
+          @if (assetDraft.id && assetDraft.status !== 'ASSIGNED') {
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Inventory Status</label>
+              <select class="form-select" [(ngModel)]="assetDraft.status">
+                @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+              </select>
+            </div>
+          }
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Notes</label>
+            <textarea rows="2" class="form-control" [(ngModel)]="assetDraft.notes"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="asset-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="showAssetModal = false">Cancel</button>
+        <button type="button" class="btn btn-primary" [disabled]="saving" (click)="saveAsset()">
+          {{ saving ? 'Saving...' : 'Save Asset' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Assign Asset Modal -->
+@if (showAssignModal && selectedAsset) {
+  <div class="asset-modal-backdrop" (click)="showAssignModal = false">
+    <div class="asset-modal-card" style="max-width: 560px;" (click)="$event.stopPropagation()">
+      <div class="asset-modal-header">
+        <h5 class="fw-bold text-white mb-0">Assign Asset — {{ selectedAsset.assetTag }}</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="showAssignModal = false"></button>
+      </div>
+      <div class="asset-modal-body">
+        <div class="mb-3">
+          <div class="fw-bold">{{ selectedAsset.assetName }}</div>
+          <div class="small text-muted">{{ selectedAsset.category }} • S/N: {{ selectedAsset.serialNumber || '-' }}</div>
+        </div>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Select Employee*</label>
+            <select class="form-select" [(ngModel)]="assignDraft.userId">
+              <option [ngValue]="null">-- Select Employee --</option>
+              @for (emp of employees; track emp.userId) {
+                <option [ngValue]="emp.userId">{{ emp.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Issue Date</label>
+            <input type="date" class="form-control" [(ngModel)]="assignDraft.assignedDate" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Expected Return Date</label>
+            <input type="date" class="form-control" [(ngModel)]="assignDraft.expectedReturnDate" />
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Issue Remark / Accessories Included</label>
+            <input type="text" class="form-control" [(ngModel)]="assignDraft.assignmentRemark" placeholder="e.g. With charger & carry bag" />
+          </div>
+        </div>
+      </div>
+      <div class="asset-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="showAssignModal = false">Cancel</button>
+        <button type="button" class="btn btn-primary" [disabled]="saving" (click)="confirmAssign()">
+          {{ saving ? 'Assigning...' : 'Assign Asset' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Return Asset Modal -->
+@if (showReturnModal && selectedAsset) {
+  <div class="asset-modal-backdrop" (click)="showReturnModal = false">
+    <div class="asset-modal-card" style="max-width: 560px;" (click)="$event.stopPropagation()">
+      <div class="asset-modal-header">
+        <h5 class="fw-bold text-white mb-0">Record Return — {{ selectedAsset.assetTag }}</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="showReturnModal = false"></button>
+      </div>
+      <div class="asset-modal-body">
+        <div class="mb-3">
+          <div class="fw-bold">{{ selectedAsset.assetName }}</div>
+          <div class="small text-muted">Currently held by: {{ selectedAsset.assignedEmployeeName }}</div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Condition on Return</label>
+            <select class="form-select" [(ngModel)]="returnDraft.conditionOnReturn">
+              @for (c of conditions; track c) { <option [value]="c">{{ c }}</option> }
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Next Inventory Status</label>
+            <select class="form-select" [(ngModel)]="returnDraft.nextStatus">
+              @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Return Notes</label>
+            <input type="text" class="form-control" [(ngModel)]="returnDraft.remark" placeholder="e.g. Returned all accessories cleanly" />
+          </div>
+        </div>
+      </div>
+      <div class="asset-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="showReturnModal = false">Cancel</button>
+        <button type="button" class="btn btn-warning" [disabled]="saving" (click)="confirmReturn()">
+          {{ saving ? 'Recording...' : 'Confirm Return' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

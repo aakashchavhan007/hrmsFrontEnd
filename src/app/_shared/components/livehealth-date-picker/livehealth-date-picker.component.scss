@@ -1,0 +1,411 @@
+.lh-date-picker-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.lh-trigger-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 4px 12px;
+  cursor: pointer;
+  user-select: none;
+  min-width: 250px;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+
+  &:hover {
+    border-color: #94a3b8;
+    background: #f8fafc;
+  }
+
+  &.active {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+  }
+}
+
+.lh-trigger-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.lh-trigger-title {
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.lh-trigger-value {
+  font-size: 13px;
+  color: #1e293b;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.lh-trigger-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  margin-left: 10px;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: #475569;
+  }
+}
+
+/* Popover Card (Image 2) */
+.lh-popover-card {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  display: flex;
+  width: 630px;
+  max-width: 95vw;
+  box-sizing: border-box;
+  animation: fadeInDown 0.15s ease-out;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    width: 320px;
+  }
+}
+
+::ng-deep {
+  .cdk-overlay-transparent-backdrop,
+  .cdk-overlay-transparent-backdrop.cdk-overlay-backdrop-showing {
+    opacity: 0 !important;
+    visibility: visible !important;
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Left Sidebar */
+.lh-presets-sidebar {
+  width: 140px;
+  padding: 12px 10px;
+  border-right: 1px solid #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: #fbfcfd;
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+
+  @media (max-width: 768px) {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: none;
+    border-bottom: 1px solid #f1f5f9;
+  }
+}
+
+.lh-preset-btn {
+  width: 100%;
+  text-align: left;
+  padding: 7px 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+
+  &.active {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(2, 132, 199, 0.3);
+  }
+}
+
+/* Right Panel */
+.lh-calendar-panel {
+  flex: 1;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Inputs */
+.lh-inputs-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+.lh-date-input-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lh-input-label {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 2px;
+}
+
+.lh-text-input {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #334155;
+  background: #f8fafc;
+  text-align: center;
+  outline: none;
+}
+
+.lh-time-selects {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.lh-select {
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 12px;
+  color: #334155;
+  background: #ffffff;
+  outline: none;
+  cursor: pointer;
+
+  &:focus {
+    border-color: #0284c7;
+  }
+}
+
+.lh-time-sep {
+  font-weight: bold;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* Dual Calendars */
+.lh-dual-calendars {
+  display: flex;
+  gap: 16px;
+  margin-top: 4px;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+.lh-calendar-box {
+  flex: 1;
+  background: #ffffff;
+}
+
+.lh-cal-header {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.lh-month-select,
+.lh-year-select {
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #1e293b;
+  background: #ffffff;
+  outline: none;
+  cursor: pointer;
+
+  &:focus {
+    border-color: #0284c7;
+  }
+}
+
+.lh-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  padding-bottom: 4px;
+}
+
+.lh-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.lh-day-cell {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #334155;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.15s;
+
+  &:hover {
+    background: #f1f5f9;
+  }
+
+  &.other-month {
+    color: #cbd5e1;
+  }
+
+  &.disabled-date {
+    color: #cbd5e1 !important;
+    cursor: not-allowed !important;
+    pointer-events: auto !important;
+    background: transparent !important;
+
+    &:hover {
+      background: transparent !important;
+      cursor: not-allowed !important;
+    }
+  }
+
+  &.future-date {
+    color: #cbd5e1;
+  }
+
+  &.from-date,
+  &.to-date {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    border-radius: 4px;
+  }
+
+  &.in-range {
+    background: #e0f2fe;
+    color: #0369a1;
+    border-radius: 0;
+  }
+}
+
+.lh-day-num {
+  line-height: 1;
+}
+
+/* Bottom indicator below each calendar (LiveHealth Image 1 & 4) */
+.lh-cal-bottom-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.lh-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+
+  &.lh-dot-green {
+    background: #16a34a;
+  }
+
+  &.lh-dot-red {
+    background: #dc2626;
+  }
+}
+
+/* Footer: Actions on right */
+.lh-footer-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.lh-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.lh-btn {
+  padding: 6px 16px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  outline: none;
+
+  &.lh-btn-apply {
+    background: #22c55e;
+    color: #ffffff;
+    border: 1px solid #16a34a;
+
+    &:hover {
+      background: #16a34a;
+    }
+  }
+
+  &.lh-btn-cancel {
+    background: #ffffff;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+
+    &:hover {
+      background: #f8fafc;
+      color: #1e293b;
+    }
+  }
+}

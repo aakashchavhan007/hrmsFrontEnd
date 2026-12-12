@@ -1,0 +1,59 @@
+.logo-img {
+  width: 40px;
+  height: 40px;
+}
+
+.spandan-cloud {
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: black;
+  // margin-left: 10px;
+}
+
+.ess-header-search-wrap {
+  width: 380px;
+  max-width: 34vw;
+}
+
+.ess-header-search-input {
+  width: 100% !important;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid #dbe2ea;
+  background: #ffffff;
+  font-size: 0.84rem;
+  padding: 0 12px;
+  color: #1e293b;
+
+  &:focus {
+    border-color: #1683f5;
+    box-shadow: 0 0 0 2px rgba(22, 131, 245, 0.14);
+    outline: none;
+  }
+}
+
+.ess-directory-dropdown {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+  z-index: 1200;
+}
+
+.ess-directory-item {
+  padding: 10px 14px;
+  border-bottom: 1px solid #f1f5f9;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background: #f8fafc;
+  }
+}

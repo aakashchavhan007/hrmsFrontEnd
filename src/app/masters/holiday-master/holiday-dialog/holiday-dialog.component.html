@@ -1,0 +1,59 @@
+<div class="holiday-dialog-wrapper">
+  <!-- Header -->
+  <div class="dialog-header">
+    <h3 class="dialog-title">{{ isEdit ? 'Edit Holiday' : 'Add Holiday' }}</h3>
+    <button type="button" class="close-btn" (click)="onClose()" aria-label="Close dialog">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Form -->
+  <form [formGroup]="holidayForm" (ngSubmit)="onSave()" class="dialog-body">
+    <!-- Holiday Name Field (Matches Image 2) -->
+    <div class="name-field-box mb-4">
+      <label class="custom-label">Holiday Name*</label>
+      <input type="text"
+             formControlName="holidayName"
+             class="custom-name-input"
+             placeholder=""
+             autocomplete="off" />
+      <div class="error-text" *ngIf="holidayForm.get('holidayName')?.touched && holidayForm.get('holidayName')?.invalid">
+        Holiday Name is required.
+      </div>
+    </div>
+
+    <!-- Holiday Date Field (Matches Image 2) -->
+    <div class="date-field-box mb-4">
+      <div class="date-input-wrapper">
+        <input matInput
+               [matDatepicker]="picker"
+               formControlName="holidayDate"
+               placeholder="Holiday Date*"
+               class="custom-date-input"
+               (click)="picker.open()"
+               readonly />
+        <mat-datepicker-toggle matIconSuffix [for]="picker" class="date-icon-btn">
+          <mat-icon matDatepickerToggleIcon>calendar_today</mat-icon>
+        </mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </div>
+      <div class="underline"></div>
+      <div class="error-text" *ngIf="holidayForm.get('holidayDate')?.touched && holidayForm.get('holidayDate')?.invalid">
+        Holiday Date is required.
+      </div>
+    </div>
+
+    <!-- Full-Width Save Button (Matches Image 2) -->
+    <div class="dialog-actions mt-4">
+      <button type="submit"
+              class="save-btn"
+              [disabled]="holidayForm.invalid || isSaving">
+        <span *ngIf="!isSaving">Save</span>
+        <span *ngIf="isSaving" class="d-flex align-items-center justify-content-center gap-2">
+          <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+          Saving...
+        </span>
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,95 @@
+<section class="content">
+    <div class="container-fluid">
+        <div class="main-container p-4 bg-white rounded shadow-sm w-full">
+
+            <!-- ========================= HEADER ========================= -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0 fw-semibold text-dark">Leave Type</h2>
+                <button mat-flat-button color="primary" class="add-btn text-white px-4 py-2" (click)="openLeaveTypeDialog()">
+                    + Add new leave type
+                </button>
+            </div>
+
+            <!-- ========================= SEARCH BAR ========================= -->
+            <div class="mb-4">
+                <div class="d-flex align-items-center position-relative" style="max-width: 350px;">
+                    <mat-icon class="position-absolute ms-3 text-muted" style="pointer-events: none; font-size: 20px; width: 20px; height: 20px; line-height: 20px;">search</mat-icon>
+                    <input 
+                        placeholder="Search leave types..." 
+                        type="text" 
+                        [(ngModel)]="searchTerm"
+                        (keyup)="applyFilter($event)" 
+                        class="form-control border rounded-2 py-2" 
+                        style="padding-left: 45px; padding-right: 40px; font-size: 14px; height: 40px; border-color: #cbd5e1;"
+                    >
+                    @if (searchTerm) {
+                        <button 
+                            mat-icon-button 
+                            class="position-absolute end-0 me-1" 
+                            (click)="clearSearch()" 
+                            style="width: 32px; height: 32px; line-height: 32px;"
+                            matTooltip="Clear Search"
+                        >
+                            <mat-icon style="font-size: 18px; width: 18px; height: 18px; line-height: 18px;">close</mat-icon>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <!-- ========================= TABLE BODY ========================= -->
+            <div class="w-full p-0 table-container">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle text-nowrap border-top">
+                        <thead class="table-light">
+                            <tr>
+                                @for(col of columns; track col.key){
+                                <th [style.width]="col.width" class="fw-semibold text-muted py-3 px-3">
+                                    {{ col.label }}
+                                </th>
+                                }
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @for(row of moduleData.data; track row; let i = $index){
+                            <tr class="border-bottom">
+                                <td class="px-3 py-3">{{ i + 1 + (currentPage * pageSize) }}</td>
+                                <td class="px-3 py-3">{{ row.leaveTypeName }}</td>
+                                <td class="px-3 py-3">{{ row.leaveTypeNameMr }}</td>
+                                <td class="px-3 py-3"><span class="badge bg-light text-dark px-2 py-1">{{ row.shortCode }}</span></td>
+                                <td class="px-3 py-3">{{ row.creditable === 'Y' ? 'Y' : 'N' }}</td>
+                                <td class="px-3 py-3">{{ row.creditLeaves }}</td>
+                                <td class="px-3 py-3">{{ row.carryForward === 'Y' ? 'Y' : 'N' }}</td>
+                                <td class="px-3 py-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <mat-slide-toggle 
+                                            [checked]="row.activeFlag === 'Y'"
+                                            (change)="onToggleActive(row, $event.checked)"
+                                            color="primary">
+                                        </mat-slide-toggle>
+                                        <button mat-icon-button color="primary" class="edit-icon-btn" (click)="openLeaveTypeDialog(row)" matTooltip="Edit">
+                                            <mat-icon style="font-size: 20px;">edit</mat-icon>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ========================= PAGINATION ========================= -->
+                <mat-paginator #paginator class="text-nowrap user-select-text mt-3" [length]="totalRows"
+                    [pageIndex]="currentPage" [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions"
+                    (page)="pageChanged($event)" showFirstLastButtons aria-label="Select page">
+                </mat-paginator>
+
+                @if(moduleData.data.length == 0 && contentLoaded){
+                <div class="text-center py-4 text-muted">
+                    <h3>No leave types found.</h3>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

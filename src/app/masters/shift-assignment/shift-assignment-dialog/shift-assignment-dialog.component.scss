@@ -1,0 +1,65 @@
+.shift-assign-dialog-wrapper {
+  padding: 1.5rem;
+  background: #ffffff;
+  border-radius: 12px;
+  max-width: 580px;
+
+  .dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e2e8f0;
+
+    .dialog-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s;
+
+      &:hover {
+        color: #ef4444;
+      }
+    }
+  }
+
+  .dialog-form {
+    padding-top: 1rem;
+
+    .compact-field {
+      ::ng-deep .mat-mdc-text-field-wrapper {
+        padding-top: 0;
+        padding-bottom: 0;
+      }
+    }
+
+    .shift-preview-card {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+    }
+  }
+}
+
+.mat-select-search-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  outline: none;
+  font-size: 13px;
+  box-sizing: border-box;
+
+  &:focus {
+    border-color: #3b82f6;
+  }
+}

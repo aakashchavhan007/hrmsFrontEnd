@@ -1,0 +1,66 @@
+<mat-form-field appearance="outline" class="w-100">
+
+  <mat-label>
+    {{config.label}}
+  </mat-label>
+
+  <ng-container [ngSwitch]="config.type">
+
+    <!-- TEXT -->
+    <input
+      *ngSwitchCase="'text'"
+      matInput
+      [type]="config.inputType"
+      [placeholder]="config.placeholder"
+      [formControl]="control"
+      (keydown)="allowOnlyDigits($event)"
+    />
+
+    <!-- NUMBER -->
+    <input
+      *ngSwitchCase="'number'"
+      matInput
+      type="text"
+      inputmode="numeric"
+      [placeholder]="config.placeholder"
+      [formControl]="control"
+      (keydown)="allowOnlyDigits($event)"
+    />
+
+    <!-- TEXTAREA -->
+    <textarea
+      *ngSwitchCase="'textarea'"
+      matInput
+      [placeholder]="config.placeholder"
+      [formControl]="control">
+    </textarea>
+
+    <!-- DATE -->
+    <input
+      *ngSwitchCase="'date'"
+      matInput
+      [matDatepicker]="picker"
+      [placeholder]="config.placeholder || 'Select date'"
+      [formControl]="control"
+      [min]="config.minDate"
+      [max]="config.maxDate"
+      readonly
+    />
+
+  </ng-container>
+
+  <!-- Toggle MUST be inside -->
+  <mat-datepicker-toggle
+    *ngIf="config.type === 'date'"
+    matSuffix
+    [for]="picker">
+  </mat-datepicker-toggle>
+
+  <mat-error *ngIf="control.touched && control.invalid">
+    {{getErrorMessage()}}
+  </mat-error>
+
+</mat-form-field>
+
+<!-- Picker stays OUTSIDE -->
+<mat-datepicker #picker></mat-datepicker>

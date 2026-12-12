@@ -1,0 +1,79 @@
+/* Section Background */
+// .profile-section {
+//   background: linear-gradient(135deg, #f4f4f9, #eaeaf5, #d7d7eb);
+//   min-height: 100%;
+//   display: flex;
+//   align-items: center;
+// }
+
+/* Card Styling */
+.profile-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  background: #fff;
+}
+.profile-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+}
+
+/* Header */
+.custom-header {
+  background-color: #7c7cbb;
+  position: relative;
+  border-bottom: none;
+}
+
+/* Profile Image */
+.profile-pic-container {
+  position: relative;
+  width: 200px;
+  height: 200px;
+}
+.user-img2 {
+  width: 200px;
+  height: 200px;
+  object-fit: cover;
+  border: 4px solid #fff;
+}
+.overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.45);
+  opacity: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+.profile-pic-container:hover .overlay {
+  opacity: 1;
+}
+.upload-icon {
+  font-size: 1.6rem;
+}
+
+/* Accent Color */
+.text-accent {
+  color: #7c7cbb !important;
+}
+.btn-accent {
+  background-color: #7c7cbb;
+  color: #fff;
+  border: none;
+  transition: 0.3s ease;
+}
+.btn-accent:hover {
+  background-color: #6565a3;
+}
+
+/* Smooth animations for list */
+.card-body li {
+  transition: transform 0.2s ease;
+}
+.card-body li:hover {
+  transform: translateX(5px);
+}

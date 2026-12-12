@@ -1,0 +1,414 @@
+<section class="content perf-mgmt-section">
+  <div class="container-fluid py-4 perf-mgmt-container">
+    <!-- Banner -->
+    <div class="perf-mgmt-banner p-4 mb-4 text-white">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill fw-semibold">
+            Talent &amp; Appraisal Cycle
+          </span>
+          <h3 class="mb-1 fw-bold text-white">Performance &amp; Appraisals Console</h3>
+          <p class="mb-0 text-white-50">
+            Assign KRA goals, conduct manager evaluations, and calibrate final increments &amp; bonus bands
+          </p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="tab-switch">
+            <button type="button" class="tab-btn" [class.active]="activeTab === 'reviews'" (click)="activeTab = 'reviews'">
+              Appraisal Reviews
+            </button>
+            <button type="button" class="tab-btn" [class.active]="activeTab === 'goals'" (click)="activeTab = 'goals'">
+              Team Goals ({{ goals.length }})
+            </button>
+          </div>
+          <button type="button" class="btn btn-outline-light btn-sm px-3 py-2" (click)="openAssignGoalModal()">
+            + Assign Goal
+          </button>
+          <button type="button" class="btn btn-light text-primary fw-bold btn-sm px-3 py-2" (click)="openInitiateModal()">
+            + Open Cycle Review
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3 col-sm-6">
+        <div class="perf-kpi-card">
+          <div class="kpi-icon bg-primary bg-opacity-10 text-primary"><mat-icon>rate_review</mat-icon></div>
+          <div>
+            <div class="kpi-label">Active Appraisals</div>
+            <div class="kpi-value">{{ summary.totalReviews || 0 }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="perf-kpi-card">
+          <div class="kpi-icon bg-warning bg-opacity-10 text-warning"><mat-icon>pending_actions</mat-icon></div>
+          <div>
+            <div class="kpi-label">Awaiting Manager Review</div>
+            <div class="kpi-value">{{ summary.pendingReviewCount || 0 }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="perf-kpi-card">
+          <div class="kpi-icon bg-success bg-opacity-10 text-success"><mat-icon>emoji_events</mat-icon></div>
+          <div>
+            <div class="kpi-label">HR Finalized</div>
+            <div class="kpi-value">{{ summary.finalizedCount || 0 }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="perf-kpi-card">
+          <div class="kpi-icon bg-info bg-opacity-10 text-info"><mat-icon>star</mat-icon></div>
+          <div>
+            <div class="kpi-label">Average Rating</div>
+            <div class="kpi-value">{{ summary.avgRating || 0 }} / 5</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Bar & Content -->
+    <div class="perf-panel">
+      <div class="row g-3 align-items-center mb-3">
+        <div class="col-md-4">
+          <input type="text" class="form-control" placeholder="Search employee, dept, goal, or cycle..." [(ngModel)]="searchTerm" />
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" [(ngModel)]="cycleFilter" (change)="loadData()">
+            @for (c of cycles; track c) { <option [value]="c">{{ c }}</option> }
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" [(ngModel)]="statusFilter" (change)="loadData()">
+            <option value="ALL">All Statuses</option>
+            <option value="CYCLE_OPEN">Cycle Open</option>
+            <option value="SELF_SUBMITTED">Self Submitted</option>
+            <option value="MANAGER_REVIEWED">Manager Reviewed</option>
+            <option value="HR_FINALIZED">HR Finalized</option>
+          </select>
+        </div>
+        <div class="col-md-2 text-md-end">
+          <button type="button" class="btn btn-outline-primary w-100" (click)="loadData()">Refresh</button>
+        </div>
+      </div>
+
+      @if (loading) {
+        <div class="text-center py-5 text-muted">Loading appraisal records...</div>
+      } @else if (activeTab === 'reviews') {
+        @if (filteredReviews.length === 0) {
+          <div class="text-center py-5 text-muted">
+            No appraisal reviews found for {{ cycleFilter }}. Employees can submit self-appraisals or click <strong>+ Open Cycle Review</strong>.
+          </div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Employee</th>
+                  <th>Department / Role</th>
+                  <th>Cycle</th>
+                  <th>Self Rating</th>
+                  <th>Manager Rating</th>
+                  <th>Final Band / Increment</th>
+                  <th>Status</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (rev of filteredReviews; track rev.id) {
+                  <tr>
+                    <td>
+                      <div class="fw-bold">{{ rev.employeeName }}</div>
+                      <div class="small text-muted">{{ rev.employeeCode }}</div>
+                    </td>
+                    <td>
+                      <div>{{ rev.departmentName }}</div>
+                      <div class="small text-muted">{{ rev.designationName }}</div>
+                    </td>
+                    <td>{{ rev.cycleName }}</td>
+                    <td>{{ rev.selfOverallRating ? (rev.selfOverallRating + ' / 5') : '-' }}</td>
+                    <td>{{ rev.managerOverallRating ? (rev.managerOverallRating + ' / 5') : '-' }}</td>
+                    <td class="small">
+                      @if (rev.finalRating) {
+                        <div class="fw-bold text-success">{{ rev.ratingBand }}</div>
+                        <div class="text-muted">Inc: {{ rev.approvedIncrementPercent || 0 }}%</div>
+                      } @else if (rev.recommendedAction) {
+                        <span>{{ rev.recommendedAction }} ({{ rev.recommendedIncrementPercent || 0 }}%)</span>
+                      } @else {
+                        <span class="text-muted">-</span>
+                      }
+                    </td>
+                    <td>
+                      <span class="badge" [ngClass]="getStatusBadgeClass(rev.status)">
+                        {{ rev.status.replace('_', ' ') }}
+                      </span>
+                    </td>
+                    <td class="text-end">
+                      <button type="button" class="btn btn-sm btn-primary" (click)="openEvaluateModal(rev)">
+                        Evaluate / Calibrate
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      } @else {
+        @if (filteredGoals.length === 0) {
+          <div class="text-center py-5 text-muted">No KRA goals found for {{ cycleFilter }}.</div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Employee</th>
+                  <th>Goal Title</th>
+                  <th>Category</th>
+                  <th>Weightage</th>
+                  <th>Progress</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (g of filteredGoals; track g.id) {
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">{{ g.employeeName }}</div>
+                      <div class="small text-muted">{{ g.employeeCode }}</div>
+                    </td>
+                    <td>
+                      <div class="fw-bold">{{ g.goalTitle }}</div>
+                      <div class="small text-muted">{{ g.cycleName }}</div>
+                    </td>
+                    <td><span class="badge bg-light text-dark border">{{ g.category }}</span></td>
+                    <td>{{ g.weightage }}%</td>
+                    <td style="min-width: 140px;">
+                      <div class="small fw-semibold mb-1">{{ g.progressPercent }}%</div>
+                      <div class="progress" style="height: 6px;">
+                        <div class="progress-bar" [style.width.%]="g.progressPercent"></div>
+                      </div>
+                    </td>
+                    <td><span class="badge bg-primary-subtle text-primary">{{ g.status }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Open Cycle Modal -->
+@if (showInitiateModal) {
+  <div class="perf-modal-backdrop" (click)="showInitiateModal = false">
+    <div class="perf-modal-card" style="max-width: 520px;" (click)="$event.stopPropagation()">
+      <div class="perf-modal-header">
+        <h5 class="fw-bold text-white mb-0">Open Appraisal Cycle</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="showInitiateModal = false"></button>
+      </div>
+      <div class="perf-modal-body">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Select Employee*</label>
+          <select class="form-select" [(ngModel)]="initiateDraft.userId">
+            <option [ngValue]="null">-- Select Employee --</option>
+            @for (e of employees; track e.userId) { <option [ngValue]="e.userId">{{ e.label }}</option> }
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Cycle Name</label>
+          <select class="form-select" [(ngModel)]="initiateDraft.cycleName">
+            <option value="FY 2026-27">FY 2026-27</option>
+            <option value="H2 2026">H2 2026</option>
+            <option value="Q4 2026">Q4 2026</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label small fw-semibold">Review Period Label</label>
+          <input type="text" class="form-control" [(ngModel)]="initiateDraft.reviewPeriod" />
+        </div>
+      </div>
+      <div class="perf-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="showInitiateModal = false">Cancel</button>
+        <button type="button" class="btn btn-primary" [disabled]="saving" (click)="confirmInitiate()">
+          {{ saving ? 'Opening...' : 'Open Review' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Assign Goal Modal -->
+@if (showAssignGoalModal) {
+  <div class="perf-modal-backdrop" (click)="showAssignGoalModal = false">
+    <div class="perf-modal-card" style="max-width: 660px;" (click)="$event.stopPropagation()">
+      <div class="perf-modal-header">
+        <h5 class="fw-bold text-white mb-0">Assign KRA Goal to Employee</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="showAssignGoalModal = false"></button>
+      </div>
+      <div class="perf-modal-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Select Employee*</label>
+            <select class="form-select" [(ngModel)]="goalDraft.userId">
+              <option [ngValue]="null">-- Select Employee --</option>
+              @for (e of employees; track e.userId) { <option [ngValue]="e.userId">{{ e.label }}</option> }
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Cycle</label>
+            <select class="form-select" [(ngModel)]="goalDraft.cycleName">
+              <option value="FY 2026-27">FY 2026-27</option>
+              <option value="H2 2026">H2 2026</option>
+              <option value="Q4 2026">Q4 2026</option>
+            </select>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label small fw-semibold">Goal Title*</label>
+            <input type="text" class="form-control" [(ngModel)]="goalDraft.goalTitle" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Weightage (%)</label>
+            <input type="number" class="form-control" [(ngModel)]="goalDraft.weightage" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Category</label>
+            <select class="form-select" [(ngModel)]="goalDraft.category">
+              @for (cat of categories; track cat) { <option [value]="cat">{{ cat }}</option> }
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Target Date</label>
+            <input type="date" class="form-control" [(ngModel)]="goalDraft.targetDate" />
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Description &amp; KPIs</label>
+            <textarea rows="2" class="form-control" [(ngModel)]="goalDraft.description"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="perf-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="showAssignGoalModal = false">Cancel</button>
+        <button type="button" class="btn btn-primary" [disabled]="saving" (click)="confirmAssignGoal()">
+          {{ saving ? 'Assigning...' : 'Assign Goal' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Evaluate / Calibrate Appraisal Modal -->
+@if (showEvaluateModal && selectedReview) {
+  <div class="perf-modal-backdrop" (click)="showEvaluateModal = false">
+    <div class="perf-modal-card" style="max-width: 860px;" (click)="$event.stopPropagation()">
+      <div class="perf-modal-header">
+        <div>
+          <h5 class="fw-bold text-white mb-0">Appraisal Review — {{ selectedReview.employeeName }} ({{ selectedReview.cycleName }})</h5>
+          <small class="text-white-50">{{ selectedReview.departmentName }} • {{ selectedReview.designationName }}</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" (click)="showEvaluateModal = false"></button>
+      </div>
+      <div class="perf-modal-body">
+        <!-- Employee Self Assessment & Goals Summary -->
+        <div class="p-3 rounded-3 bg-light border mb-3 small">
+          <div class="fw-bold mb-1">Self-Assessment ({{ selectedReview.selfOverallRating || '-' }} / 5)</div>
+          <div class="mb-1"><strong>Key Achievements:</strong> {{ selectedReview.keyAchievements || 'Not submitted yet.' }}</div>
+          @if (selectedReview.areasOfImprovement) {
+            <div><strong>Improvement Areas:</strong> {{ selectedReview.areasOfImprovement }}</div>
+          }
+          @if (selectedEmployeeGoals.length > 0) {
+            <div class="mt-2 pt-2 border-top">
+              <strong>Tracked KRAs ({{ selectedEmployeeGoals.length }}):</strong>
+              @for (g of selectedEmployeeGoals; track g.id) {
+                <span class="badge bg-white text-dark border me-1 mt-1">{{ g.goalTitle }} ({{ g.progressPercent }}%)</span>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- 1. Manager Evaluation -->
+        <div class="border rounded-3 p-3 mb-3">
+          <h6 class="fw-bold mb-2">1. Manager Evaluation</h6>
+          <div class="row g-2">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Manager Rating (1-5)</label>
+              <select class="form-select form-select-sm" [(ngModel)]="managerDraft.managerOverallRating">
+                <option [ngValue]="5">5 - Outstanding</option>
+                <option [ngValue]="4">4 - Exceeds</option>
+                <option [ngValue]="3">3 - Meets</option>
+                <option [ngValue]="2">2 - Needs Improvement</option>
+                <option [ngValue]="1">1 - Unsatisfactory</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Recommended Action</label>
+              <select class="form-select form-select-sm" [(ngModel)]="managerDraft.recommendedAction">
+                @for (a of recommendedActions; track a) { <option [value]="a">{{ a }}</option> }
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Rec. Increment (%)</label>
+              <input type="number" class="form-control form-control-sm" [(ngModel)]="managerDraft.recommendedIncrementPercent" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Observed Strengths</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="managerDraft.managerStrengths" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Evaluation Feedback*</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="managerDraft.managerFeedback" />
+            </div>
+          </div>
+          <div class="mt-2">
+            <button type="button" class="btn btn-sm btn-primary" [disabled]="saving" (click)="saveManagerEvaluation()">
+              Save Manager Evaluation
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. HR Calibration & Finalization -->
+        <div class="border rounded-3 p-3">
+          <h6 class="fw-bold mb-2">2. HR Final Calibration &amp; Compensation</h6>
+          <div class="row g-2">
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Final Rating</label>
+              <input type="number" step="0.5" min="1" max="5" class="form-control form-control-sm" [(ngModel)]="hrDraft.finalRating" />
+            </div>
+            <div class="col-md-5">
+              <label class="form-label small fw-semibold">Final Rating Band</label>
+              <select class="form-select form-select-sm" [(ngModel)]="hrDraft.ratingBand">
+                @for (b of ratingBands; track b) { <option [value]="b">{{ b }}</option> }
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold">Incr. (%)</label>
+              <input type="number" class="form-control form-control-sm" [(ngModel)]="hrDraft.approvedIncrementPercent" />
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold">Bonus (₹)</label>
+              <input type="number" class="form-control form-control-sm" [(ngModel)]="hrDraft.bonusAmount" />
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">HR Calibration Remark</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="hrDraft.hrRemark" />
+            </div>
+          </div>
+          <div class="mt-2">
+            <button type="button" class="btn btn-sm btn-success" [disabled]="saving" (click)="saveHrCalibration()">
+              Finalize Appraisal &amp; Publish
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="perf-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="showEvaluateModal = false">Close</button>
+      </div>
+    </div>
+  </div>
+}

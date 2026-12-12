@@ -1,0 +1,86 @@
+<div class="row mb-2" *ngIf="!isViewOnly">
+  <div class="col text-end">
+    <button mat-raised-button color="primary" (click)="addDocument()">
+      <mat-icon>add</mat-icon> Add Document
+    </button>
+  </div>
+</div>
+
+<div class="table-responsive" *ngIf="uploadedDocuments && uploadedDocuments.length > 0">
+ <table class="table table-bordered align-middle mb-0">
+    <thead class="table-light">
+      <tr style="text-align: center; ">
+        <th style="width: 60px;font-weight: bold;">Sr No</th>
+        <th style="font-weight: bold;">Document Type</th>
+        <th style="font-weight: bold;">Document Name</th>
+        <th style="width: 120px;font-weight: bold;">Is Default</th>
+        <th style="width: 120px;font-weight: bold;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let doc of uploadedDocuments; let i = index">
+        <!-- Sr No -->
+        <td class="text-center">{{ i + 1 }}</td>
+
+        <!-- Document Type Dropdown / View Only Label -->
+        <td>
+          <select *ngIf="!isViewOnly" class="form-select" [(ngModel)]="doc.documentType">
+            <option *ngFor="let opt of documentTypeOptions" [value]="opt.key">
+              {{ opt.value }}
+            </option>
+          </select>
+          <span *ngIf="isViewOnly" class="fw-semibold text-dark">
+            {{ getDocumentTypeLabel(doc.documentType) }}
+          </span>
+        </td>
+
+        <!-- Document Name -->
+        <td style="min-width: 220px;">
+          <div *ngIf="!isViewOnly" class="d-flex align-items-center w-100" style="border: 1px solid #ced4da; border-radius: 4px; background-color: #fff; padding: 4px 8px;">
+            <input type="text" class="border-0 p-0 w-100" style="outline: none; box-shadow: none; font-size: 14px; background: transparent;"
+              [value]="getFileBaseName(doc.fileName)" 
+              (input)="onFileNameChange(doc, $event)" placeholder="Document Name" />
+            @if (getFileExtension(doc.fileName)) {
+              <span class="text-muted ms-2" style="font-size: 13px; font-weight: 500; user-select: none;">{{ getFileExtension(doc.fileName) }}</span>
+            }
+          </div>
+          <div *ngIf="isViewOnly" class="d-flex align-items-center gap-2">
+            <mat-icon class="text-primary font-18 align-middle">description</mat-icon>
+            <span class="text-dark fw-medium">{{ doc.fileName || doc.documentName || '-' }}</span>
+          </div>
+        </td>
+
+        <!-- Is Default Checkbox -->
+        <td class="text-center">
+          <mat-checkbox [(ngModel)]="doc.isDefault" [disabled]="isViewOnly"></mat-checkbox>
+        </td>
+
+        <!-- Actions -->
+        <td class="text-center">
+          <div class="d-flex justify-content-center align-items-center gap-2">
+            <!-- Upload / Reupload -->
+            <button *ngIf="!isViewOnly" mat-icon-button color="accent" (click)="onDocumentSelected(doc)" matTooltip="Upload/Re-upload">
+              <mat-icon style="color: blue;">cloud_upload</mat-icon>
+            </button>
+
+            <!-- View -->
+            <button mat-icon-button color="primary" (click)="viewDocument(doc)" matTooltip="View Document">
+              <mat-icon style="color: navy;">visibility</mat-icon>
+            </button>
+
+            <!-- Delete -->
+            <button *ngIf="!isViewOnly" mat-icon-button color="warn" (click)="deleteDocument(i)" matTooltip="Delete">
+              <mat-icon style="color: red;">delete</mat-icon>
+            </button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div *ngIf="!uploadedDocuments || uploadedDocuments.length === 0" class="text-center py-5 text-muted bg-light rounded border">
+  <mat-icon class="font-36 text-muted mb-2">attachment</mat-icon>
+  <div class="fw-semibold font-14">No documents attached for this patient</div>
+  <small *ngIf="!isViewOnly" class="text-muted">Click "Add Document" above to upload attachments.</small>
+</div>

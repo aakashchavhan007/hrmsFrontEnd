@@ -1,0 +1,194 @@
+.col-filter-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.col-filter-trigger {
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  cursor: pointer;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all 0.15s ease;
+  outline: none;
+
+  .funnel-icon {
+    font-size: 17px;
+    width: 17px;
+    height: 17px;
+    color: #64748b;
+    transition: color 0.15s ease;
+  }
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.06);
+
+    .funnel-icon {
+      color: #0f172a;
+    }
+  }
+
+  &.open,
+  &.active {
+    .funnel-icon {
+      color: #0284c7 !important;
+    }
+  }
+
+  .active-dot {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0284c7;
+  }
+}
+
+/* Dropdown Popover via CDK Overlay (Images 1, 2, 3) */
+.col-filter-dropdown {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.18), 0 4px 10px -3px rgba(0, 0, 0, 0.08);
+  width: 250px;
+  max-height: 285px;
+  padding: 8px 10px;
+  text-align: left;
+  box-sizing: border-box;
+  animation: fadeInDown 0.12s ease-out;
+  display: flex;
+  flex-direction: column;
+}
+
+::ng-deep {
+  .cdk-overlay-transparent-backdrop,
+  .cdk-overlay-transparent-backdrop.cdk-overlay-backdrop-showing {
+    opacity: 0 !important;
+    visibility: visible !important;
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.col-filter-top-icon {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 4px;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: #64748b;
+  }
+}
+
+.col-filter-search-box {
+  margin-bottom: 6px;
+}
+
+.col-filter-input {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #94a3b8;
+  border-radius: 3px;
+  font-size: 12px;
+  color: #1e293b;
+  outline: none;
+  background: #ffffff;
+  box-sizing: border-box;
+
+  &::placeholder {
+    color: #94a3b8;
+    font-size: 11.5px;
+  }
+
+  &:focus {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 1px #0284c7;
+  }
+}
+
+.col-filter-list {
+  max-height: 180px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-height: 0;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+}
+
+.col-filter-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 12px;
+  color: #334155;
+  transition: background 0.12s ease;
+
+  &:hover {
+    background: #f1f5f9;
+  }
+
+  &.select-all-item {
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  input[type="checkbox"] {
+    cursor: pointer;
+    accent-color: #0284c7;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .option-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+    max-width: 180px;
+  }
+}
+
+.col-filter-no-data {
+  font-size: 11px;
+  color: #94a3b8;
+  text-align: center;
+  padding: 8px 0;
+}

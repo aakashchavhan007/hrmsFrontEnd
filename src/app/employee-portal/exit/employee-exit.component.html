@@ -1,0 +1,266 @@
+<section class="content ess-exit-section">
+  <div class="container-fluid py-4 ess-exit-container">
+    <!-- Banner -->
+    <div class="ess-exit-banner p-4 mb-4 text-white">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill fw-semibold">
+            Separation &amp; Offboarding
+          </span>
+          <h3 class="mb-1 fw-bold text-white">Resignation &amp; Exit Portal</h3>
+          <p class="mb-0 text-white-50">
+            Submit resignation, track notice period countdown, clearance progress, and relieving documents
+          </p>
+        </div>
+        @if (activeRequest) {
+          <div class="notice-countdown-box px-4 py-2 text-center">
+            <div class="small text-white-50">Notice Countdown</div>
+            <div class="fs-4 fw-bold text-white">{{ activeRequest.daysRemaining }} Days Left</div>
+            <div class="small text-white-50">LWD: {{ activeRequest.approvedLastWorkingDate || activeRequest.requestedLastWorkingDate }}</div>
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (loading) {
+      <div class="ess-panel text-center py-5 text-muted">Loading separation status...</div>
+    } @else {
+      <!-- Active Request Tracker -->
+      @if (activeRequest) {
+        <div class="ess-panel mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h5 class="fw-bold mb-1">Active Separation Request</h5>
+              <small class="text-muted">
+                Submitted on {{ activeRequest.resignationDate | date:'dd MMM yyyy' }} • Reason: {{ activeRequest.reasonCategory }}
+              </small>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <span class="badge px-3 py-2" [ngClass]="getStatusBadgeClass(activeRequest.status)">
+                {{ activeRequest.status.replace('_', ' ') }}
+              </span>
+              @if (canDownloadLetter(activeRequest.status)) {
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  [disabled]="downloadingId === activeRequest.id"
+                  (click)="downloadLetter(activeRequest)">
+                  {{ downloadingId === activeRequest.id ? 'Generating...' : 'Download Letter PDF' }}
+                </button>
+              }
+              @if (activeRequest.status !== 'COMPLETED') {
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="withdrawRequest(activeRequest)">
+                  Withdraw
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-3 col-6">
+              <div class="p-3 rounded-3 bg-light border">
+                <div class="small text-muted">Notice Period</div>
+                <div class="fw-bold">{{ activeRequest.noticePeriodDays }} Days</div>
+              </div>
+            </div>
+            <div class="col-md-3 col-6">
+              <div class="p-3 rounded-3 bg-light border">
+                <div class="small text-muted">Approved Last Working Day</div>
+                <div class="fw-bold text-primary">{{ (activeRequest.approvedLastWorkingDate || activeRequest.requestedLastWorkingDate) | date:'dd MMM yyyy' }}</div>
+              </div>
+            </div>
+            <div class="col-md-3 col-6">
+              <div class="p-3 rounded-3 bg-light border">
+                <div class="small text-muted">F&amp;F Settlement Status</div>
+                <div class="fw-bold">{{ activeRequest.fnfStatus || 'PENDING' }}</div>
+              </div>
+            </div>
+            <div class="col-md-3 col-6">
+              <div class="p-3 rounded-3 bg-light border">
+                <div class="small text-muted">F&amp;F Amount</div>
+                <div class="fw-bold text-success">
+                  {{ activeRequest.fnfAmount ? ('₹' + (activeRequest.fnfAmount | number:'1.2-2')) : 'Pending Calculation' }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4-Department Clearance Grid -->
+          <h6 class="fw-bold mb-2">Department Clearance Checklist</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-3 col-sm-6">
+              <div class="p-3 rounded-3 border h-100">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-semibold small">IT Assets</span>
+                  <span class="badge" [ngClass]="getClearanceBadgeClass(activeRequest.itClearanceStatus)">
+                    {{ activeRequest.itClearanceStatus }}
+                  </span>
+                </div>
+                <div class="small text-muted">{{ activeRequest.itClearanceRemark || 'Laptop, ID card & email access' }}</div>
+              </div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+              <div class="p-3 rounded-3 border h-100">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-semibold small">Finance &amp; Advance</span>
+                  <span class="badge" [ngClass]="getClearanceBadgeClass(activeRequest.financeClearanceStatus)">
+                    {{ activeRequest.financeClearanceStatus }}
+                  </span>
+                </div>
+                <div class="small text-muted">{{ activeRequest.financeClearanceRemark || 'Advance & expense settlement' }}</div>
+              </div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+              <div class="p-3 rounded-3 border h-100">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-semibold small">Knowledge Transfer</span>
+                  <span class="badge" [ngClass]="getClearanceBadgeClass(activeRequest.knowledgeTransferStatus)">
+                    {{ activeRequest.knowledgeTransferStatus }}
+                  </span>
+                </div>
+                <div class="small text-muted">{{ activeRequest.knowledgeTransferRemark || 'Handover & project docs' }}</div>
+              </div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+              <div class="p-3 rounded-3 border h-100">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-semibold small">HR Clearance</span>
+                  <span class="badge" [ngClass]="getClearanceBadgeClass(activeRequest.hrClearanceStatus)">
+                    {{ activeRequest.hrClearanceStatus }}
+                  </span>
+                </div>
+                <div class="small text-muted">{{ activeRequest.hrClearanceRemark || 'Exit formal & documents' }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Exit Interview Feedback -->
+          <div class="border-top pt-3">
+            <label class="form-label fw-semibold small">Exit Interview Feedback (Optional)</label>
+            <div class="d-flex flex-column flex-md-row gap-2">
+              <textarea
+                rows="2"
+                class="form-control"
+                placeholder="Share your feedback about role, management, culture, or onboarding/offboarding..."
+                [(ngModel)]="feedbackDraft"></textarea>
+              <button
+                type="button"
+                class="btn btn-outline-primary align-self-start"
+                [disabled]="savingFeedback"
+                (click)="saveFeedback(activeRequest)">
+                {{ savingFeedback ? 'Saving...' : 'Save Feedback' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Submit Resignation Form -->
+      @if (canSubmitNew) {
+        <div class="ess-panel mb-4">
+          <h5 class="fw-bold mb-1">Submit Resignation</h5>
+          <p class="text-muted small mb-3">Once submitted, your Reporting Manager and HR will receive a notification to review your last working day.</p>
+
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Resignation Date</label>
+              <input type="date" class="form-control" [(ngModel)]="resignationDate" (change)="recalcExpectedLwd()" />
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Notice Period (Days)</label>
+              <select class="form-select" [(ngModel)]="noticePeriodDays" (change)="recalcExpectedLwd()">
+                @for (days of noticeOptions; track days) {
+                  <option [value]="days">{{ days }} Days</option>
+                }
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Requested Last Working Day</label>
+              <input type="date" class="form-control" [(ngModel)]="requestedLastWorkingDate" />
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Primary Reason</label>
+              <select class="form-select" [(ngModel)]="reasonCategory">
+                @for (cat of reasonCategories; track cat) {
+                  <option [value]="cat">{{ cat }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Resignation Letter / Comments*</label>
+              <textarea
+                rows="3"
+                class="form-control"
+                placeholder="Write a brief resignation note and handover plan..."
+                [(ngModel)]="reasonDetails"></textarea>
+            </div>
+
+            <div class="col-12 d-flex justify-content-end">
+              <button
+                type="button"
+                class="btn btn-danger px-4"
+                [disabled]="submitting"
+                (click)="submitResignation()">
+                {{ submitting ? 'Submitting...' : 'Submit Resignation' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Past Requests History -->
+      @if (exitRequests.length > 0) {
+        <div class="ess-panel">
+          <h5 class="fw-bold mb-3">My Separation Request History</h5>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Resignation Date</th>
+                  <th>Notice</th>
+                  <th>Last Working Day</th>
+                  <th>Reason</th>
+                  <th>Manager / HR Remark</th>
+                  <th>Status</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of exitRequests; track item.id) {
+                  <tr>
+                    <td>{{ item.resignationDate | date:'dd MMM yyyy' }}</td>
+                    <td>{{ item.noticePeriodDays }}d</td>
+                    <td>{{ (item.approvedLastWorkingDate || item.requestedLastWorkingDate) | date:'dd MMM yyyy' }}</td>
+                    <td>{{ item.reasonCategory }}</td>
+                    <td class="small text-muted">{{ item.hrRemark || item.managerRemark || '-' }}</td>
+                    <td>
+                      <span class="badge" [ngClass]="getStatusBadgeClass(item.status)">
+                        {{ item.status.replace('_', ' ') }}
+                      </span>
+                    </td>
+                    <td class="text-end">
+                      @if (canDownloadLetter(item.status)) {
+                        <button type="button" class="btn btn-sm btn-outline-primary" (click)="downloadLetter(item)">
+                          Letter PDF
+                        </button>
+                      } @else {
+                        <span class="text-muted small">-</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</section>

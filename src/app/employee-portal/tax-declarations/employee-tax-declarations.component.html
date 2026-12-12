@@ -1,0 +1,217 @@
+<section class="content ess-tax-section">
+  <div class="container-fluid py-4 ess-tax-container">
+    <div class="ess-tax-banner p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="text-white-50 small text-uppercase fw-semibold">Payroll &amp; Income Tax Compliance</div>
+        <h2 class="text-white fw-bold mb-1">Tax &amp; Investment Declarations</h2>
+        <p class="text-white-50 mb-0">
+          Choose your Income Tax Regime, declare Section 80C / 80D / HRA deductions, and upload supporting proofs.
+        </p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <select class="form-select" style="width: 140px;" [(ngModel)]="financialYear" (change)="loadDeclaration()">
+          <option *ngFor="let fy of financialYears" [value]="fy">FY {{ fy }}</option>
+        </select>
+        <button class="btn ess-refresh-btn d-flex align-items-center gap-2" (click)="loadDeclaration()" [disabled]="loading">
+          <mat-icon>refresh</mat-icon>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-primary-subtle text-primary"><mat-icon>account_balance</mat-icon></div>
+          <div>
+            <div class="kpi-label">Selected Regime</div>
+            <div class="kpi-value">{{ declaration.taxRegime || 'NEW' }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-info-subtle text-info"><mat-icon>receipt_long</mat-icon></div>
+          <div>
+            <div class="kpi-label">Total Declared</div>
+            <div class="kpi-value">₹{{ liveDeclaredTotal | number: '1.0-0' }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-success-subtle text-success"><mat-icon>verified</mat-icon></div>
+          <div>
+            <div class="kpi-label">HR Approved</div>
+            <div class="kpi-value">₹{{ (declaration.totalApprovedAmount || 0) | number: '1.0-0' }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-warning-subtle text-warning"><mat-icon>rule</mat-icon></div>
+          <div>
+            <div class="kpi-label">Declaration Status</div>
+            <div>
+              <span class="badge rounded-pill px-3 py-1" [ngClass]="statusClass(declaration.status)">
+                {{ declaration.status || 'DRAFT' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-danger mb-4" *ngIf="declaration.status === 'REJECTED' && declaration.reviewRemark">
+      <strong>Returned by HR/Finance ({{ declaration.reviewedByName }}):</strong> {{ declaration.reviewRemark }}
+    </div>
+
+    <div class="ess-panel mb-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-4">
+          <div
+            class="regime-card p-3 rounded border"
+            [class.selected]="declaration.taxRegime === 'NEW'"
+            (click)="selectRegime('NEW')"
+          >
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong class="text-dark">New Tax Regime (Default)</strong>
+              <span class="badge bg-primary" *ngIf="declaration.taxRegime === 'NEW'">Selected</span>
+            </div>
+            <div class="small text-muted">Lower slab tax rates with standard deduction; minimal chapter VI-A exemptions.</div>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div
+            class="regime-card p-3 rounded border"
+            [class.selected]="declaration.taxRegime === 'OLD'"
+            (click)="selectRegime('OLD')"
+          >
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong class="text-dark">Old Tax Regime</strong>
+              <span class="badge bg-primary" *ngIf="declaration.taxRegime === 'OLD'">Selected</span>
+            </div>
+            <div class="small text-muted">Claim full 80C (₹1.5L), 80D, HRA, NPS 80CCD(1B), and Home Loan deductions.</div>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label small fw-semibold">PAN Number</label>
+          <input
+            type="text"
+            class="form-control text-uppercase"
+            maxlength="12"
+            placeholder="e.g., ABCDE1234F"
+            [(ngModel)]="declaration.panNumber"
+            [disabled]="isLocked"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="ess-panel">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h5 class="fw-bold mb-0">Deduction &amp; Investment Items</h5>
+          <div class="small text-muted">Save draft first before uploading proof files for newly added rows.</div>
+        </div>
+        <div class="d-flex flex-wrap gap-2" *ngIf="!isLocked">
+          <button *ngFor="let p of presets" class="btn btn-sm btn-outline-secondary" (click)="addPreset(p)">
+            + {{ p.sectionCode.split(' ')[0] }}
+          </button>
+          <button class="btn btn-sm btn-outline-primary" (click)="addBlankItem()">+ Add Item</button>
+        </div>
+      </div>
+
+      <div *ngIf="!loading && items.length === 0" class="text-center py-4 text-muted border rounded mb-3">
+        No deduction items added for FY {{ financialYear }}. Click a quick preset or <strong>+ Add Item</strong> above.
+      </div>
+
+      <div class="table-responsive" *ngIf="items.length > 0">
+        <table class="table align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Section</th>
+              <th>Investment / Exemption Particulars</th>
+              <th style="width: 150px;">Declared (₹)</th>
+              <th>HR Approved / Status</th>
+              <th>Supporting Proof</th>
+              <th class="text-end" *ngIf="!isLocked">Remove</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of items; let i = index">
+              <td style="min-width: 190px;">
+                <select class="form-select form-select-sm" [(ngModel)]="item.sectionCode" [disabled]="isLocked">
+                  <option *ngFor="let sec of sectionOptions" [value]="sec">{{ sec }}</option>
+                </select>
+              </td>
+              <td style="min-width: 220px;">
+                <input
+                  type="text"
+                  class="form-control form-control-sm mb-1"
+                  placeholder="e.g., PPF / Rent paid to landlord"
+                  [(ngModel)]="item.itemLabel"
+                  [disabled]="isLocked"
+                />
+                <input
+                  type="text"
+                  class="form-control form-control-sm"
+                  placeholder="Optional note / policy no."
+                  [(ngModel)]="item.employeeNote"
+                  [disabled]="isLocked"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  min="0"
+                  class="form-control form-control-sm fw-semibold"
+                  [(ngModel)]="item.declaredAmount"
+                  [disabled]="isLocked"
+                />
+              </td>
+              <td>
+                <span class="badge rounded-pill" [ngClass]="statusClass(item.itemStatus)">
+                  {{ item.itemStatus || 'PENDING' }}
+                </span>
+                <div class="small text-muted mt-1" *ngIf="item.approvedAmount > 0">
+                  Approved: ₹{{ item.approvedAmount | number: '1.0-0' }}
+                </div>
+                <div class="text-danger" style="font-size: 0.72rem;" *ngIf="item.hrRemark">{{ item.hrRemark }}</div>
+              </td>
+              <td style="min-width: 190px;">
+                <div class="d-flex align-items-center gap-1 flex-wrap">
+                  <button
+                    *ngIf="item.hasProof"
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="viewProof(item)"
+                    [disabled]="openingProofId === item.id"
+                  >
+                    {{ openingProofId === item.id ? 'Opening...' : 'View Proof' }}
+                  </button>
+                  <label *ngIf="!isLocked && item.id" class="btn btn-sm btn-outline-secondary mb-0">
+                    {{ uploadingItemId === item.id ? 'Uploading...' : (item.hasProof ? 'Replace' : 'Upload Proof') }}
+                    <input type="file" hidden accept=".pdf,.png,.jpg,.jpeg" (change)="uploadProof(item, $event)" />
+                  </label>
+                  <span *ngIf="!item.id" class="small text-muted">Save draft to attach</span>
+                </div>
+              </td>
+              <td class="text-end" *ngIf="!isLocked">
+                <button class="btn btn-sm btn-outline-danger" (click)="removeItem(i)">✕</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-3" *ngIf="!isLocked">
+        <button class="btn btn-outline-secondary" (click)="save(false)" [disabled]="saving">
+          {{ saving ? 'Saving...' : 'Save Draft' }}
+        </button>
+        <button class="btn btn-primary" (click)="save(true)" [disabled]="saving">
+          {{ saving ? 'Submitting...' : 'Submit for HR Verification' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

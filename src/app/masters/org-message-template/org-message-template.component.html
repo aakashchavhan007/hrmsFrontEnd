@@ -1,0 +1,199 @@
+<section class="content">
+  <div class="container-fluid">
+    <div class="main-container p-0 px-0 w-full">
+
+      <!-- Header Section -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pt-3 pb-2 border-bottom">
+        <div>
+          <h4 class="mb-1 text-dark fw-bold d-flex align-items-center gap-2" style="font-family: 'Outfit', sans-serif;">
+            <mat-icon color="primary" class="font-26">mark_email_read</mat-icon>
+            <span>Message Template Master</span>
+          </h4>
+          <p class="text-muted font-12 mb-0">
+            Personalize WhatsApp and Email message formats organization-wise for report sharing and notifications.
+          </p>
+        </div>
+
+        <!-- Organization Switcher -->
+        <div class="d-flex align-items-center gap-2 mt-2 mt-md-0 bg-white px-3 py-2 rounded-3 shadow-sm border">
+          <mat-icon class="text-muted font-18">business</mat-icon>
+          <span class="font-12 fw-semibold text-muted text-nowrap">Organization:</span>
+          <select class="form-select form-select-sm border-0 font-13 fw-bold text-primary shadow-none"
+                  style="min-width: 220px; background-color: #f8fafc;"
+                  [ngModel]="selectedOrgId"
+                  (ngModelChange)="onOrgChange($event)">
+            <option *ngIf="organizationList.length === 0" [value]="selectedOrgId">{{ selectedOrgName }}</option>
+            <option *ngFor="let org of organizationList" [value]="org.id">
+              {{ org.organizationName || org.name }} (ID: {{ org.id }})
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Channel Switcher Tabs (WhatsApp / Email) -->
+      <div class="card border-0 shadow-sm rounded-3 mb-3">
+        <div class="card-body p-2 d-flex gap-2">
+          <button type="button"
+                  class="btn flex-fill d-flex align-items-center justify-content-center gap-2 py-2 font-13 fw-semibold transition-all"
+                  [ngClass]="activeTab === 'WHATSAPP' ? 'btn-success text-white shadow-sm' : 'btn-light text-muted'"
+                  (click)="activeTab = 'WHATSAPP'">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" [attr.fill]="activeTab === 'WHATSAPP' ? '#ffffff' : '#25D366'" style="vertical-align: middle;">
+              <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+            </svg>
+            <span>WhatsApp Template</span>
+          </button>
+
+          <button type="button"
+                  class="btn flex-fill d-flex align-items-center justify-content-center gap-2 py-2 font-13 fw-semibold transition-all"
+                  [ngClass]="activeTab === 'EMAIL' ? 'btn-danger text-white shadow-sm' : 'btn-light text-muted'"
+                  (click)="activeTab = 'EMAIL'">
+            <mat-icon class="font-18" style="width: 18px; height: 18px; line-height: 18px; vertical-align: middle;">email</mat-icon>
+            <span>Email Template</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Available Placeholders Toolbar -->
+      <div class="card border-0 shadow-sm rounded-3 mb-3 bg-light">
+        <div class="card-body p-3">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <mat-icon class="text-primary font-18">code</mat-icon>
+            <span class="font-12 fw-bold text-dark">Click to Insert Dynamic Placeholders:</span>
+            <span class="badge bg-secondary-subtle text-secondary font-10">Tags auto-fill when patient report is shared</span>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button *ngFor="let p of placeholders"
+                    type="button"
+                    class="btn btn-sm btn-outline-primary bg-white font-12 py-1 px-2 d-flex align-items-center gap-1 shadow-none"
+                    [matTooltip]="'Sample: ' + p.sample"
+                    (click)="insertTag(p.tag, activeTab === 'WHATSAPP' ? 'whatsapp' : 'email-body')">
+              <code>{{ p.tag }}</code>
+              <small class="text-muted font-11">({{ p.label }})</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Layout: Editor + Live Preview -->
+      <div class="row g-3">
+        <!-- LEFT: Template Editor -->
+        <div class="col-lg-7">
+          <div class="card template-card h-100 bg-white">
+            <div class="card-header bg-white py-3 px-3 border-bottom d-flex justify-content-between align-items-center">
+              <div>
+                <h6 class="mb-0 fw-bold text-dark font-14">
+                  {{ activeTab === 'WHATSAPP' ? 'WhatsApp Template Editor' : 'Email Template Editor' }}
+                </h6>
+                <small class="text-muted font-11">Target Organization: <strong class="text-primary">{{ selectedOrgName }}</strong></small>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-secondary font-12" (click)="restoreDefault(activeTab)">
+                <mat-icon class="font-14" style="width: 14px; height: 14px; line-height: 14px; vertical-align: middle;">restart_alt</mat-icon>
+                <span>Restore Default</span>
+              </button>
+            </div>
+
+            <div class="card-body p-3">
+              <!-- WhatsApp Editor -->
+              <div *ngIf="activeTab === 'WHATSAPP'">
+                <div class="mb-3">
+                  <label class="form-label font-12 fw-semibold text-dark mb-1">
+                    WhatsApp Message Template Text
+                  </label>
+                  <textarea class="form-control font-13 font-monospace"
+                            rows="10"
+                            [(ngModel)]="whatsappTemplate.templateBody"
+                            [placeholder]="'Enter WhatsApp template with placeholders like {patientName}, {downloadUrl}...'"></textarea>
+                  <div class="form-text font-11 text-muted mt-1">
+                    Tip: Use <code>*text*</code> for bold, <code>_text_</code> for italic, and insert placeholders like <code>{{ '{' }}patientName{{ '}' }}</code>.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Email Editor -->
+              <div *ngIf="activeTab === 'EMAIL'">
+                <div class="mb-3">
+                  <label class="form-label font-12 fw-semibold text-dark mb-1">
+                    Email Subject
+                  </label>
+                  <input type="text"
+                         class="form-control font-13"
+                         [(ngModel)]="emailTemplate.subject"
+                         [placeholder]="'e.g. Lab Test Report - {patientName} ({testNames})'">
+                  <div class="form-text font-11 text-muted mt-1">
+                    Subject line sent to patient. You can use <code>{{ '{' }}patientName{{ '}' }}</code> and <code>{{ '{' }}testNames{{ '}' }}</code>.
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label font-12 fw-semibold text-dark mb-1">
+                    Email Body Text
+                  </label>
+                  <textarea class="form-control font-13 font-monospace"
+                            rows="8"
+                            [(ngModel)]="emailTemplate.templateBody"
+                            [placeholder]="'Enter email message body...'"></textarea>
+                  <div class="form-text font-11 text-muted mt-1">
+                    The report PDF will be automatically attached to this email.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Save Button -->
+              <div class="d-flex justify-content-end gap-2 pt-2 border-top mt-3">
+                <button mat-flat-button color="primary" class="px-4 py-2" (click)="saveCurrentTemplate()" [disabled]="isSaving">
+                  <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                  <mat-icon class="font-18 me-1" *ngIf="!isSaving">save</mat-icon>
+                  <span>{{ isSaving ? 'Saving...' : 'Save Template' }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Live Simulated Patient Preview -->
+        <div class="col-lg-5">
+          <div class="card template-card h-100 bg-white">
+            <div class="card-header bg-light py-3 px-3 border-bottom d-flex align-items-center justify-content-between">
+              <span class="fw-bold font-13 text-dark d-flex align-items-center gap-2">
+                <mat-icon class="text-success font-18" *ngIf="activeTab === 'WHATSAPP'">phone_iphone</mat-icon>
+                <mat-icon class="text-danger font-18" *ngIf="activeTab === 'EMAIL'">mark_email_read</mat-icon>
+                <span>Live Patient Preview (Sample Data)</span>
+              </span>
+              <span class="badge bg-success-subtle text-success font-11">Live Preview</span>
+            </div>
+
+            <div class="card-body p-3 d-flex flex-column justify-content-start align-items-center preview-container">
+              <!-- WhatsApp Simulated Bubble -->
+              <div *ngIf="activeTab === 'WHATSAPP'" class="w-100" style="max-width: 360px;">
+                <div class="text-center mb-2">
+                  <span class="badge bg-secondary font-10 px-2 py-1 text-white opacity-75">TODAY</span>
+                </div>
+                <div class="p-3 shadow-sm whatsapp-bubble">
+                  {{ getWhatsAppRenderedPreview() }}
+                  <div class="text-end text-muted font-10 mt-1">10:45 AM &#10003;&#10003;</div>
+                </div>
+              </div>
+
+              <!-- Email Simulated Message -->
+              <div *ngIf="activeTab === 'EMAIL'" class="w-100 email-preview-box p-3">
+                <div class="border-bottom pb-2 mb-2 font-12">
+                  <div class="text-muted"><strong>From:</strong> {{ selectedOrgName }} &lt;reports&#64;spandancloud.com&gt;</div>
+                  <div class="text-muted"><strong>To:</strong> Priti Khadse &lt;priti&#64;example.com&gt;</div>
+                  <div class="text-dark mt-1"><strong>Subject:</strong> {{ getEmailRenderedSubject() }}</div>
+                </div>
+                <div style="white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.5; color: #1e293b;" class="py-2">
+                  {{ getEmailRenderedBody() }}
+                </div>
+                <div class="border-top pt-2 mt-3 font-11 text-muted d-flex align-items-center gap-1">
+                  <mat-icon class="text-danger font-16" style="width: 16px; height: 16px; line-height: 16px;">picture_as_pdf</mat-icon>
+                  <span>Attachment: Report_Priti_Khadse_CBC.pdf</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>

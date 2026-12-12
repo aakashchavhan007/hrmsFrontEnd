@@ -1,0 +1,243 @@
+
+/* ===============================
+   SEARCH CONTAINER
+   =============================== */
+
+.search-container{
+  position: relative;
+  width: 100%;
+}
+
+/* ===============================
+   PREMIUM INPUT
+   =============================== */
+
+.search-input{
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 8px 38px 10px 12px; // space for clear btn
+
+  border-radius: 10px;
+  border: 1px solid #d6d6d6;
+
+  background: #ffffff;
+
+  outline: none;
+
+  font-size: 14px;
+
+  transition: all .25s ease;
+}
+
+/* Premium focus animation */
+.search-input:focus{
+  border-color:#3f51b5;
+  box-shadow: 0 4px 14px rgba(63,81,181,.15);
+}
+
+
+
+/* ===============================
+   CLEAR BUTTON (INSIDE INPUT)
+   =============================== */
+
+.clear-btn{
+  position:absolute;
+  right:6px;
+  top:50%;
+  transform: translateY(-50%);
+
+  width:30px;
+  height:30px;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  border-radius:50%;
+
+  cursor:pointer;
+
+  /* smooth appearance */
+  opacity:0;
+  pointer-events:none;
+  transition: all .18s ease;
+}
+
+
+/* SHOW BUTTON WHEN USER TYPES */
+.search-input:not(:placeholder-shown) ~ .clear-btn{
+  opacity:1;
+  pointer-events:auto;
+}
+
+
+/* Hover background */
+.clear-btn:hover{
+  background: rgba(0,0,0,.06);
+  color: red;
+}
+
+
+/* ===============================
+   ICON ANIMATION
+   =============================== */
+
+.clear-icon{
+  font-size:16px;
+  transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+  will-change: transform;
+}
+
+/* rotate ONLY icon */
+.clear-btn:hover .clear-icon{
+  transform: rotate(90deg) scale(1.15);
+}
+
+
+/* remove ugly ripple */
+.clear-btn .mat-mdc-button-ripple{
+  display:none;
+}
+
+
+:host.ng-invalid.ng-touched mat-form-field .mdc-notched-outline {
+    border-color: #dc3545 !important;   // Bootstrap danger color
+}
+
+:host.ng-invalid.ng-touched .mdc-text-field--outlined:not(.mdc-text-field--disabled) {
+    --mdc-outlined-text-field-outline-color: #dc3545;
+}
+
+
+
+
+.border-danger .mat-mdc-text-field-wrapper {
+    border: 1px solid #dc3545 !important;
+    border-radius: 6px;
+}
+
+.status-pill{
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:13px;
+  font-weight:600;
+}
+
+/* soft backgrounds */
+.success{
+  background:#dcfce7;
+  color:#166534;
+}
+
+.danger{
+  background:#fee2e2;
+  color:#991b1b;
+}
+
+.warning{
+  background:#fef3c7;
+  color:#92400e;
+}
+
+
+
+.multi-trigger{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+}
+
+.multi-pill{
+  background:#e0f2fe;
+  color:#075985;
+  padding:3px 10px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:600;
+}
+
+
+
+// .trigger-container{
+//   display:flex;
+//   align-items:flex-end;
+//   // gap:20px;
+//   width:100%;
+// }
+
+.trigger-container{
+  display:flex;
+  align-items:center;
+  width:100%;
+}
+
+.expand-btn{
+    margin-left:auto;
+}
+
+
+
+/* takes remaining width */
+.multi-trigger{
+  display:flex;
+  gap:6px;
+
+  flex:1;
+  min-width:0; /* 🔥 prevents flex overflow */
+
+  overflow:hidden;
+}
+
+/* collapsed = single line */
+.multi-trigger.collapsed{
+  flex-wrap:nowrap;
+}
+
+/* expanded */
+.multi-trigger:not(.collapsed){
+  flex-wrap:wrap;
+}
+
+/* prevent pills from stretching */
+.status-pill{
+  white-space:nowrap;
+}
+
+
+
+.expand-btn{
+    height:24px;
+    display:flex;
+    align-items:center;
+     cursor:pointer;
+}
+
+
+/* COLLAPSED */
+::ng-deep .mat-mdc-select-trigger{
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* EXPANDED */
+::ng-deep .expanded-trigger{
+    white-space: normal !important;
+    overflow: visible !important;
+}
+
+
+.summary-count{
+    color:#166534;
+    background:#dcfce7;
+}
+
+.search-option {
+  pointer-events: none;
+}
+
+.search-option input{
+  pointer-events: auto;
+}

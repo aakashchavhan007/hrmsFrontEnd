@@ -1,0 +1,368 @@
+<div class="container-fluid p-0 auth-page-wrapper">
+  <div class="row g-0 min-vh-100">
+
+    <!-- Left Column: Form Panel -->
+    <div class="col-xxl-4 col-xl-5 col-lg-5 col-12 auth-form-column">
+      <div class="auth-content-panel">
+        <div class="auth-card-container">
+
+          <!-- Brand Logo & Header -->
+          <div class="text-center auth-brand-header mb-3">
+            <div>
+              <a routerLink="" class="logo-full d-inline-block">
+                <img src="assets/images/logo-full.png" alt="Spandan Cloud" class="brand-logo-img">
+              </a>
+            </div>
+
+            <!-- Step Progress Indicator -->
+            <div class="signup-step-stepper my-2.5 d-flex align-items-center justify-content-center gap-2">
+              <div class="step-pill" [class.active]="currentStep === 'IDENTITY'" [class.completed]="currentStep === 'VERIFY_OTP' || currentStep === 'SET_PASSWORD'">
+                <span class="step-num">1</span>
+                <span class="step-label">Details</span>
+              </div>
+              <div class="step-line" [class.active]="currentStep === 'VERIFY_OTP' || currentStep === 'SET_PASSWORD'"></div>
+              <div class="step-pill" [class.active]="currentStep === 'VERIFY_OTP'" [class.completed]="currentStep === 'SET_PASSWORD'">
+                <span class="step-num">2</span>
+                <span class="step-label">Verify</span>
+              </div>
+              <div class="step-line" [class.active]="currentStep === 'SET_PASSWORD'"></div>
+              <div class="step-pill" [class.active]="currentStep === 'SET_PASSWORD'">
+                <span class="step-num">3</span>
+                <span class="step-label">Password</span>
+              </div>
+            </div>
+
+            <!-- Dynamic Header Titles per Step -->
+            @if (currentStep === 'IDENTITY') {
+              <h4 class="auth-title mt-2 mb-1">Register New User</h4>
+              <p class="text-muted font-13 mb-0">Lifetime Free Account.</p>
+            }
+            @if (currentStep === 'VERIFY_OTP') {
+              <h4 class="auth-title mt-2 mb-1">Verify Email & Mobile</h4>
+              <p class="text-muted font-13 mb-0">
+                Code sent to <strong class="text-dark">{{ maskedEmailDisplay }}</strong>
+              </p>
+            }
+            @if (currentStep === 'SET_PASSWORD') {
+              <h4 class="auth-title mt-2 mb-1">Create Password</h4>
+              <p class="text-muted font-13 mb-0">Set a secure password to finish registration.</p>
+            }
+          </div>
+
+          <!-- ============================================================== -->
+          <!-- STEP 1: IDENTITY + SEND OTP -->
+          <!-- ============================================================== -->
+          @if (currentStep === 'IDENTITY') {
+            <div class="auth-form-body mt-2 animate-fade">
+
+              <!-- Step 1 Error Alert with Optional Sign In Link -->
+              @if (step1Error) {
+                <div class="alert alert-danger py-2 px-3 mb-3 small d-flex align-items-center justify-content-between gap-2 border-0 shadow-sm rounded-3">
+                  <div class="d-flex align-items-center gap-2 min-w-0">
+                    <i class="fas fa-exclamation-circle text-danger flex-shrink-0"></i>
+                    <span class="text-break">{{ step1Error }}</span>
+                  </div>
+                  @if (isAlreadyRegistered) {
+                    <a routerLink="/authentication/signin" class="btn btn-sm btn-outline-danger py-0.5 px-2 font-12 fw-bold text-nowrap flex-shrink-0">
+                      Sign In
+                    </a>
+                  }
+                </div>
+              }
+
+              <form [formGroup]="identityForm" (ngSubmit)="onSendOtp()">
+
+                <!-- First Name -->
+                <div class="form-group auth-form-group mb-2.5">
+                  <mat-icon class="auth-page-icon">person</mat-icon>
+                  <input type="text" formControlName="firstName" class="form-control auth-control" id="firstName"
+                    placeholder="First Name" [disabled]="isSendingOtp"
+                    [ngClass]="{ 'is-invalid': identitySubmitted && idForm['firstName'].errors }" />
+                  @if (identitySubmitted && idForm['firstName'].errors) {
+                    <div class="invalid-feedback">First Name is required</div>
+                  }
+                </div>
+
+                <!-- Last Name -->
+                <div class="form-group auth-form-group mb-2.5">
+                  <mat-icon class="auth-page-icon">person</mat-icon>
+                  <input type="text" formControlName="lastName" class="form-control auth-control" id="lastName"
+                    placeholder="Last Name" [disabled]="isSendingOtp"
+                    [ngClass]="{ 'is-invalid': identitySubmitted && idForm['lastName'].errors }" />
+                  @if (identitySubmitted && idForm['lastName'].errors) {
+                    <div class="invalid-feedback">Last Name is required</div>
+                  }
+                </div>
+
+                <!-- Email Address -->
+                <div class="form-group auth-form-group mb-2.5">
+                  <mat-icon class="auth-page-icon">email</mat-icon>
+                  <input type="email" formControlName="email" class="form-control auth-control" id="email"
+                    placeholder="Email Address" [disabled]="isSendingOtp"
+                    [ngClass]="{ 'is-invalid': identitySubmitted && idForm['email'].errors }" />
+                  @if (identitySubmitted && idForm['email'].errors) {
+                    <div class="invalid-feedback">
+                      @if (idForm['email'].errors['required']) {
+                        <div>Email is required</div>
+                      }
+                      @if (idForm['email'].errors['email']) {
+                        <div>Enter a valid email address</div>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- Mobile Number -->
+                <div class="form-group auth-form-group mb-3">
+                  <mat-icon class="auth-page-icon">phone</mat-icon>
+                  <input type="tel" formControlName="mobileNo" class="form-control auth-control" id="mobileNo"
+                    placeholder="10-digit Mobile Number" maxlength="10" [disabled]="isSendingOtp"
+                    (keypress)="onlyNumbers($event)"
+                    [ngClass]="{ 'is-invalid': identitySubmitted && idForm['mobileNo'].errors }" />
+                  @if (identitySubmitted && idForm['mobileNo'].errors) {
+                    <div class="invalid-feedback">
+                      @if (idForm['mobileNo'].errors['required']) {
+                        <div>Mobile number is required</div>
+                      }
+                      @if (idForm['mobileNo'].errors['pattern']) {
+                        <div>Enter a valid 10-digit mobile number</div>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- Already Registered? Sign In -->
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <span class="font-13 text-muted">
+                    Already registered?
+                    <a routerLink="/authentication/signin" class="text-primary fw-bold text-decoration-none ms-1">
+                      Sign In &rarr;
+                    </a>
+                  </span>
+                </div>
+
+                <!-- Send OTP CTA -->
+                <div class="submit-btn-wrapper">
+                  <button mat-flat-button class="btn btn-primary w-100 mnc-submit-btn text-white" type="submit"
+                    [disabled]="isSendingOtp">
+                    @if (isSendingOtp) {
+                      <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                      <span>Sending OTP...</span>
+                    } @else {
+                      <span>Send OTP</span>
+                      <i class="fas fa-arrow-right font-12 ms-2"></i>
+                    }
+                  </button>
+                </div>
+
+              </form>
+
+              <!-- MNC Social Signup Divider -->
+              <div class="social-signup-divider my-3 d-flex align-items-center">
+                <div class="divider-line flex-grow-1"></div>
+                <span class="divider-text px-3 text-muted font-11 text-uppercase fw-semibold">or continue with</span>
+                <div class="divider-line flex-grow-1"></div>
+              </div>
+
+              <!-- Branded Social Buttons -->
+              <div class="d-flex align-items-center justify-content-center gap-2.5 social-buttons-row">
+                <button type="button" class="btn social-login-btn google-btn" title="Sign up with Google">
+                  <i class="fab fa-google"></i>
+                </button>
+                <button type="button" class="btn social-login-btn facebook-btn" title="Sign up with Facebook">
+                  <i class="fab fa-facebook-f"></i>
+                </button>
+                <button type="button" class="btn social-login-btn twitter-btn" title="Sign up with Twitter">
+                  <i class="fab fa-twitter"></i>
+                </button>
+                <button type="button" class="btn social-login-btn linkedin-btn" title="Sign up with LinkedIn">
+                  <i class="fab fa-linkedin-in"></i>
+                </button>
+              </div>
+
+            </div>
+          }
+
+          <!-- ============================================================== -->
+          <!-- STEP 2: VERIFY OTP -->
+          <!-- ============================================================== -->
+          @if (currentStep === 'VERIFY_OTP') {
+            <div class="auth-form-body mt-2 animate-fade">
+
+              <!-- Step 2 Error Alert -->
+              @if (step2Error) {
+                <div class="alert alert-danger py-2 px-3 mb-3 small d-flex align-items-center gap-2 border-0 shadow-sm rounded-3">
+                  <i class="fas fa-exclamation-circle text-danger flex-shrink-0"></i>
+                  <span>{{ step2Error }}</span>
+                </div>
+              }
+
+              <!-- 6-digit Boxed OTP Inputs -->
+              <div class="my-4 text-center">
+                <label class="font-12 text-muted fw-semibold mb-2.5 d-block text-uppercase letter-spacing-1">
+                  Enter 6-digit Verification Code
+                </label>
+                <div class="d-flex justify-content-center gap-2 otp-box-container" (paste)="onOtpPaste($event)">
+                  @for (digit of otpDigits; track $index) {
+                    <input type="text"
+                      [id]="'reg-otp-box-' + $index"
+                      class="form-control otp-single-box text-center fw-bold"
+                      maxlength="1"
+                      inputmode="numeric"
+                      [value]="digit"
+                      (input)="onOtpInput($event, $index)"
+                      (keydown)="onOtpKeyDown($event, $index)"
+                      (keypress)="onlyNumbers($event)"
+                      autocomplete="off">
+                  }
+                </div>
+              </div>
+
+              <!-- Resend Timer & Link -->
+              <div class="text-center mb-3.5">
+                @if (!canResend) {
+                  <span class="text-muted font-13">
+                    <i class="far fa-clock me-1 text-primary"></i> Resend OTP in <strong>{{ countdown }}s</strong>
+                  </span>
+                } @else {
+                  <span class="text-muted font-13">Didn't receive code?</span>
+                  <a href="javascript:void(0)" class="text-primary fw-bold font-13 ms-1 text-decoration-none"
+                    [class.text-muted]="isSendingOtp" (click)="resendOtp()">
+                    @if (isSendingOtp) {
+                      <span class="spinner-border spinner-border-sm me-1"></span> Resending...
+                    } @else {
+                      Resend OTP
+                    }
+                  </a>
+                }
+              </div>
+
+              <!-- Verify Button -->
+              <div class="submit-btn-wrapper mb-3">
+                <button mat-flat-button class="btn btn-primary w-100 mnc-submit-btn text-white" type="button"
+                  [disabled]="isVerifyingOtp || otpCombined.length < 4" (click)="onVerifyOtp()">
+                  @if (isVerifyingOtp) {
+                    <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                    <span>Verifying Code...</span>
+                  } @else {
+                    <span>Verify & Proceed</span>
+                    <i class="fas fa-check font-12 ms-2"></i>
+                  }
+                </button>
+              </div>
+
+              <!-- Change Email or Mobile Link -->
+              <div class="text-center">
+                <a class="text-secondary font-13 fw-semibold text-decoration-none d-inline-flex align-items-center gap-1.5 hover-primary"
+                  href="javascript:void(0)" (click)="changeEmailOrMobile()">
+                  <i class="fas fa-arrow-left font-11"></i> Change Email or Mobile
+                </a>
+              </div>
+
+            </div>
+          }
+
+          <!-- ============================================================== -->
+          <!-- STEP 3: SET PASSWORD & COMPLETE -->
+          <!-- ============================================================== -->
+          @if (currentStep === 'SET_PASSWORD') {
+            <div class="auth-form-body mt-2 animate-fade">
+
+              <!-- Step 3 Error Alert -->
+              @if (step3Error) {
+                <div class="alert alert-danger py-2 px-3 mb-3 small d-flex align-items-center gap-2 border-0 shadow-sm rounded-3">
+                  <i class="fas fa-exclamation-circle text-danger flex-shrink-0"></i>
+                  <span>{{ step3Error }}</span>
+                </div>
+              }
+
+              <!-- Password Mismatch Warning -->
+              @if (passwordSubmitted && passwordForm.errors?.['passwordMismatch']) {
+                <div class="alert alert-warning py-2 px-3 mb-3 small d-flex align-items-center gap-2 border-0 shadow-sm rounded-3">
+                  <i class="fas fa-exclamation-triangle text-warning flex-shrink-0"></i>
+                  <span>Passwords do not match. Please ensure both passwords are identical.</span>
+                </div>
+              }
+
+              <form [formGroup]="passwordForm" (ngSubmit)="onCompleteRegistration()">
+
+                <!-- Password -->
+                <div class="form-group auth-form-group mb-2.5 position-relative">
+                  <mat-icon class="auth-page-icon">vpn_key</mat-icon>
+                  <input [type]="hidePassword ? 'password' : 'text'" formControlName="password"
+                    class="form-control auth-control pe-5" id="password"
+                    placeholder="Create Password (min. 6 characters)"
+                    [disabled]="isCompleting"
+                    [ngClass]="{ 'is-invalid': passwordSubmitted && passForm['password'].errors }" />
+                  <button type="button" class="btn position-absolute top-50 end-0 translate-middle-y me-2 p-1 text-muted border-0 bg-transparent"
+                    (click)="hidePassword = !hidePassword" tabindex="-1">
+                    <mat-icon class="font-18">{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
+                  @if (passwordSubmitted && passForm['password'].errors) {
+                    <div class="invalid-feedback">
+                      @if (passForm['password'].errors['required']) {
+                        <div>Password is required</div>
+                      }
+                      @if (passForm['password'].errors['minlength']) {
+                        <div>Password must be at least 6 characters</div>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="form-group auth-form-group mb-3.5 position-relative">
+                  <mat-icon class="auth-page-icon">vpn_key</mat-icon>
+                  <input [type]="hideCPassword ? 'password' : 'text'" formControlName="cpassword"
+                    class="form-control auth-control pe-5" id="cpassword"
+                    placeholder="Confirm Password"
+                    [disabled]="isCompleting"
+                    [ngClass]="{ 'is-invalid': passwordSubmitted && (passForm['cpassword'].errors || passwordForm.errors?.['passwordMismatch']) }" />
+                  <button type="button" class="btn position-absolute top-50 end-0 translate-middle-y me-2 p-1 text-muted border-0 bg-transparent"
+                    (click)="hideCPassword = !hideCPassword" tabindex="-1">
+                    <mat-icon class="font-18">{{ hideCPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
+                  @if (passwordSubmitted && passForm['cpassword'].errors?.['required']) {
+                    <div class="invalid-feedback">Confirm Password is required</div>
+                  }
+                </div>
+
+                <!-- Complete Registration CTA -->
+                <div class="submit-btn-wrapper mb-3">
+                  <button mat-flat-button class="btn btn-primary w-100 mnc-submit-btn text-white" type="submit"
+                    [disabled]="isCompleting">
+                    @if (isCompleting) {
+                      <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                      <span>Creating Account...</span>
+                    } @else {
+                      <span>Complete Registration</span>
+                      <i class="fas fa-check font-12 ms-2"></i>
+                    }
+                  </button>
+                </div>
+
+                <!-- Restart / Back Link -->
+                <div class="text-center">
+                  <a class="text-secondary font-13 fw-semibold text-decoration-none d-inline-flex align-items-center gap-1.5 hover-primary"
+                    href="javascript:void(0)" (click)="changeEmailOrMobile()">
+                    <i class="fas fa-arrow-left font-11"></i> Restart Registration
+                  </a>
+                </div>
+
+              </form>
+
+            </div>
+          }
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Hero Graphic Banner (Matches Image 2) -->
+    <div class="col-xxl-8 col-xl-7 col-lg-7 d-none d-lg-block auth-hero-column">
+      <div class="auth-bg h-100 position-relative">
+      </div>
+    </div>
+
+  </div>
+</div>

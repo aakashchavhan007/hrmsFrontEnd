@@ -1,0 +1,68 @@
+<!-- <div class="modal-dialog modal-lg"> -->
+  <!-- <div class="modal-content rounded-3 shadow"> -->
+    <!-- Header -->
+   <div class="modal-header border-bottom p-2">
+  <h5 class="modal-title text-dark fw-semibold">File Upload</h5>
+  <button type="button" class="btn-close ms-auto" aria-label="Close" (click)="onCancel()"></button>
+</div>
+
+
+    <!-- Body -->
+    <div class="modal-body px-4">
+      <!-- <a (click)="downloadSampleFile()"
+   style="text-align: end; display: block; color: blue; font-style: italic; cursor: pointer; text-decoration: underline;">
+   Download sample file
+</a> -->
+
+      <div style="padding-left: 5px;padding-top: 40px; padding-bottom: 40px;"
+        class="file-drop-area border border-2 border-secondary border-dashed rounded-3 d-flex align-items-center justify-content-center"
+        (click)="fileInput.click()"
+        (drop)="onFileDropped($event)"
+        (dragover)="onDragOver($event)"
+      >
+        <button
+          type="button"
+          class="btn btn-primary me-2"
+          (click)="$event.stopPropagation(); fileInput.click()"
+        >
+      {{ selectedFile ? 'Rechoose file' : 'Choose file' }}
+          
+        </button>
+        <span class="text-muted small">
+          {{
+            selectedFile
+              ?' or drag and drop file here': ' or drag and drop file here'
+          }}
+        </span>
+        <input
+          #fileInput
+          class="d-none"
+          type="file"
+          (change)="onFileSelected($event)"
+        />
+      </div>
+       <span class="text-muted small">
+          {{
+            selectedFile
+              ? selectedFile.name + ' (' + (selectedFile.size / 1024).toFixed(2) + ' KB)'
+              : 'Choose file or drag and drop file here'
+          }}
+        </span>
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-footer border-top p-2">
+      <button type="button" class="btn btn-outline-danger" style="margin-right: 10px;" (click)="onCancel()">
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="onUpload()"
+        [disabled]="!selectedFile"
+      >
+        Upload
+      </button>
+    </div>
+  <!-- </div> -->
+<!-- </div> -->

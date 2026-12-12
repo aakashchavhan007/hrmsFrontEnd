@@ -1,0 +1,182 @@
+<section class="content">
+    <div class="content-block">
+        <div class="block-header">
+            <!-- Breadcrumbs or header can go here -->
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="body p-4">
+                        
+                        <!-- Header with Title and Add Button -->
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2 class="mb-0 fw-semibold text-primary font-24">Employee Advance Salary</h2>
+                            <button mat-flat-button class="save-btn text-white px-4 font-14" (click)="addNew()">
+                                <mat-icon class="me-1">add</mat-icon> Record New Advance
+                            </button>
+                        </div>
+
+                        <!-- Filters Card -->
+                        <div class="filters-card p-3 mb-4 rounded-3 d-flex align-items-center flex-wrap gap-2 justify-content-between">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <!-- Branch -->
+                                <mat-form-field appearance="outline" class="filter-select">
+                                    <mat-label>Branch*</mat-label>
+                                    <mat-select [(ngModel)]="selectedDepartmentId" (selectionChange)="applyFilter()">
+                                        @if (isAdminOrSuperAdmin) {
+                                        <mat-option [value]="null">All Branches</mat-option>
+                                        }
+                                        @for (dept of departmentsList; track dept.id) {
+                                        <mat-option [value]="dept.id">{{ dept.branchName }}</mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </div>
+
+                        <!-- Search Box -->
+                        <div class="mb-4">
+                            <mat-form-field appearance="outline" class="w-100 mb-0" style="max-width: 400px; background: white; border-radius: 4px;">
+                                <mat-icon matPrefix class="text-muted me-2" style="font-size: 20px; width: 20px; height: 20px; vertical-align: middle;">search</mat-icon>
+                                <input matInput placeholder="Search employee by name, role or status..." [(ngModel)]="searchTerm" (keyup)="applyFilter()" style="font-size: 14px;">
+                            </mat-form-field>
+                        </div>
+
+                        <!-- Data Table Grid -->
+                        @if (filteredAdvances.length > 0) {
+                        <div class="table-responsive border rounded-3 overflow-auto salary-table-container">
+                            <table class="table mb-0 align-middle text-center table-hover" style="border-collapse: collapse;">
+                                <thead class="table-light text-secondary font-12 fw-semibold">
+                                    <tr style="border-bottom: 2px solid #e2e8f0;">
+                                        <th class="align-middle px-2 py-3 font-13 text-dark fw-bold" style="min-width: 50px;">Sr. No.</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold" style="min-width: 80px;">User ID</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold text-start" style="min-width: 180px;">Employee Name</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold" style="min-width: 90px;">Role</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold" style="min-width: 110px;">Advance Date</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold text-end" style="min-width: 110px;">Advance Amount</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold text-end" style="min-width: 110px;">Recovered</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold text-end" style="min-width: 110px;">Balance Amount</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold" style="min-width: 90px;">Status</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold" style="min-width: 70px;">Active</th>
+                                        <th class="align-middle px-3 py-3 font-13 text-dark fw-bold" style="min-width: 140px;">Actions</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody class="font-13 text-dark">
+                                    @for (row of filteredAdvances; track row.id; let i = $index) {
+                                    <tr style="border-bottom: 1px solid #f1f5f9;" [class.table-active]="expandedAdvanceId === row.id">
+                                        <td>{{ i + 1 }}</td>
+                                        <td class="fw-medium text-secondary">{{ row.userId }}</td>
+                                        <td class="text-start fw-semibold text-primary-dark">{{ row.employeeName }}</td>
+                                        <td>
+                                            <span class="badge rounded-pill bg-light text-dark border px-2 py-1 font-11">
+                                                {{ row.roleName }}
+                                            </span>
+                                        </td>
+                                        <td>{{ row.advanceDate | date:'dd-MMM-yyyy' }}</td>
+                                        <td class="text-end fw-semibold">{{ row.advanceAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+                                        <td class="text-end text-success fw-medium">{{ row.recoveredAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+                                        <td class="text-end text-danger fw-bold">{{ row.balanceAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+                                        <td>
+                                            <span class="badge rounded-pill font-11 px-2 py-1"
+                                                  [class.bg-warning-light]="row.status === 'Pending'"
+                                                  [class.text-warning-dark]="row.status === 'Pending'"
+                                                  [class.bg-info-light]="row.status === 'Partial'"
+                                                  [class.text-info-dark]="row.status === 'Partial'"
+                                                  [class.bg-success-light]="row.status === 'Recovered'"
+                                                  [class.text-success-dark]="row.status === 'Recovered'">
+                                                {{ row.status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <mat-slide-toggle style="transform: scale(0.8);"
+                                                              [checked]="row.activeFlag === 'Y'"
+                                                              (change)="onToggleActive(row, $event.checked)">
+                                            </mat-slide-toggle>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex justify-content-center gap-1">
+                                                <!-- Process Recovery Deduction -->
+                                                <button mat-icon-button color="accent" matTooltip="Process Recovery"
+                                                        [disabled]="row.balanceAmount <= 0 || row.activeFlag !== 'Y'" (click)="openDeductDialog(row)">
+                                                    <mat-icon style="font-size: 20px; width: 20px; height: 20px;">account_balance_wallet</mat-icon>
+                                                </button>
+                                                <!-- Edit -->
+                                                <button mat-icon-button color="primary" matTooltip="Edit Advance" (click)="editRow(row)">
+                                                    <mat-icon style="color: #0d47a1; font-size: 20px; width: 20px; height: 20px;">edit</mat-icon>
+                                                </button>
+                                                <!-- Deduction History Toggle -->
+                                                <button mat-icon-button matTooltip="Deduction History" (click)="toggleHistory(row)">
+                                                    <mat-icon [style.color]="expandedAdvanceId === row.id ? '#16a34a' : '#64748b'"
+                                                              style="font-size: 20px; width: 20px; height: 20px;">
+                                                        history
+                                                    </mat-icon>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <!-- Expandable Deduction History Row -->
+                                    @if (expandedAdvanceId === row.id) {
+                                    <tr>
+                                        <td colspan="11" class="p-3 bg-light">
+                                            <div class="border rounded-3 p-3 bg-white shadow-sm text-start">
+                                                <h6 class="fw-semibold text-primary mb-3">
+                                                    <mat-icon class="align-middle me-1">history</mat-icon> Deduction Recovery History
+                                                </h6>
+
+                                                @if (loadingHistory) {
+                                                    <div class="text-center py-3">
+                                                        <mat-spinner diameter="30" class="d-inline-block"></mat-spinner>
+                                                        <p class="text-secondary font-12 mt-1 mb-0">Loading history records...</p>
+                                                    </div>
+                                                } @else if (deductionHistory.length > 0) {
+                                                    <div class="table-responsive border rounded-2">
+                                                        <table class="table table-sm table-striped mb-0 text-center align-middle font-12">
+                                                            <thead class="bg-light fw-semibold text-secondary">
+                                                                <tr>
+                                                                    <th class="py-2">Deduction ID</th>
+                                                                    <th class="py-2">Salary Month</th>
+                                                                    <th class="py-2 text-end">Recovered Amount</th>
+                                                                    <th class="py-2 text-start">Remarks / Notes</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @for (item of deductionHistory; track item.id) {
+                                                                    <tr>
+                                                                        <td class="text-secondary fw-semibold">{{ item.id }}</td>
+                                                                        <td>{{ formatYearMonth(item.yearMonth) }}</td>
+                                                                        <td class="text-end text-success-dark fw-bold">- ₹{{ item.deductionAmount | number:'1.2-2' }}</td>
+                                                                        <td class="text-start text-muted">{{ item.remarks || '--' }}</td>
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                } @else {
+                                                    <p class="text-muted font-13 mb-0 text-center py-2">
+                                                        <mat-icon class="align-middle me-1" style="font-size: 18px; width:18px; height:18px;">info</mat-icon>
+                                                        No deduction recoveries processed yet for this advance.
+                                                    </p>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        } @else if (contentLoaded) {
+                        <div class="text-center py-5 border rounded-3 bg-light">
+                            <mat-icon class="text-muted mb-2" style="font-size: 48px; width: 48px; height: 48px;">account_balance_wallet</mat-icon>
+                            <h5 class="text-muted fw-normal">No employee advance records found.</h5>
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,140 @@
+.ess-perf-section {
+  background: #f8fafc;
+  min-height: calc(100vh - 60px);
+}
+
+.ess-perf-container {
+  max-width: 1200px;
+}
+
+.ess-perf-banner {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1683f5 100%);
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(22, 131, 245, 0.22);
+}
+
+.cycle-select {
+  width: 135px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.tab-switch {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  padding: 4px;
+  gap: 4px;
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.88);
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 6px 12px;
+    border-radius: 7px;
+
+    &.active {
+      background: #ffffff;
+      color: #1683f5;
+    }
+  }
+}
+
+.ess-kpi-card {
+  background: #ffffff;
+  border: 1px solid #e6ecf3;
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+
+  .kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .kpi-label {
+    font-size: 0.78rem;
+    color: #64748b;
+  }
+
+  .kpi-value {
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+}
+
+.ess-panel {
+  background: #ffffff;
+  border: 1px solid #e6ecf3;
+  border-radius: 12px;
+  padding: 20px 24px;
+}
+
+.goal-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  background: #ffffff;
+}
+
+.btn-xs {
+  padding: 1px 8px;
+  font-size: 0.75rem;
+}
+
+.perf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 1055;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.perf-modal-card {
+  background: #ffffff;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 720px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+}
+
+.perf-modal-header {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1683f5 100%);
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.perf-modal-body {
+  padding: 20px 22px;
+  overflow-y: auto;
+}
+
+.perf-modal-footer {
+  padding: 14px 22px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

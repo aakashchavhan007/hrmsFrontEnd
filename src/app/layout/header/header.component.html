@@ -1,0 +1,288 @@
+<nav #navbar class="navbar">
+  <div class="container-fluid">
+    <div class="navbar-header">
+      <a href="#" onClick="return false;" class="navbar-toggle collapsed"
+        (click)="isNavbarCollapsed = !isNavbarCollapsed" aria-expanded="false"></a>
+      <a href="#" onClick="return false;" class="bars" (click)="mobileMenuSidebarOpen($event,'overlay-open')"></a>
+      <a class="navbar-brand">
+        <!-- routerLink="dashboard/main" -->
+        <img src="assets/images/logo3.png" class="logo-img" alt="" />
+        <span> Spandan Cloud</span>
+      </a>
+
+    </div>
+    <div class="collapse navbar-collapse" [ngClass]="isNavbarCollapsed ? '' : 'show'">
+      <ul class="pull-left collapse-menu-icon d-flex align-items-center">
+        <li class="menuBtn">
+          <button mat-icon-button (click)="callSidemenuCollapse()" class="sidemenu-collapse nav-notification-icons">
+            <app-feather-icons [icon]="'menu'" [class]="'header-icon'"></app-feather-icons>
+          </button>
+        </li>
+        @if (isEmployeePortal) {
+          <li class="d-none d-lg-block ms-2">
+            <div class="ess-header-search-wrap position-relative">
+              <input
+                type="text"
+                class="form-control ess-header-search-input"
+                placeholder="Search by employee name, employee code, mobile number or email id.."
+                [ngModel]="directorySearchTerm"
+                (ngModelChange)="onDirectoryInput($event)"
+                (focus)="showDirectoryDropdown = !!directorySearchTerm.trim()"
+                (blur)="closeDirectoryDropdown()"
+              />
+              @if (showDirectoryDropdown) {
+                <div class="ess-directory-dropdown shadow-sm">
+                  @if (directoryResults.length === 0) {
+                    <div class="p-3 text-muted small text-center">No matching employees found</div>
+                  } @else {
+                    @for (emp of directoryResults; track emp.id) {
+                      <div class="ess-directory-item">
+                        <div class="fw-semibold text-dark small">
+                          {{ emp.fullName }}
+                          @if (emp.employeeCode) {
+                            <span class="badge bg-light text-primary border ms-1">{{ emp.employeeCode }}</span>
+                          }
+                        </div>
+                        <div class="text-muted" style="font-size: 11.5px;">
+                          {{ emp.designationName }} &bull; {{ emp.departmentName }}
+                        </div>
+                        <div class="text-muted" style="font-size: 11px;">
+                          {{ emp.email || '-' }}
+                          @if (emp.mobileNo) {
+                            &nbsp;|&nbsp; {{ emp.mobileNo }}
+                          }
+                        </div>
+                      </div>
+                    }
+                  }
+                </div>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        @if (isEmployeePortal) {
+          <li class="d-none d-md-flex align-items-center">
+            <button mat-icon-button class="nav-notification-icons" title="My Attendance" (click)="goEssAttendance()">
+              <app-feather-icons [icon]="'calendar'" [class]="'header-icon'"></app-feather-icons>
+            </button>
+          </li>
+          <li class="d-none d-md-flex align-items-center">
+            <button mat-icon-button class="nav-notification-icons" title="My Leaves" (click)="goEssLeave()">
+              <app-feather-icons [icon]="'mail'" [class]="'header-icon'"></app-feather-icons>
+            </button>
+          </li>
+        }
+        <!-- Full Screen Button -->
+        <li class="fullscreen">
+          <button mat-icon-button class="nav-notification-icons" (click)="callFullscreen()">
+            <app-feather-icons [icon]="'maximize'" [class]="'header-icon'"></app-feather-icons>
+          </button>
+        </li>
+        <!-- #END# Full Screen Button -->
+        <!-- <li class="languageMenu">
+          <button mat-icon-button [matMenuTriggerFor]="languagemenu" class="lang-dropdown nav-notification-icons"> @if
+            (flagvalue !== undefined) {
+            <img src="{{flagvalue}}" height="16">
+            }
+            @if (flagvalue === undefined) {
+            <img src="{{defaultFlag}}" height="16">
+            }</button>
+          <mat-menu #languagemenu="matMenu" class="lang-item-menu">
+            @for (item of listLang; track item) {
+            <div class="lang-item">
+              <button mat-menu-item class="dropdown-item lang-item-list"
+                (click)="setLanguage(item.text, item.lang, item.flag)"
+                [ngClass]="{'active': langStoreValue === item.lang}">
+                <img src="{{item.flag}}" class="flag-img" height="12"> <span class="align-middle">{{item.text}}</span>
+              </button>
+            </div>
+            }
+          </mat-menu>
+        </li> -->
+        <!-- #START# Notifications-->
+        <li class="nav-item btnNotification" ngbDropdown>
+          <button mat-icon-button [matMenuTriggerFor]="notificationMenu" class="nav-notification-icons position-relative" (click)="loadNotifications()">
+            <app-feather-icons [icon]="'bell'" [class]="'header-icon'"></app-feather-icons>
+            @if (unreadCount > 0) {
+              <span class="notify"></span>
+              <span class="heartbeat"></span>
+            }
+          </button>
+          <mat-menu #notificationMenu="matMenu" class="nfc-menu">
+            <div class="nfc-header">
+              <h5 class="mb-0">
+                Notifications
+                @if (unreadCount > 0) {
+                  <span class="badge bg-danger rounded-pill ms-1" style="font-size: 10px;">{{ unreadCount }}</span>
+                }
+              </h5>
+              @if (unreadCount > 0) {
+                <a class="nfc-mark-as-read" style="cursor: pointer;" (click)="markAllNotificationsRead($event)">Mark all as read</a>
+              }
+            </div>
+            <div class="nfc-dropdown">
+              <ng-scrollbar style="height: 320px" visibility="hover">
+                <div class="noti-list header-menu">
+                  <div class="menu">
+                    <div>
+                      @if (notifications.length === 0) {
+                        <div class="text-center text-muted py-5 px-3 small">
+                          You're all caught up! No notifications yet.
+                        </div>
+                      } @else {
+                        @for (notification of notifications; track notification.id || $index) {
+                        <button mat-menu-item (click)="onNotificationClick(notification)" [ngClass]="[notification.status]">
+                          <span class="table-img msg-user">
+                            <i class="material-icons-outlined nfc-type-icon"
+                              [ngClass]="[notification.color]">{{notification.icon}}</i>
+                          </span>
+                          <span class="menu-info">
+                            <span class="menu-title d-block text-wrap" style="line-height: 1.3;">{{notification.message}}</span>
+                            <span class="menu-desc mt-1">
+                              <i class="material-icons">access_time</i> {{notification.time}}
+                            </span>
+                          </span>
+                          <span class="nfc-close" (click)="dismissNotification($event, notification)">
+                            <app-feather-icons [icon]="'x'" [class]="'user-menu-icons'"></app-feather-icons>
+                          </span>
+                        </button>
+                        }
+                      }
+                    </div>
+                  </div>
+                </div>
+              </ng-scrollbar>
+            </div>
+            <div class="nfc-footer">
+              <a class="nfc-read-all" style="cursor: pointer;" (click)="loadNotifications()">Refresh Notifications</a>
+            </div>
+          </mat-menu>
+        </li>
+        <li class="nav-item dropdown p-2">
+          <button mat-button class="btn btn-light border dropdown-toggle d-flex align-items-center px-3 py-3"
+            id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false" [matMenuTriggerFor]="profilemenu">
+
+            <i class="fa fa-user me-2"></i>
+            <span class="">{{ userData?.fullName }}</span>
+          </button>
+
+          <!-- Angular Material Menu -->
+          <mat-menu #profilemenu="matMenu" class="profile-menu-container p-0">
+            <div (click)="$event.stopPropagation()">
+              <!-- <div class="px-4 py-2 bg-light border-bottom">
+                <div class="d-flex align-items-center mb-2">
+                  <div
+                    class="avatar-circle  text-white d-flex align-items-center justify-content-center rounded-circle me-3"
+                    style="width: 48px; height: 48px;background-color: #0070c0;">
+                    <span class="h5 mb-0">{{ nameInitials }}
+                      
+                    </span>
+                  </div>
+                  <div>
+                    <h6 class="mb-0 fw-bold text-dark">
+                      {{ userData?.fullName }}
+                    </h6>
+                    <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem;">
+                      {{ userData?.roles }}
+                    </small>
+                  </div>
+                </div>
+
+                <div class="small">
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Username</span>
+                    <span class="fw-medium text-dark">{{ userData?.username || '-' }}</span>
+                  </div>
+
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Organization</span>
+                    <span class="fw-medium text-dark">{{ userData?.organizationName || '-' }}</span>
+                  </div>
+
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Branch</span>
+                    <span class="fw-medium text-dark">{{ userData?.branchName || '-' }}</span>
+                  </div>
+
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted"> <mat-icon class="me-2"
+                        style="font-size: 18px; width: 18px; height: 18px;">phone</mat-icon>
+                    </span>
+                    <span class="fw-medium text-dark">{{ userData?.mobileNo }}</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted"> <mat-icon class="me-2"
+                        style="font-size: 18px; width: 18px; height: 18px;">email</mat-icon>
+                    </span>
+                    <span class="fw-medium text-dark">{{ userData?.email }}</span>
+                  </div>
+
+                </div>
+              </div> -->
+
+              <div class="p-2 d-grid gap-1">
+                <button mat-menu-item class="rounded-2" (click)="goProfile()">
+                  <div class="d-flex align-items-center">
+                    <app-feather-icons icon="user" class="me-3 text-secondary"
+                      style="width:16px; height:16px"></app-feather-icons>
+                    <span>View Profile</span>
+                  </div>
+                </button>
+
+                <button mat-menu-item class="rounded-2" (click)="goChangePassword()">
+                  <div class="d-flex align-items-center">
+                    <app-feather-icons icon="key" class="me-3 text-secondary"
+                      style="width:16px; height:16px"></app-feather-icons>
+                    <span>Change password</span>
+                  </div>
+                </button>
+
+                <button mat-menu-item class="rounded-2" (click)="goSettings()">
+                  <div class="d-flex align-items-center">
+                    <app-feather-icons icon="settings" class="me-3 text-secondary"
+                      style="width:16px; height:16px"></app-feather-icons>
+                    <span>Settings</span>
+                  </div>
+                </button>
+
+                <button mat-menu-item class="rounded-2 text-danger" (click)="logout()">
+                  <div class="d-flex align-items-center">
+                    <app-feather-icons icon="log-out" class="me-3 text-danger"
+                      style="width:16px; height:16px"></app-feather-icons>
+                    <span>Sign Out</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </mat-menu>
+        </li>
+
+        <!-- #END# Notifications-->
+        <!-- <li class="nav-item user_profile">
+          <button mat-button [matMenuTriggerFor]="profilemenu">
+            <div class="chip dropdown-toggle" ngbDropdownToggle class="">
+              <img src="assets/images/user.jpg" class="rounded-circle" width="32" height="32" alt="User">
+            </div>
+          </button>
+          <mat-menu #profilemenu="matMenu" class="profile-menu">
+            <div class="noti-list">
+              <div class="menu ">
+                <div class="user_dw_menu">
+                  <button mat-menu-item class="user-item-list" (click)="goProfile()">
+                    <app-feather-icons [icon]="'user'" [class]="'user-menu-icons'"></app-feather-icons>Account
+                  </button>
+                  <button mat-menu-item (click)="logout()" class="user-item-list">
+                    <app-feather-icons [icon]="'log-out'" [class]="'user-menu-icons'"></app-feather-icons>Logout
+                  </button>
+                </div>
+              </div>
+            </div>
+          </mat-menu>
+        </li> -->
+        <!-- #END# Tasks -->
+      </ul>
+    </div>
+  </div>
+</nav>>

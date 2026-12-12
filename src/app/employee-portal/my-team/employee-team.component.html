@@ -1,0 +1,433 @@
+<section class="content ess-team-section">
+  <div class="container-fluid ess-team-container py-4">
+    <!-- Top Banner -->
+    <div class="ess-team-banner p-4 mb-4 text-white">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill fw-semibold">
+            Workforce &amp; Hierarchy
+          </span>
+          <h3 class="mb-1 fw-bold text-white">My Team &amp; Organization Chart</h3>
+          <p class="mb-0 text-white-50">
+            Live attendance availability, reporting manager, direct reportees, and company org hierarchy
+          </p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="ess-tab-switch">
+            <button
+              type="button"
+              class="tab-btn"
+              [class.active]="activeTab === 'team'"
+              (click)="switchTab('team')">
+              <mat-icon>groups</mat-icon>
+              My Team
+            </button>
+            <button
+              type="button"
+              class="tab-btn"
+              [class.active]="activeTab === 'org-chart'"
+              (click)="switchTab('org-chart')">
+              <mat-icon>account_tree</mat-icon>
+              Org Chart
+            </button>
+          </div>
+
+          <button type="button" class="btn ess-refresh-btn" (click)="refreshActiveTab()" [disabled]="loading || loadingChart">
+            <mat-icon class="align-middle me-1" style="font-size: 18px; width: 18px; height: 18px;">refresh</mat-icon>
+            Refresh
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="ess-panel mb-4 py-3 px-4">
+      <div class="row g-3 align-items-center">
+        <div class="col-md-6">
+          <div class="ess-search-box">
+            <mat-icon class="search-icon">search</mat-icon>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Search team member by name, designation, department, or code..."
+              [(ngModel)]="searchTerm" />
+            @if (searchTerm) {
+              <button type="button" class="clear-btn" (click)="searchTerm = ''" title="Clear search">
+                <mat-icon>close</mat-icon>
+              </button>
+            }
+          </div>
+        </div>
+        <div class="col-md-6 d-flex flex-wrap justify-content-md-end gap-2">
+          <span class="legend-pill status-clocked-in"><span class="dot"></span> Clocked In</span>
+          <span class="legend-pill status-wfh"><span class="dot"></span> WFH</span>
+          <span class="legend-pill status-on-leave"><span class="dot"></span> On Leave</span>
+          <span class="legend-pill status-completed"><span class="dot"></span> Completed</span>
+          <span class="legend-pill status-not-in"><span class="dot"></span> Not In</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: MY TEAM ==================== -->
+    @if (activeTab === 'team') {
+      @if (loading) {
+        <div class="ess-panel text-center py-5 text-muted">Loading your team details...</div>
+      } @else {
+        <!-- KPI Summary Strip -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-3 col-sm-6">
+            <div class="ess-kpi-card">
+              <div class="kpi-icon bg-primary bg-opacity-10 text-primary">
+                <mat-icon>supervisor_account</mat-icon>
+              </div>
+              <div>
+                <div class="kpi-label">
+                  {{ teamSummary.directReporteeCount > 0 ? 'Direct Reportees' : 'Team Colleagues' }}
+                </div>
+                <div class="kpi-value">
+                  {{ teamSummary.directReporteeCount > 0 ? teamSummary.directReporteeCount : (teamSummary.peerCount || 0) }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3 col-sm-6">
+            <div class="ess-kpi-card">
+              <div class="kpi-icon bg-success bg-opacity-10 text-success">
+                <mat-icon>verified_user</mat-icon>
+              </div>
+              <div>
+                <div class="kpi-label">Working Today (Incl. WFH)</div>
+                <div class="kpi-value">
+                  {{ teamSummary.presentToday || 0 }}
+                  @if ((teamSummary.wfhToday || 0) > 0) {
+                    <small class="text-info fs-6 fw-normal">({{ teamSummary.wfhToday }} WFH)</small>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3 col-sm-6">
+            <div class="ess-kpi-card">
+              <div class="kpi-icon bg-warning bg-opacity-10 text-warning">
+                <mat-icon>event_busy</mat-icon>
+              </div>
+              <div>
+                <div class="kpi-label">On Leave Today</div>
+                <div class="kpi-value">{{ teamSummary.onLeaveToday || 0 }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3 col-sm-6">
+            @if (teamSummary.canManageApprovals) {
+              <div class="ess-kpi-card ess-action-kpi">
+                <div class="kpi-icon bg-danger bg-opacity-10 text-danger">
+                  <mat-icon>pending_actions</mat-icon>
+                </div>
+                <div class="flex-grow-1">
+                  <div class="kpi-label">Pending Approvals</div>
+                  <div class="d-flex flex-wrap gap-2 mt-1">
+                    <a routerLink="/hrms/leave-application-list" class="pending-link badge bg-warning-subtle text-warning-emphasis text-decoration-none">
+                      {{ teamSummary.pendingLeaveApprovals || 0 }} Leave
+                    </a>
+                    <a routerLink="/hrms/attendance" class="pending-link badge bg-primary-subtle text-primary-emphasis text-decoration-none">
+                      {{ teamSummary.pendingRegularizationApprovals || 0 }} Reg / WFH
+                    </a>
+                  </div>
+                </div>
+              </div>
+            } @else {
+              <div class="ess-kpi-card">
+                <div class="kpi-icon bg-secondary bg-opacity-10 text-secondary">
+                  <mat-icon>schedule</mat-icon>
+                </div>
+                <div>
+                  <div class="kpi-label">Yet To Punch In</div>
+                  <div class="kpi-value">{{ teamSummary.notClockedIn || 0 }}</div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Reporting Manager + My Card -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-6">
+            <div class="ess-panel h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0 text-dark">Reporting Manager</h6>
+                <span class="badge bg-light text-secondary border">Reports To</span>
+              </div>
+              @if (manager) {
+                <ng-container *ngTemplateOutlet="memberCardTpl; context: { member: manager, showContact: true }"></ng-container>
+              } @else {
+                <div class="ess-empty-note p-3 rounded-3 border bg-light-subtle text-muted small">
+                  No reporting manager is assigned to your profile yet. Admins / HR can assign a reporting manager in Employee Master.
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="ess-panel h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0 text-dark">My Status</h6>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">You</span>
+              </div>
+              @if (selfMember) {
+                <ng-container *ngTemplateOutlet="memberCardTpl; context: { member: selfMember, showContact: true }"></ng-container>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Direct Reportees Section -->
+        @if (directReportees.length > 0) {
+          <div class="ess-panel mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h5 class="fw-bold mb-0">Direct Reportees ({{ filteredReportees.length }})</h5>
+                <small class="text-muted">Employees reporting directly to you</small>
+              </div>
+            </div>
+            @if (filteredReportees.length === 0) {
+              <div class="text-muted text-center py-3">No direct reportees match "{{ searchTerm }}".</div>
+            } @else {
+              <div class="row g-3">
+                @for (member of filteredReportees; track member.userId) {
+                  <div class="col-xl-4 col-md-6">
+                    <ng-container *ngTemplateOutlet="memberCardTpl; context: { member: member, showContact: true }"></ng-container>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Department Peers / Colleagues Section -->
+        <div class="ess-panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h5 class="fw-bold mb-0">
+                {{ teamSummary.peerScopeExpanded ? 'Organization Colleagues' : 'Department Peers' }}
+                ({{ filteredPeers.length }})
+              </h5>
+              <small class="text-muted">
+                {{ teamSummary.peerScopeExpanded
+                  ? 'Active colleagues across your organization'
+                  : 'Teammates working in your department or branch' }}
+              </small>
+            </div>
+          </div>
+
+          @if (filteredPeers.length === 0) {
+            <div class="text-muted text-center py-4">
+              {{ searchTerm ? 'No colleagues match "' + searchTerm + '".' : 'No peers found in your department.' }}
+            </div>
+          } @else {
+            <div class="row g-3">
+              @for (member of filteredPeers; track member.userId) {
+                <div class="col-xl-4 col-md-6">
+                  <ng-container *ngTemplateOutlet="memberCardTpl; context: { member: member, showContact: true }"></ng-container>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <!-- ==================== TAB 2: ORG CHART ==================== -->
+    @if (activeTab === 'org-chart') {
+      @if (loadingChart) {
+        <div class="ess-panel text-center py-5 text-muted">Building organization hierarchy...</div>
+      } @else if (orgChart) {
+        <div class="ess-panel mb-4">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+            <div>
+              <h5 class="fw-bold mb-1">{{ orgChart.organizationName }} Hierarchy</h5>
+              <div class="text-muted small">
+                {{ orgChart.totalMembers }} active members • {{ orgChart.assignedReportingCount || 0 }} reporting links configured
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-sm btn-outline-primary" (click)="expandAll()">
+                Expand All
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="collapseAll()">
+                Collapse All
+              </button>
+            </div>
+          </div>
+
+          @if ((orgChart.assignedReportingCount || 0) === 0) {
+            <div class="alert alert-info py-2 px-3 small mb-3">
+              <strong>Tip:</strong> Assign <em>Reporting Manager</em> on employee profiles in Employee Master to build multi-level reporting chains automatically.
+            </div>
+          }
+
+          @if (orgChart.roots?.length > 0) {
+            <div class="org-tree-wrapper">
+              @for (root of orgChart.roots; track root.userId) {
+                <ng-container *ngTemplateOutlet="orgNodeTpl; context: { node: root, depth: 0 }"></ng-container>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Department Directory Groups for Unassigned Hierarchy Members -->
+        @if (orgChart.departmentGroups?.length > 0) {
+          <div class="ess-panel">
+            <h5 class="fw-bold mb-1">Department Teams</h5>
+            <p class="text-muted small mb-3">Employees grouped by department (no reporting manager assigned yet)</p>
+
+            @for (group of orgChart.departmentGroups; track group.departmentName) {
+              <div class="mb-4">
+                <div class="dept-group-header mb-2">
+                  <span class="fw-semibold text-primary">{{ group.departmentName }}</span>
+                  <span class="badge bg-light text-secondary border ms-2">{{ group.members?.length || 0 }}</span>
+                </div>
+                <div class="row g-3">
+                  @for (member of group.members; track member.userId) {
+                    @if (matchesMember(member)) {
+                      <div class="col-xl-4 col-md-6">
+                        <ng-container *ngTemplateOutlet="memberCardTpl; context: { member: member, showContact: false }"></ng-container>
+                      </div>
+                    }
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      }
+    }
+  </div>
+</section>
+
+<!-- Shared Member Card Template -->
+<ng-template #memberCardTpl let-member="member" let-showContact="showContact">
+  <div class="team-member-card" [class.is-self]="member.isCurrentUser">
+    <div class="d-flex align-items-start gap-3">
+      <div class="member-avatar">{{ getInitials(member.fullName) }}</div>
+      <div class="flex-grow-1 min-w-0">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="fw-bold text-dark text-truncate">
+            {{ member.fullName }}
+            @if (member.isCurrentUser) {
+              <span class="badge bg-primary ms-1">You</span>
+            }
+          </div>
+          <span class="legend-pill" [ngClass]="getStatusBadgeClass(member.todayStatus)">
+            <span class="dot"></span>
+            {{ member.todayStatusLabel }}
+          </span>
+        </div>
+
+        <div class="text-muted small mt-1 text-truncate">
+          {{ member.designationName !== '-' ? member.designationName : member.roleName }}
+          @if (member.departmentName && member.departmentName !== '-') {
+            <span>• {{ member.departmentName }}</span>
+          }
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-2 small text-secondary">
+          <span class="code-chip">{{ member.employeeCode }}</span>
+          @if (member.branchName && member.branchName !== '-') {
+            <span>{{ member.branchName }}</span>
+          }
+          @if (member.clockInTime) {
+            <span class="text-success fw-medium">In: {{ member.clockInTime }}</span>
+          }
+          @if (member.clockOutTime) {
+            <span class="text-primary fw-medium">Out: {{ member.clockOutTime }}</span>
+          }
+        </div>
+
+        @if (showContact && (member.email || member.mobileNo)) {
+          <div class="mt-2 pt-2 border-top d-flex flex-wrap gap-3 small text-muted">
+            @if (member.email) {
+              <a [href]="'mailto:' + member.email" class="text-muted text-decoration-none text-truncate">
+                <mat-icon class="tiny-icon">mail_outline</mat-icon> {{ member.email }}
+              </a>
+            }
+            @if (member.mobileNo) {
+              <a [href]="'tel:' + member.mobileNo" class="text-muted text-decoration-none">
+                <mat-icon class="tiny-icon">call</mat-icon> {{ member.mobileNo }}
+              </a>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Recursive Org Chart Node Template -->
+<ng-template #orgNodeTpl let-node="node" let-depth="depth">
+  <div class="org-node-block" [style.marginLeft.px]="depth > 0 ? 28 : 0">
+    <div
+      class="org-node-card"
+      [class.is-self]="node.isCurrentUser"
+      [class.has-search-match]="searchTerm && matchesMember(node)">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+          @if (node.children?.length > 0) {
+            <button
+              type="button"
+              class="toggle-tree-btn"
+              (click)="toggleNode(node.userId)"
+              [title]="isNodeCollapsed(node.userId) ? 'Expand reportees' : 'Collapse reportees'">
+              <mat-icon>{{ isNodeCollapsed(node.userId) ? 'chevron_right' : 'expand_more' }}</mat-icon>
+            </button>
+          } @else {
+            <span class="leaf-spacer"></span>
+          }
+
+          <div class="member-avatar sm">{{ getInitials(node.fullName) }}</div>
+          <div class="min-w-0">
+            <div class="fw-bold text-dark d-flex align-items-center gap-2 flex-wrap">
+              <span>{{ node.fullName }}</span>
+              @if (node.isCurrentUser) {
+                <span class="badge bg-primary">You</span>
+              }
+              <span class="badge bg-light text-secondary border fw-normal">{{ node.roleName }}</span>
+            </div>
+            <div class="small text-muted">
+              {{ node.designationName !== '-' ? node.designationName : 'Team Member' }}
+              @if (node.departmentName && node.departmentName !== '-') {
+                <span>• {{ node.departmentName }}</span>
+              }
+              @if (node.branchName && node.branchName !== '-') {
+                <span>• {{ node.branchName }}</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          @if (node.directReportCount > 0) {
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+              {{ node.directReportCount }} direct ({{ node.totalTeamCount }} total)
+            </span>
+          }
+          <span class="legend-pill" [ngClass]="getStatusBadgeClass(node.todayStatus)">
+            <span class="dot"></span>
+            {{ node.todayStatusLabel }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    @if (node.children?.length > 0 && !isNodeCollapsed(node.userId)) {
+      <div class="org-children-branch">
+        @for (child of node.children; track child.userId) {
+          <ng-container *ngTemplateOutlet="orgNodeTpl; context: { node: child, depth: depth + 1 }"></ng-container>
+        }
+      </div>
+    }
+  </div>
+</ng-template>

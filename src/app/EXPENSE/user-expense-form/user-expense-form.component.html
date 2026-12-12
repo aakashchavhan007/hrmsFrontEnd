@@ -1,0 +1,163 @@
+<section class="content mypagecontent">
+  <div class="container-fluid pt-2"
+    style="background-color: white;border-radius: 12px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+
+    <div class="main-container p-0 px-0 bg-gray-50 w-full">
+      <h4 class="pb-1">
+        <button mat-icon-button (click)="goBack('NO')" aria-label="Back">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <span><span style="color: gray;">{{ state.row.fullName }}</span> Expenses</span>
+      </h4>
+
+      <form class="register-form m-1" [formGroup]="form">
+        <div class="row">
+
+          <!-- Select Branch (only for ADMIN) -->
+          @if (role === 'ADMIN') {
+            <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+              <mat-form-field appearance="outline" class="example-full-width">
+                <mat-label>Select Branch</mat-label>
+                <mat-select formControlName="branchId" (selectionChange)="getEmployeeList($event.value)">
+                  <mat-option>
+                    <input type="text" placeholder="Search Branch..." [(ngModel)]="branchSearch"
+                      (click)="$event.stopPropagation()" (keyup)="filterBranchList()"
+                      [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                  </mat-option>
+                  @for (branch of filteredBranchList; track branch) {
+                    <mat-option [value]="branch.id">
+                      {{ branch.branchName }}
+                    </mat-option>
+                  }
+                </mat-select>
+                @if (form.get('branchId')?.hasError('required') && form.get('branchId')?.touched) {
+                  <mat-error>Branch is required.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          }
+
+          <!-- Select Employee (for non-STAFF) -->
+          @if (role !== 'STAFF') {
+            <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+              <mat-form-field appearance="outline" class="example-full-width">
+                <mat-label>Select Employee</mat-label>
+                <mat-select formControlName="userId">
+                  <mat-option>
+                    <input type="text" placeholder="Search Employee..." [(ngModel)]="employeeSearch"
+                      (click)="$event.stopPropagation()" (keyup)="filterEmployeeList()"
+                      [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                  </mat-option>
+                  @for (emp of filteredEmployeeList; track emp.userId) {
+                    <mat-option [value]="emp.userId">
+                      {{ emp.fullName }}
+                    </mat-option>
+                  }
+                </mat-select>
+                @if (form.get('userId')?.hasError('required') && form.get('userId')?.touched) {
+                  <mat-error>Employee is required.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          }
+
+           <!-- Amount -->
+          <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+            <mat-form-field class="example-full-width" appearance="outline">
+              <mat-label>Amount</mat-label>
+              <input matInput formControlName="amount" />
+            </mat-form-field>
+          </div>
+         
+          @if (state.action === 'edit') {
+            <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+              <mat-form-field class="example-full-width" appearance="outline">
+                <mat-label>Sanction Amount</mat-label>
+                <input matInput formControlName="sanctionAmount" />
+              </mat-form-field>
+            </div>
+           
+            <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+              <mat-form-field class="example-full-width" appearance="outline">
+                <mat-label>Sanction Date</mat-label>
+                <input matInput [matDatepicker]="sanctionDatePicker" formControlName="sanctionDate" />
+                <mat-datepicker-toggle matSuffix [for]="sanctionDatePicker"></mat-datepicker-toggle>
+                <mat-datepicker #sanctionDatePicker></mat-datepicker>
+              </mat-form-field>
+            </div>
+          }
+
+
+          <!-- Remarl -->
+       <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 mb-2">
+  <mat-form-field class="example-full-width" appearance="outline">
+    <mat-label>Remark</mat-label>
+    <textarea matInput formControlName="staffRemark" rows="1"></textarea>
+  </mat-form-field>
+</div>
+
+        
+          <!-- Remarl -->
+          @if (state.action === 'edit') {
+            <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 mb-2">
+              <mat-form-field class="example-full-width" appearance="outline">
+                <mat-label>Sanction Remark</mat-label>
+                <textarea matInput formControlName="sanctionRemark" rows="1"></textarea>
+              </mat-form-field>
+            </div>
+          }
+
+       
+
+        
+
+       
+
+      
+
+
+
+        
+
+        </div>
+
+        <!-- Actions -->
+        <div class="row">
+          <div class="col-xl-12 mb-3">
+            @if (state.action === 'edit') {
+              @if (form.get('status')?.value !== 'RECOVERED') {
+                <button type="button" mat-raised-button class="btn-space" style="background-color: #2e7d32; color: white;" (click)="saveWithStatus('APPROVED')">
+                  Approved
+                </button>
+                <button type="button" mat-raised-button class="btn-space" color="warn" (click)="saveWithStatus('REJECT')">
+                  Reject
+                </button>
+                <button type="button" mat-raised-button class="btn-space" style="background-color: #f57c00; color: white;" (click)="saveWithStatus('PENDING')">
+                  Pending
+                </button>
+                <button type="button" mat-raised-button class="btn-space" style="background-color: #757575; color: white;" (click)="saveWithStatus('CANCEL')">
+                  Cancel
+                </button>
+              }
+              <button type="button" mat-raised-button style="background-color: #e0e0e0; color: black;" (click)="goBack('YES')">
+                Back
+              </button>
+            } @else {
+              <button class="btn-space" mat-raised-button color="primary" (click)="saveBranch()">
+                Submit
+              </button>
+              <button type="button" mat-raised-button color="warn" (click)="goBack('YES')">Cancel</button>
+            }
+          </div>
+          @if(errorMessage && errorMessage != ''){
+          <div class="col-xl-12 mb-3">
+            <div class="alert alert-danger text-center mb-0" role="alert">
+              {{ errorMessage }}
+            </div>
+          </div>
+          }
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

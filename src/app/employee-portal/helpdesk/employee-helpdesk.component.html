@@ -1,0 +1,290 @@
+<section class="content ess-helpdesk-section">
+  <div class="container-fluid py-4 ess-helpdesk-container">
+    <div class="ess-helpdesk-banner p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="text-white-50 small text-uppercase fw-semibold">Employee Support Desk</div>
+        <h2 class="text-white fw-bold mb-1">HR &amp; IT Helpdesk</h2>
+        <p class="text-white-50 mb-0">
+          Raise tickets for Payroll, Leave, IT Hardware/Access or HR Letters and follow live updates.
+        </p>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <button class="btn ess-refresh-btn d-flex align-items-center gap-2" (click)="loadTickets()" [disabled]="loading">
+          <mat-icon>refresh</mat-icon>
+          <span>Refresh</span>
+        </button>
+        <button class="btn btn-light fw-semibold d-flex align-items-center gap-1" (click)="openCreateModal()">
+          <mat-icon>add</mat-icon>
+          <span>Raise Ticket</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-primary-subtle text-primary"><mat-icon>mark_email_unread</mat-icon></div>
+          <div>
+            <div class="kpi-label">Open Tickets</div>
+            <div class="kpi-value">{{ summary.openCount || 0 }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-info-subtle text-info"><mat-icon>sync</mat-icon></div>
+          <div>
+            <div class="kpi-label">In Progress</div>
+            <div class="kpi-value">{{ (summary.inProgressCount || 0) + (summary.waitingEmployeeCount || 0) }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-success-subtle text-success"><mat-icon>task_alt</mat-icon></div>
+          <div>
+            <div class="kpi-label">Resolved</div>
+            <div class="kpi-value">{{ summary.resolvedCount || 0 }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-secondary-subtle text-secondary"><mat-icon>inventory_2</mat-icon></div>
+          <div>
+            <div class="kpi-label">Closed</div>
+            <div class="kpi-value">{{ summary.closedCount || 0 }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ess-panel">
+      <div class="row g-2 align-items-center mb-3">
+        <div class="col-12 col-md-5">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search by ticket # or subject..."
+            [(ngModel)]="searchTerm"
+            (keyup.enter)="loadTickets()"
+          />
+        </div>
+        <div class="col-6 col-md-3">
+          <select class="form-select" [(ngModel)]="statusFilter" (change)="loadTickets()">
+            <option value="ALL">All Statuses</option>
+            <option *ngFor="let s of statuses" [value]="s">{{ formatStatus(s) }}</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <select class="form-select" [(ngModel)]="categoryFilter" (change)="loadTickets()">
+            <option value="ALL">All Categories</option>
+            <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-1">
+          <button class="btn btn-outline-primary w-100" (click)="loadTickets()">Go</button>
+        </div>
+      </div>
+
+      <div *ngIf="loading" class="text-center py-5 text-muted">Loading support tickets...</div>
+
+      <div *ngIf="!loading && tickets.length === 0" class="text-center py-5 text-muted">
+        <mat-icon class="d-block mx-auto mb-2" style="font-size: 38px; width: 38px; height: 38px;">support_agent</mat-icon>
+        <div>No support tickets found.</div>
+      </div>
+
+      <div class="table-responsive" *ngIf="!loading && tickets.length > 0">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Ticket #</th>
+              <th>Subject &amp; Category</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Assigned To</th>
+              <th>Updated</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let t of tickets">
+              <td class="fw-semibold text-primary text-nowrap">{{ t.ticketNumber }}</td>
+              <td>
+                <div class="fw-semibold text-dark">{{ t.subject }}</div>
+                <div class="small text-muted">{{ t.category }}</div>
+              </td>
+              <td>
+                <span class="badge rounded-pill" [ngClass]="priorityClass(t.priority)">{{ t.priority }}</span>
+              </td>
+              <td>
+                <span class="badge rounded-pill" [ngClass]="statusClass(t.status)">{{ formatStatus(t.status) }}</span>
+              </td>
+              <td class="small">{{ t.assignedToName || 'Unassigned (HR/IT Queue)' }}</td>
+              <td class="small text-muted text-nowrap">
+                {{ (t.lastActivityAt || t.createdAt) | date: 'mediumDate' }}
+              </td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-outline-primary" (click)="openThread(t)">
+                  Open Thread
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Raise Ticket Modal -->
+<div class="helpdesk-modal-backdrop" *ngIf="showCreateModal">
+  <div class="helpdesk-modal-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0">Raise Support Ticket</h5>
+      <button class="btn btn-sm btn-light" (click)="showCreateModal = false">✕</button>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-md-7">
+        <label class="form-label fw-semibold small">Category</label>
+        <select class="form-select" [(ngModel)]="draft.category">
+          <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-5">
+        <label class="form-label fw-semibold small">Priority</label>
+        <select class="form-select" [(ngModel)]="draft.priority">
+          <option *ngFor="let p of priorities" [value]="p">{{ p }}</option>
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label fw-semibold small">Subject *</label>
+        <input
+          type="text"
+          class="form-control"
+          maxlength="220"
+          placeholder="e.g., Request salary certificate / Laptop VPN access issue"
+          [(ngModel)]="draft.subject"
+        />
+      </div>
+      <div class="col-12">
+        <label class="form-label fw-semibold small">Description *</label>
+        <textarea
+          rows="4"
+          class="form-control"
+          placeholder="Describe your request or issue with relevant dates/details..."
+          [(ngModel)]="draft.description"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <button class="btn btn-light" (click)="showCreateModal = false" [disabled]="submitting">Cancel</button>
+      <button class="btn btn-primary" (click)="submitTicket()" [disabled]="submitting">
+        {{ submitting ? 'Submitting...' : 'Submit Ticket' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Thread & Resolution Modal -->
+<div class="helpdesk-modal-backdrop" *ngIf="showThreadModal && activeTicket">
+  <div class="helpdesk-modal-card p-4 thread-modal">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+          <span class="fw-bold text-primary">{{ activeTicket.ticketNumber }}</span>
+          <span class="badge rounded-pill" [ngClass]="priorityClass(activeTicket.priority)">{{ activeTicket.priority }}</span>
+          <span class="badge rounded-pill" [ngClass]="statusClass(activeTicket.status)">
+            {{ formatStatus(activeTicket.status) }}
+          </span>
+          <span class="badge bg-light text-dark border">{{ activeTicket.category }}</span>
+        </div>
+        <h5 class="fw-bold mb-0">{{ activeTicket.subject }}</h5>
+        <div class="small text-muted mt-1">
+          Assignee: <strong>{{ activeTicket.assignedToName || 'Pending Assignment' }}</strong>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-light" (click)="showThreadModal = false">✕</button>
+    </div>
+
+    <div class="p-3 bg-light rounded border mb-3">
+      <div class="small fw-semibold text-muted mb-1">Initial Description</div>
+      <div class="small" style="white-space: pre-line;">{{ activeTicket.description }}</div>
+    </div>
+
+    <div class="p-3 rounded border border-success bg-success-subtle mb-3" *ngIf="activeTicket.resolutionNote">
+      <div class="small fw-bold text-success mb-1">Resolution Note</div>
+      <div class="small text-dark" style="white-space: pre-line;">{{ activeTicket.resolutionNote }}</div>
+    </div>
+
+    <div class="small fw-semibold text-muted mb-2">Conversation &amp; Activity</div>
+    <div class="thread-scroll border rounded p-3 mb-3">
+      <div *ngIf="loadingThread" class="text-center text-muted py-3 small">Loading conversation...</div>
+      <div *ngIf="!loadingThread && comments.length === 0" class="text-center text-muted py-3 small">
+        No replies yet. Add a follow-up comment below if needed.
+      </div>
+      <div
+        class="comment-bubble mb-2"
+        *ngFor="let c of comments"
+        [class.support-bubble]="c.authorRole === 'HR_SUPPORT'"
+      >
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="fw-semibold small">
+            {{ c.authorName }}
+            <span class="badge bg-secondary-subtle text-secondary ms-1" *ngIf="c.authorRole === 'HR_SUPPORT'">HR / IT</span>
+          </span>
+          <span class="text-muted" style="font-size: 0.72rem;">{{ c.commentedAt | date: 'short' }}</span>
+        </div>
+        <div class="small" style="white-space: pre-line;">{{ c.message }}</div>
+      </div>
+    </div>
+
+    <div class="mb-3" *ngIf="activeTicket.status !== 'CLOSED'">
+      <div class="input-group">
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Write a reply..."
+          [(ngModel)]="replyMessage"
+          (keyup.enter)="sendReply()"
+        />
+        <button class="btn btn-primary" (click)="sendReply()" [disabled]="sendingReply || !replyMessage.trim()">
+          {{ sendingReply ? 'Sending...' : 'Send' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+      <div class="d-flex align-items-center gap-2" *ngIf="activeTicket.status !== 'CLOSED'">
+        <label class="small text-muted mb-0">Rate &amp; Close:</label>
+        <select class="form-select form-select-sm" style="width: 110px;" [(ngModel)]="closingRating">
+          <option [ngValue]="5">5 ★</option>
+          <option [ngValue]="4">4 ★</option>
+          <option [ngValue]="3">3 ★</option>
+          <option [ngValue]="2">2 ★</option>
+          <option [ngValue]="1">1 ★</option>
+        </select>
+        <button class="btn btn-sm btn-success" (click)="closeTicket()" [disabled]="updatingStatus">
+          Close Ticket
+        </button>
+      </div>
+
+      <div class="d-flex align-items-center gap-2" *ngIf="activeTicket.status === 'RESOLVED' || activeTicket.status === 'CLOSED'">
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          style="width: 210px;"
+          placeholder="Reason to reopen (optional)"
+          [(ngModel)]="reopenReason"
+        />
+        <button class="btn btn-sm btn-outline-warning" (click)="reopenTicket()" [disabled]="updatingStatus">
+          Reopen Ticket
+        </button>
+      </div>
+
+      <button class="btn btn-sm btn-light ms-auto" (click)="showThreadModal = false">Done</button>
+    </div>
+  </div>
+</div>

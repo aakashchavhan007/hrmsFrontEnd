@@ -1,0 +1,58 @@
+.save-btn {
+  background-color: #012969 !important;
+  font-weight: 500;
+  border-radius: 6px;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  transition: all 0.2s ease-in-out;
+  
+  &:hover {
+    background-color: #011d4d !important;
+  }
+}
+
+fieldset {
+  border: 1px solid #e2e8f0 !important;
+  legend {
+    color: #012969;
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+.table {
+  th {
+    background-color: #f8fafc;
+    border-bottom: 2px solid #edf2f7;
+    font-weight: 600;
+    color: #4a5568;
+    text-align: center;
+    &:first-child {
+      text-align: left;
+    }
+  }
+  
+  td {
+    color: #2d3748;
+    vertical-align: middle;
+  }
+
+  .form-control {
+    max-width: 120px;
+    margin: 0 auto;
+    border-radius: 6px;
+    border-color: #cbd5e1;
+    &:focus {
+      border-color: #012969;
+      box-shadow: 0 0 0 2px rgba(1, 41, 105, 0.15);
+    }
+    &[readonly] {
+      background-color: #f1f5f9;
+      color: #64748b;
+    }
+  }
+}
+
+.border-top-2 {
+  border-top: 2px solid #cbd5e1 !important;
+}

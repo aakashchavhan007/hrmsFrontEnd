@@ -1,0 +1,227 @@
+<section class="content tax-console-section">
+  <div class="container-fluid py-4">
+    <div class="console-banner p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="text-white-50 small text-uppercase fw-semibold">Payroll &amp; Finance Compliance</div>
+        <h2 class="text-white fw-bold mb-1">IT Declarations &amp; Proof Verification Console</h2>
+        <p class="text-white-50 mb-0">
+          Inspect employee tax regime selections, verify Section 80C / 80D / HRA proofs, and lock payroll exemptions.
+        </p>
+      </div>
+      <button class="btn console-refresh-btn d-flex align-items-center gap-2" (click)="loadDeclarations()" [disabled]="loading">
+        <mat-icon>refresh</mat-icon>
+        <span>Refresh</span>
+      </button>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md">
+        <div class="console-kpi-card">
+          <div class="kpi-label">Total Declarations</div>
+          <div class="kpi-value">{{ summary.totalDeclarations || 0 }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md">
+        <div class="console-kpi-card">
+          <div class="kpi-label">Pending Verification</div>
+          <div class="kpi-value text-primary">{{ summary.pendingCount || 0 }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md">
+        <div class="console-kpi-card">
+          <div class="kpi-label">Verified / Locked</div>
+          <div class="kpi-value text-success">{{ summary.verifiedCount || 0 }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md">
+        <div class="console-kpi-card">
+          <div class="kpi-label">Regime Split (Old / New)</div>
+          <div class="kpi-value">{{ summary.oldRegimeCount || 0 }} / {{ summary.newRegimeCount || 0 }}</div>
+        </div>
+      </div>
+      <div class="col-12 col-md">
+        <div class="console-kpi-card">
+          <div class="kpi-label">Approved Exemptions</div>
+          <div class="kpi-value text-success">₹{{ (summary.totalApprovedAmount || 0) | number: '1.0-0' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="console-panel">
+      <div class="row g-2 align-items-center mb-3">
+        <div class="col-12 col-md-4">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search employee name, code, PAN, department..."
+            [(ngModel)]="searchTerm"
+            (keyup.enter)="loadDeclarations()"
+          />
+        </div>
+        <div class="col-6 col-md-2">
+          <select class="form-select" [(ngModel)]="financialYearFilter" (change)="loadDeclarations()">
+            <option *ngFor="let fy of financialYears" [value]="fy">{{ fy === 'ALL' ? 'All FYs' : 'FY ' + fy }}</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <select class="form-select" [(ngModel)]="statusFilter" (change)="loadDeclarations()">
+            <option value="ALL">All Statuses</option>
+            <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <select class="form-select" [(ngModel)]="regimeFilter" (change)="loadDeclarations()">
+            <option value="ALL">All Regimes</option>
+            <option *ngFor="let r of regimes" [value]="r">{{ r }} Regime</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-1">
+          <button class="btn btn-primary w-100" (click)="loadDeclarations()">Go</button>
+        </div>
+      </div>
+
+      <div *ngIf="loading" class="text-center py-5 text-muted">Loading tax declarations...</div>
+
+      <div *ngIf="!loading && declarations.length === 0" class="text-center py-5 text-muted">
+        No employee tax declarations match current filters.
+      </div>
+
+      <div class="table-responsive" *ngIf="!loading && declarations.length > 0">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Employee</th>
+              <th>FY &amp; PAN</th>
+              <th>Regime</th>
+              <th>Items</th>
+              <th>Declared (₹)</th>
+              <th>Approved (₹)</th>
+              <th>Status</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let d of declarations">
+              <td>
+                <div class="fw-semibold">{{ d.employeeName }}</div>
+                <div class="small text-muted">{{ d.employeeCode }} · {{ d.departmentName }}</div>
+              </td>
+              <td class="small">
+                <div class="fw-semibold">FY {{ d.financialYear }}</div>
+                <div class="text-muted">{{ d.panNumber || 'No PAN' }}</div>
+              </td>
+              <td>
+                <span class="badge bg-light text-dark border">{{ d.taxRegime }}</span>
+              </td>
+              <td class="small">{{ d.itemCount || 0 }}</td>
+              <td class="fw-semibold">₹{{ (d.totalDeclaredAmount || 0) | number: '1.0-0' }}</td>
+              <td class="fw-semibold text-success">₹{{ (d.totalApprovedAmount || 0) | number: '1.0-0' }}</td>
+              <td>
+                <span class="badge rounded-pill" [ngClass]="statusClass(d.status)">{{ d.status }}</span>
+              </td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-outline-primary" (click)="openReviewModal(d)">
+                  Verify Proofs
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Review Modal -->
+<div class="console-modal-backdrop" *ngIf="showReviewModal && activeDecl">
+  <div class="console-modal-card p-4" style="max-width: 920px;">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <h5 class="fw-bold mb-0">{{ activeDecl.employeeName }}</h5>
+          <span class="badge bg-light text-primary border">{{ activeDecl.taxRegime }} REGIME</span>
+          <span class="badge rounded-pill" [ngClass]="statusClass(activeDecl.status)">{{ activeDecl.status }}</span>
+        </div>
+        <div class="small text-muted">
+          {{ activeDecl.employeeCode }} · {{ activeDecl.departmentName }} · FY {{ activeDecl.financialYear }} · PAN:
+          {{ activeDecl.panNumber || '—' }}
+        </div>
+      </div>
+      <button class="btn btn-sm btn-light" (click)="showReviewModal = false">✕</button>
+    </div>
+
+    <div *ngIf="loadingDetail" class="text-center py-4 text-muted">Loading declaration items...</div>
+
+    <div class="table-responsive border rounded mb-3" style="max-height: 320px; overflow-y: auto;" *ngIf="!loadingDetail">
+      <table class="table table-sm align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Section &amp; Particulars</th>
+            <th>Declared (₹)</th>
+            <th style="width: 130px;">Approved (₹)</th>
+            <th>Proof</th>
+            <th style="width: 130px;">Item Status</th>
+            <th>HR Remark</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of activeItems">
+            <td>
+              <div class="fw-semibold small">{{ item.sectionCode }}</div>
+              <div class="small">{{ item.itemLabel }}</div>
+              <div class="text-muted" style="font-size: 0.72rem;" *ngIf="item.employeeNote">{{ item.employeeNote }}</div>
+            </td>
+            <td class="small fw-semibold">₹{{ item.declaredAmount | number: '1.0-0' }}</td>
+            <td>
+              <input type="number" min="0" class="form-control form-control-sm" [(ngModel)]="item.approvedAmount" />
+            </td>
+            <td>
+              <button
+                *ngIf="item.hasProof"
+                class="btn btn-sm btn-outline-primary"
+                (click)="viewProof(item)"
+                [disabled]="openingProofId === item.id"
+              >
+                {{ openingProofId === item.id ? 'Opening...' : 'View' }}
+              </button>
+              <span *ngIf="!item.hasProof" class="small text-muted">Missing</span>
+            </td>
+            <td>
+              <select class="form-select form-select-sm" [(ngModel)]="item.itemStatus">
+                <option value="VERIFIED">VERIFIED</option>
+                <option value="REJECTED">REJECTED</option>
+                <option value="PENDING">PENDING</option>
+              </select>
+            </td>
+            <td>
+              <input type="text" class="form-control form-control-sm" placeholder="Optional note" [(ngModel)]="item.hrRemark" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Overall Finance / HR Review Remark</label>
+      <textarea
+        rows="2"
+        class="form-control"
+        placeholder="Required when returning/rejecting; optional verification summary..."
+        [(ngModel)]="reviewRemark"
+      ></textarea>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-end gap-2">
+      <button class="btn btn-light" (click)="showReviewModal = false" [disabled]="savingReview">Cancel</button>
+      <button class="btn btn-outline-danger" (click)="submitDecision('REJECT')" [disabled]="savingReview">
+        Return for Correction
+      </button>
+      <button class="btn btn-success" (click)="submitDecision('VERIFY')" [disabled]="savingReview">
+        Verify &amp; Approve
+      </button>
+      <button class="btn btn-primary" (click)="submitDecision('LOCK')" [disabled]="savingReview">
+        Lock for Payroll
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,27 @@
+/* LoanList SCSS */
+.info-box-2 {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 15px;
+    color: #fff;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    .icon {
+        margin-right: 15px;
+        i {
+            font-size: 40px;
+        }
+    }
+    .content {
+        .text {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .number {
+            font-size: 24px;
+            font-weight: bold;
+        }
+    }
+}

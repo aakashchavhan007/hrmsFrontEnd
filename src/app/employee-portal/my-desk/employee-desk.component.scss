@@ -1,0 +1,74 @@
+.ess-desk-section {
+  background: #f8fafc;
+  min-height: calc(100vh - 60px);
+}
+
+.ess-desk-container {
+  max-width: 1180px;
+}
+
+.ess-desk-banner {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1683f5 100%);
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(22, 131, 245, 0.22);
+}
+
+.ess-clock-widget {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+}
+
+.ess-banner-clock-btn {
+  background: #ffffff;
+  color: #1683f5;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 8px 18px;
+  border: none;
+
+  &:hover:not(:disabled) {
+    background: #eff6ff;
+  }
+}
+
+.ess-kpi-card {
+  background: #ffffff;
+  border: 1px solid #e6ecf3;
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+
+  .kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .kpi-label {
+    font-size: 0.78rem;
+    color: #64748b;
+    font-weight: 500;
+  }
+
+  .kpi-value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+}
+
+.ess-panel {
+  background: #ffffff;
+  border: 1px solid #e6ecf3;
+  border-radius: 12px;
+  padding: 20px 24px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}

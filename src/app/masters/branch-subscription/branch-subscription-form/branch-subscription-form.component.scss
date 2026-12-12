@@ -1,0 +1,12 @@
+.status-dot{
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  display:inline-block;
+  margin-right:10px;
+}
+
+/* semantic colors */
+.success{ background:#22c55e; }
+.danger{ background:#ef4444; }
+.warning{ background:#f59e0b; }

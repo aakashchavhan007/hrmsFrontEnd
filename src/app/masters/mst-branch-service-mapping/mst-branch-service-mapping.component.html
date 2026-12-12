@@ -1,0 +1,224 @@
+<section class="content">
+    <div class="container-fluid">
+        <div class="main-container p-0 px-0 bg-gray-50 w-full">
+
+<div class="container-fluid pt-1 panel-box" 
+  style="background-color: white;border-radius: 12px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+
+ <!-- <button mat-mini-fab (click)="isExpanded = !isExpanded" matTooltip="Close Options" matTooltipPosition="left"
+        class="close-btn rotate-wrapper"
+        [class.active]="isExpanded">
+  <mat-icon>close</mat-icon>
+</button> -->
+
+      
+
+
+    <div class="main-container p-0 px-0 mt-1 bg-gray-50 w-full">
+
+
+
+      <form class="row register-form m-1" [formGroup]="form">
+
+ <!-- <div class="row mb-4" [formGroup]="form"> -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-2">
+              <mat-form-field appearance="outline" class="example-full-width">
+                <mat-label>Select Organization</mat-label>
+                <mat-select formControlName="organizationId" (selectionChange)="getBranchList();" >
+                  <mat-option>
+                    <input type="text" placeholder="Search organization..." [(ngModel)]="orgSearch"
+                      (click)="$event.stopPropagation()" (keyup)="filterOrganizationList()"
+                      [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                  </mat-option>
+
+                  @for (organization of filteredOrganizationList; track organization) {
+                  <mat-option [value]="organization.id">
+                    {{ organization.organizationName }}
+                  </mat-option>
+                  }
+                </mat-select>
+
+                @if (form.get('organizationId')?.hasError('required') &&
+                form.get('organizationId')?.touched) {
+                <mat-error>Organization is required.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <!-- Branch Name -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-2">
+              <mat-form-field appearance="outline" class="example-full-width">
+                <mat-label>Select Branch</mat-label>
+                <mat-select formControlName="branchId">
+                  <mat-option>
+                    <input type="text" placeholder="Search Branch..." [(ngModel)]="branchSearch"
+                      (click)="$event.stopPropagation()" (keyup)="filterBranchList()"
+                      [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                  </mat-option>
+
+                  @for (branch of filteredBranchList; track branch) {
+                  <mat-option [value]="branch.id">
+                    {{ branch.branchName }}
+                  </mat-option>
+                  }
+                </mat-select>
+
+                @if (form.get('branchId')?.hasError('required') &&
+                form.get('branchId')?.touched) {
+                <mat-error>Branch is required.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Select Service</mat-label>
+                <mat-select formControlName="serviceId" (selectionChange)="getTableData({})" >
+                  <mat-option>
+                    <input type="text" placeholder="Search Service..." [(ngModel)]="serviceSearch"
+                      (click)="$event.stopPropagation()" (keyup)="filterServiceList()"
+                      [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                  </mat-option>
+
+                  @for (service of filteredServiceList; track service) {
+                  <mat-option [value]="service.id">
+                    {{ service.serviceName }}
+                  </mat-option>
+                  }
+                </mat-select>
+
+                @if (form.get('serviceId')?.hasError('required') &&
+                form.get('serviceId')?.touched) {
+                <mat-error>Service is required.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+        </form>
+        </div>
+
+
+</div>
+            <!-- ========================= HEADER (unchanged) ========================= -->
+            <div class="materialTableHeader">
+                <div class="left">
+                    <ul class="header-buttons-left ms-0">
+                        <li class="tbl-title">
+                            <h2>Branch Service Mapping</h2>
+                        </li>
+                        <li class="tbl-search-box">
+                            <label for="search-input"><i class="material-icons search-icon">search</i></label>
+                            <input id="search-input" placeholder="Search" type="text" #filter
+                                (keyup)="applyFilter($event)" class="browser-default search-field"
+                                aria-label="Search box">
+                        </li>
+                    </ul>
+                </div>
+                <div class="right">
+                    <div class="right-side-btn">
+
+                        <!-- <button mat-icon-button class="tbl-header-btn col-red" matTooltip="Delete">
+                            <mat-icon>delete_outline</mat-icon>
+                        </button> -->
+
+                        <!-- <app-table-show-hide-column [columnDefinitions]="columnDefinitions"></app-table-show-hide-column> -->
+
+                        <button mat-mini-fab (click)="addNew()" class="tbl-header-btn " matTooltip="Add">
+                            <mat-icon>add</mat-icon>
+                        </button>
+                        <button mat-mini-fab class="tbl-header-btn col-brown ms-2"
+                            (click)="getTableData({ searchParam: null, dropdown: false, page: 0, size: 10, sortBy: 'asc', sortDir: 'id' })"
+                            matTooltip="Refresh">
+                            <mat-icon>refresh</mat-icon>
+                        </button>
+                        <!-- <button mat-icon-button class="tbl-header-btn col-blue" matTooltip="Xlsx Download">
+                            <mat-icon class="material-icons-outlined">file_download</mat-icon>
+                        </button> -->
+                    </div>
+                </div>
+            </div>
+            <!-- ========================= TABLE BODY ========================= -->
+            <div class="w-full p-0 table-container">
+                <div class="table-responsive" style="margin-bottom: -15px;">
+                    <table class="table table-bordered table-hover align-middle text-nowrap">
+                        <thead class="table-light">
+                            <tr>
+                                @for(col of columns;track col){
+
+                                <th [class]="col.css" [style.text-align]="col.align" [style.width]="col.width"
+                                    [style.cursor]="col.sortable ? 'pointer' : 'default'"
+                                    (click)="col.sortable && sortBy(col.key)">
+
+                                    <span class="fw-semibold">{{ col.label }}</span>
+
+                                    <!-- Index column uses currentSort -->
+                                    @if(col.key === 'index' && currentSort['index']){
+                                    <mat-icon class="ms-1" style="font-size: 16px;">
+                                        {{ currentSort['index'] === 'asc' ? 'arrow_upward' : 'arrow_downward' }}
+                                    </mat-icon>
+                                    }
+
+                                    <!-- Head / Comment columns use sortingDirectionFlaf -->
+                                    @if(col.key !== 'index' && col.sortable){
+                                    @if (sortingDirectionFlaf) {
+                                    <mat-icon class="sort-icon">arrow_drop_up</mat-icon>
+                                    } @else {
+                                    <mat-icon class="sort-icon">arrow_drop_down</mat-icon>
+                                    }
+                                    }
+
+                                </th>
+                                }
+                            </tr>
+
+
+                        </thead>
+
+                        <tbody>
+                            @for(row of moduleData.data; track row; let i = $index){
+                            <tr [ngStyle]="{'background-color': selection[i]==true ? 'lightblue' : 'white'}">
+
+                                <td style="text-align: center;">{{ i+1 }}</td>
+                                <td class>{{ row.branchName }}</td>
+                                <td class>{{ row.serviceName }}</td>
+                                <td class>{{ row.startDateTime | date:'dd-MM-yyyy hh:mm a' }}</td>
+                                <td class>{{ row.endDateTime | date:'dd-MM-yyyy hh:mm a' }}</td>
+                                <td class><mat-slide-toggle style="transform: scale(0.8);"
+                                        [checked]="row.activeFlag === 'Y'"
+                                        (change)="onToggleActive(row, $event.checked)">
+                                    </mat-slide-toggle></td>
+                                <td class="text-center">
+                                    @if(!this.selection.includes(true)){
+                                    <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Row actions"
+                                        [id]="'menu-trigger-' + i">
+                                        <mat-icon>more_vert</mat-icon>
+                                    </button>
+                                    }
+                                    <mat-menu #menu="matMenu">
+                                        @for(btn of menuButtonList; track btn){
+                                        <button mat-menu-item (click)="actionTaken(row, btn)">
+                                            <mat-icon [ngStyle]="{ color: btn.iconColor }">{{ btn.icon
+                                                }}</mat-icon>
+                                            <span>{{ btn.name }}</span>
+                                        </button>
+                                        }
+                                    </mat-menu>
+                                </td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ========================= PAGINATION (unchanged) ========================= -->
+                <!-- <mat-paginator #paginator class="text-nowrap user-select-text" [length]="totalRows"
+                    [pageIndex]="currentPage" [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions"
+                    (page)="pageChanged($event)" showFirstLastButtons aria-label="Select page">
+                </mat-paginator> -->
+
+                @if(moduleData.data.length == 0 && contentLoaded){
+                <h3>No data available.</h3>
+                }
+            </div>
+        </div>
+    </div>
+</section>

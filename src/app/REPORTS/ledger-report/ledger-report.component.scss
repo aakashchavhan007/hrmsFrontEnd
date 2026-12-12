@@ -1,0 +1,32 @@
+/* Hover animation — multiple effects */
+.rotate-wrapper:hover mat-icon {
+  transform: scale(1.18);      /* zoom effect */
+  color: #ed901e;              /* change icon color */
+  filter: brightness(1.15);    /* slight glow */
+}
+
+/* Expanded + hovered */
+.rotate-wrapper.active:hover mat-icon {
+  transform: rotate(90deg) scale(1.18);
+  color: #fa7720;
+  filter: brightness(1.15);
+}
+
+.panel-box {
+  position: relative;
+}
+
+.panel-box .close-btn {
+  position: absolute;
+  top: 6px;     /* distance from top */
+  right: 6px;   /* distance from right */
+  z-index: 200; /* keep above everything */
+  padding: 0;
+}
+
+.date-hint {
+  color: #4405e6;          // orange / accent
+//   font-weight: 600;
+  font-size: 0.85rem;
+  margin-left: 4px;
+}

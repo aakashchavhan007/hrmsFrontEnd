@@ -1,0 +1,265 @@
+<section class="content">
+    <div class="content-block">
+        <div class="block-header">
+            <!-- Header with Back Arrow -->
+            <div class="d-flex align-items-center mb-3">
+                <button mat-icon-button (click)="onBack()" aria-label="Go back">
+                    <mat-icon>arrow_back</mat-icon>
+                </button>
+                <h4 class="mb-0 fw-semibold text-dark ms-2">{{ isEditMode ? 'Edit Leave Application' : 'New Leave Application' }}</h4>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="body p-4">
+                        
+                        <form [formGroup]="form">
+                            <!-- Section: Fetch User Details -->
+                            <div class="section-title-bar d-flex align-items-center justify-content-center py-2 px-3 mb-4 rounded-2 bg-light-blue text-dark fw-semibold font-16">
+                                Fetch User Details
+                            </div>
+
+                            <div class="row mb-4">
+                                <!-- Select User -->
+                                <div class="col-md-12 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Select User*</mat-label>
+                                        <mat-select formControlName="userId">
+                                            @for(emp of filteredEmployees; track emp.id) {
+                                            <mat-option [value]="emp.id">{{ emp.name }}</mat-option>
+                                            }
+                                        </mat-select>
+                                        @if (form.get('userId')?.hasError('required') && form.get('userId')?.touched) {
+                                        <mat-error>User selection is required.</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- Read-Only User Details -->
+                                <div class="col-md-3 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>User Id*</mat-label>
+                                        <input matInput formControlName="employeeId">
+                                    </mat-form-field>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>First Name*</mat-label>
+                                        <input matInput formControlName="firstName">
+                                    </mat-form-field>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Middle Name</mat-label>
+                                        <input matInput formControlName="middleName">
+                                    </mat-form-field>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Last Name*</mat-label>
+                                        <input matInput formControlName="lastName">
+                                    </mat-form-field>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Department*</mat-label>
+                                        <input matInput formControlName="department">
+                                    </mat-form-field>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Designation*</mat-label>
+                                        <input matInput formControlName="designation">
+                                    </mat-form-field>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Work Location*</mat-label>
+                                        <input matInput formControlName="workLocation">
+                                    </mat-form-field>
+                                </div>
+                            </div>
+
+                            <!-- Section: Assigned Leave -->
+                            @if (allocationsTable.length > 0) {
+                            <div class="d-flex justify-content-between align-items-center py-2 px-3 mb-4 rounded-2 bg-light-blue text-dark fw-semibold font-16">
+                                <span>Assigned Leave</span>
+                                <button type="button" class="btn btn-link text-decoration-none font-13 text-primary fw-semibold p-0" (click)="toggleLeavesTable()">
+                                    {{ showAllLeaves ? 'Show Less' : 'Show More' }}
+                                </button>
+                            </div>
+
+                            <div class="table-responsive border rounded-3 mb-4">
+                                <table class="table mb-0 align-middle">
+                                    <thead class="table-light text-secondary font-13 fw-semibold">
+                                        <tr>
+                                            <th class="px-3 py-3" style="width: 250px;">Leave Type</th>
+                                            <th class="px-3 py-3 text-center" style="width: 150px;">Carry Forward</th>
+                                            <th class="px-3 py-3 text-center" style="width: 150px;">Credit</th>
+                                            <th class="px-3 py-3 text-center" style="width: 150px;">Total Allocated</th>
+                                            <th class="px-3 py-3 text-center" style="width: 150px;">Used</th>
+                                            <th class="px-3 py-3 text-center" style="width: 150px;">Balance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for(row of displayedAllocations; track row; let i = $index) {
+                                        <tr>
+                                            <td class="px-3 py-2 fw-semibold text-secondary font-13">{{ row.leaveTypeName }}</td>
+                                            <td class="px-3 py-2 text-center">{{ row.pendingLeaves || 0 }}</td>
+                                            <td class="px-3 py-2 text-center">{{ row.creditLeaves || 0 }}</td>
+                                            <td class="px-3 py-2 text-center">{{ row.totalAllocated || 0 }}</td>
+                                            <td class="px-3 py-2 text-center text-danger">{{ row.usedLeaves || 0 }}</td>
+                                            <td class="px-3 py-2 text-center text-success fw-semibold">{{ row.unUsedLeaves || 0 }}</td>
+                                        </tr>
+                                        }
+                                        
+                                        @if (showAllLeaves) {
+                                        <tr class="table-light fw-bold border-top-2">
+                                            <td class="px-3 py-2 text-dark font-13">Total</td>
+                                            <td class="px-3 py-2 text-center">{{ totalCarryForward }}</td>
+                                            <td class="px-3 py-2 text-center">{{ totalCredit }}</td>
+                                            <td class="px-3 py-2 text-center">{{ totalAllocated }}</td>
+                                            <td class="px-3 py-2 text-center text-danger">{{ totalUsed }}</td>
+                                            <td class="px-3 py-2 text-center text-success">{{ totalBalance }}</td>
+                                        </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            }
+
+                            <!-- Section: Leave Date Details -->
+                            <div class="section-title-bar d-flex align-items-center justify-content-center py-2 px-3 mb-4 rounded-2 bg-light-blue text-dark fw-semibold font-16">
+                                Leave Date Details
+                            </div>
+
+                            <div class="row mb-4">
+                                <!-- Select Leave Type -->
+                                <div class="col-md-12 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Select Leave Type*</mat-label>
+                                        <mat-select formControlName="leaveTypeId">
+                                            @for(row of allocationsTable; track row.leaveTypeId) {
+                                            <mat-option [value]="row.leaveTypeId">{{ row.leaveTypeName }}</mat-option>
+                                            }
+                                        </mat-select>
+                                        @if (form.get('leaveTypeId')?.hasError('required') && form.get('leaveTypeId')?.touched) {
+                                        <mat-error>Leave Type is required.</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- From Date -->
+                                <div class="col-md-6 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>From Date*</mat-label>
+                                        <input matInput [matDatepicker]="fromPicker" formControlName="applFromDate" placeholder="Select From Date">
+                                        <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
+                                        <mat-datepicker #fromPicker></mat-datepicker>
+                                        @if (form.get('applFromDate')?.hasError('required') && form.get('applFromDate')?.touched) {
+                                        <mat-error>From Date is required.</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- To Date -->
+                                <div class="col-md-6 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>To Date*</mat-label>
+                                        <input matInput [matDatepicker]="toPicker" formControlName="applToDate" placeholder="Select To Date">
+                                        <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
+                                        <mat-datepicker #toPicker></mat-datepicker>
+                                        @if (form.get('applToDate')?.hasError('required') && form.get('applToDate')?.touched) {
+                                        <mat-error>To Date is required.</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- Total Applied Leaves -->
+                                <div class="col-md-6 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Total Applied Leaves*</mat-label>
+                                        <input matInput type="number" formControlName="totalLeaveDays">
+                                        @if (form.get('totalLeaveDays')?.hasError('required') && form.get('totalLeaveDays')?.touched) {
+                                        <mat-error>Total Applied Leaves is required.</mat-error>
+                                        }
+                                        @if (form.get('totalLeaveDays')?.hasError('min') && form.get('totalLeaveDays')?.touched) {
+                                        <mat-error>Applied Leaves must be at least 1 day.</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- Total Applied Full Pay Leaves -->
+                                <div class="col-md-6 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Total Applied Full Pay Leaves*</mat-label>
+                                        <input matInput type="number" formControlName="totalAppliedFullPayLeaves">
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- Holidays Before -->
+                                <div class="col-md-6 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Holidays Before*</mat-label>
+                                        <input matInput type="number" formControlName="holidaysBefore">
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- Holidays After -->
+                                <div class="col-md-6 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Holidays After*</mat-label>
+                                        <input matInput type="number" formControlName="holidaysAfter">
+                                    </mat-form-field>
+                                </div>
+                            </div>
+
+                            <!-- Section: Leave Application Details -->
+                            <div class="section-title-bar d-flex align-items-center justify-content-center py-2 px-3 mb-4 rounded-2 bg-light-blue text-dark fw-semibold font-16">
+                                Leave Application Details
+                            </div>
+
+                            <div class="row mb-4">
+                                <!-- Leave Reason -->
+                                <div class="col-md-12 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Leave Reason (रजेचे कारण) *</mat-label>
+                                        <textarea matInput rows="4" formControlName="reason" placeholder="Enter Leave Reason"></textarea>
+                                        @if (form.get('reason')?.hasError('required') && form.get('reason')?.touched) {
+                                        <mat-error>Leave Reason is required.</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- Leave Address -->
+                                <div class="col-md-12 mb-3">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Leave Address*</mat-label>
+                                        <input matInput formControlName="leaveAddress" placeholder="Enter Leave Address">
+                                        @if (form.get('leaveAddress')?.hasError('required') && form.get('leaveAddress')?.touched) {
+                                        <mat-error>Leave Address is required.</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-flex justify-content-center gap-3 mt-4">
+                                <button mat-flat-button color="primary" class="px-5 py-2 text-white font-15" (click)="onSave()">
+                                    Save
+                                </button>
+                                <button mat-stroked-button color="secondary" class="px-5 py-2 font-15" (click)="onBack()">
+                                    Cancel
+                                </button>
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

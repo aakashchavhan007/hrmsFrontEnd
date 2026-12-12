@@ -1,0 +1,84 @@
+<section class="content mypagecontent">
+    <div class="container-fluid pt-2"
+        style="background-color: white;border-radius: 12px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+
+        <div class="main-container p-0 px-0 bg-gray-50 w-full">
+            <h4 class="pb-1">
+                <button mat-icon-button (click)="goBack('NO')" aria-label="Back">
+                    <mat-icon>chevron_left</mat-icon>
+                </button>
+                <span>{{ state.title }} Taluka</span>
+            </h4>
+
+            <form class="register-form m-1" [formGroup]="form">
+                <div class="row">
+
+
+                    <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Select State</mat-label>
+                            <mat-select formControlName="stateId" (selectionChange)="fetchDistrict($event.value)"
+                                #stateSelect>
+
+                                <mat-option>
+                                    <input type="text" placeholder="Search State..." formControlName="stateSearch"
+                                        (click)="$event.stopPropagation()" (keyup)="filterStateList()"
+                                        class="mat-select-search-input" />
+                                </mat-option>
+                                @for(state of filteredStateList ; track state){
+                                <mat-option [value]="state.id">
+                                    {{ state.state }}
+                                </mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Select District</mat-label>
+                            <mat-select formControlName="districtId" #districtSelect>
+
+                                <mat-option>
+                                    <input type="text" placeholder="Search State..." formControlName="districtSearch"
+                                        (click)="$event.stopPropagation()" (keyup)="filterDistrictList()"
+                                        class="mat-select-search-input" />
+                                </mat-option>
+                                @for(dist of filteredDistrictList ; track dist){
+                                <mat-option [value]="dist.id">
+                                    {{ dist.districtName }}
+                                </mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- District -->
+                    <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+                        <mat-form-field appearance="outline" class="example-full-width">
+                            <mat-label>Taluka</mat-label>
+                            <input matInput formControlName="talukaName" />
+                        </mat-form-field>
+                    </div>
+
+                </div>
+                <!-- Actions -->
+                <div class="row">
+                    <div class="col-xl-12 mb-3">
+                        <button class="btn-space" [disabled]="!form.valid" mat-raised-button color="primary"
+                            (click)="saveTaluka()">
+                            Submit
+                        </button>
+                        <button type="button" mat-raised-button color="warn" (click)="goBack('YES')">Cancel</button>
+                    </div>
+                    @if(errorMessage && errorMessage != ''){
+                    <div class="col-xl-12 mb-3">
+                        <div class="alert alert-danger text-center mb-0" role="alert">
+                            {{ errorMessage }}
+                        </div>
+                    </div>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

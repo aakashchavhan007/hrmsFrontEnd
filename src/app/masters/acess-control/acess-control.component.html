@@ -1,0 +1,440 @@
+<section class="content mb-15">
+  <div class="container-fluid">
+    <div class="card">
+      <h4 class="pb-1"> <button mat-icon-button (click)="goBack('NO')"
+          aria-label="Example icon button with a vertical three dot icon">
+          <mat-icon>chevron_left</mat-icon>
+        </button> <span> Acess Control </span></h4>
+
+      <div class="card-body">
+
+        @if (isSupAdmin) {
+          <div class="alert alert-info py-2 px-3 mb-3 d-flex align-items-center justify-content-between small rounded-3 border-0 bg-info-subtle text-info-emphasis">
+            <div class="d-flex align-items-center">
+              <mat-icon class="me-2 text-info" style="font-size: 20px; width: 20px; height: 20px;">info</mat-icon>
+              <span>
+                <strong>Super Admin Access Control:</strong> Select an Organization to give <strong>Admin (Organization Level)</strong> access across all branches. To configure a <strong>Branch Head, Doctor, or Staff</strong>, select their specific <strong>Branch</strong>.
+              </span>
+            </div>
+          </div>
+        } @else {
+          <div class="alert alert-primary py-2 px-3 mb-3 d-flex align-items-center justify-content-between small rounded-3 border-0 bg-primary-subtle text-primary-emphasis">
+            <div class="d-flex align-items-center">
+              <mat-icon class="me-2 text-primary" style="font-size: 20px; width: 20px; height: 20px;">admin_panel_settings</mat-icon>
+              <span>
+                <strong>Admin Access Control:</strong> Manage permissions for your <strong>Branch Heads, Staff, Doctors, and Vendors</strong> across your branches.
+              </span>
+            </div>
+          </div>
+        }
+
+          <div class="row mb-4" [formGroup]="form">
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-2">
+              <mat-form-field appearance="outline" class="example-full-width">
+                <mat-label>Select Organization</mat-label>
+                <mat-select formControlName="organizationId" (selectionChange)="onOrganizationChange()">
+                  <mat-option>
+                    <input type="text" placeholder="Search organization..." [(ngModel)]="orgSearch"
+                      (click)="$event.stopPropagation()" (keyup)="filterOrganizationList()"
+                      [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                  </mat-option>
+
+                  @for (organization of filteredOrganizationList; track organization.id) {
+                  <mat-option [value]="organization.id">
+                    {{ organization.organizationName }}
+                  </mat-option>
+                  }
+                </mat-select>
+
+                @if (form.get('organizationId')?.hasError('required') &&
+                form.get('organizationId')?.touched) {
+                <mat-error>Organization is required.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <!-- Branch Name -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-2">
+              <mat-form-field appearance="outline" class="example-full-width">
+                <mat-label>Select Branch</mat-label>
+                <mat-select formControlName="branchId" (selectionChange)="onBranchChange()">
+                  <mat-option>
+                    <input type="text" placeholder="Search Branch..." [(ngModel)]="branchSearch"
+                      (click)="$event.stopPropagation()" (keyup)="filterBranchList()"
+                      [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                  </mat-option>
+
+                  @if (isSupAdmin) {
+                    <mat-option value="ALL">
+                      <span class="d-inline-flex align-items-center text-primary fw-bold">
+                        <mat-icon class="me-1" style="font-size: 18px; width: 18px; height: 18px;">corporate_fare</mat-icon>
+                        🏢 All Branches (Organization Admin)
+                      </span>
+                    </mat-option>
+                  } @else {
+                    <mat-option value="ALL">
+                      <span class="d-inline-flex align-items-center text-primary fw-bold">
+                        <mat-icon class="me-1" style="font-size: 18px; width: 18px; height: 18px;">corporate_fare</mat-icon>
+                        🏢 All Branches (All Staff / Doctors)
+                      </span>
+                    </mat-option>
+                  }
+
+                  @for (branch of filteredBranchList; track branch.id) {
+                  <mat-option [value]="branch.id">
+                    {{ branch.branchName }}
+                  </mat-option>
+                  }
+                </mat-select>
+
+                @if (isSupAdmin && form.get('branchId')?.value === 'ALL') {
+                  <mat-hint class="text-primary small">
+                    <mat-icon style="font-size: 13px; width: 13px; height: 13px; vertical-align: middle;">verified_user</mat-icon>
+                    Organization Level (Multi-Branch Admin)
+                  </mat-hint>
+                } @else if (!isSupAdmin && form.get('branchId')?.value === 'ALL') {
+                  <mat-hint class="text-primary small">All lower-post users across all branches</mat-hint>
+                } @else if (form.get('branchId')?.value) {
+                  <mat-hint class="text-muted small">Branch-specific access (Staff, Doctor, Branch Head)</mat-hint>
+                }
+
+                @if (form.get('branchId')?.hasError('required') &&
+                form.get('branchId')?.touched) {
+                <mat-error>Branch is required.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <!-- Select User -->
+            <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-2">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>
+                  {{ isSupAdmin && form.get('branchId')?.value === 'ALL' ? 'Select Admin (Organization Level)' : 'Select User (Branch Head, Staff, Doctor, Vendor)' }}
+                </mat-label>
+                <mat-select formControlName="selectedUserId" (selectionChange)="userChange()" #userSelect>
+
+                  <mat-option>
+                    <input type="text"
+                      [placeholder]="isSupAdmin && form.get('branchId')?.value === 'ALL' ? 'Search admin...' : 'Search staff, doctor, branch head...'"
+                      [(ngModel)]="userSearch"
+                      (click)="$event.stopPropagation()" [ngModelOptions]="{standalone: true}" (keyup)="filterUserList()" class="mat-select-search-input" />
+                  </mat-option>
+                  @for (user of filteredUserList; track user.id) {
+                  <mat-option [value]="user.id">
+                    <span class="d-inline-flex align-items-center">
+                      @if (user.roleName === 'Admin') {
+                        <mat-icon class="me-1 text-success" style="font-size: 16px; width: 16px; height: 16px;">admin_panel_settings</mat-icon>
+                      } @else if (user.roleName === 'Doctor') {
+                        <mat-icon class="me-1 text-primary" style="font-size: 16px; width: 16px; height: 16px;">medical_services</mat-icon>
+                      } @else if (user.roleName === 'Branch Head') {
+                        <mat-icon class="me-1 text-info" style="font-size: 16px; width: 16px; height: 16px;">business</mat-icon>
+                      } @else {
+                        <mat-icon class="me-1 text-secondary" style="font-size: 16px; width: 16px; height: 16px;">person</mat-icon>
+                      }
+                      {{ user.fullName || ((user.firstName || '') + ' ' + (user.lastName || '')).trim() }}
+                      @if (user.isOrgLevelAdmin || (form.get('branchId')?.value === 'ALL' && user.roleName === 'Admin')) {
+                        <span class="badge bg-success-subtle text-success border border-success-subtle ms-2" style="font-size: 10px;">Admin (Org Level)</span>
+                      } @else if (user.roleName) {
+                        <span style="font-size: 11px; opacity: 0.7; margin-left: 4px;">({{ user.roleName }})</span>
+                      }
+                    </span>
+                  </mat-option>
+                  }
+                  @if (isLoadingUsers) {
+                    <mat-option disabled>
+                      <span class="text-primary small d-inline-flex align-items-center">
+                        <mat-spinner diameter="16" class="me-2"></mat-spinner>
+                        Loading users, please wait...
+                      </span>
+                    </mat-option>
+                  }
+                  @if (!isLoadingUsers && filteredUserList.length === 0) {
+                    <mat-option disabled>
+                      <span class="text-muted small">
+                        {{ form.get('branchId')?.value === 'ALL' ? 'No Admin users found for this organization.' : 'No users found for this branch.' }}
+                      </span>
+                    </mat-option>
+                  }
+                </mat-select>
+
+                @if (form.get('branchId')?.value === 'ALL') {
+                  <mat-hint class="text-success small">
+                    Assign organization-wide permissions across all branches
+                  </mat-hint>
+                }
+
+                @if (form.get('selectedUserId')?.hasError('required') && form.get('selectedUserId')?.touched) {
+                  <mat-error>User is required.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+
+
+        <div class="access-control-container">
+
+          <!-- Quick Access Presets Toolbar -->
+          <div class="card bg-light border mb-4 p-3 rounded-3 shadow-sm">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <div>
+                <span class="fw-bold text-dark me-2 d-inline-flex align-items-center">
+                  <mat-icon class="text-primary me-1" style="font-size: 20px; width: 20px; height: 20px;">bolt</mat-icon>
+                  Quick Access Presets:
+                </span>
+                <span class="text-muted small">Apply complete recommended permissions with 1 click:</span>
+                @if (selectedUser) {
+                  <span class="badge ms-2 px-2 py-1 rounded-pill shadow-xs" [ngClass]="{
+                    'bg-primary text-white': selectedUser.roleName === 'Doctor',
+                    'bg-info text-dark': selectedUser.roleName === 'Branch Head',
+                    'bg-success text-white': selectedUser.roleName === 'Admin',
+                    'bg-secondary text-white': selectedUser.roleName === 'Staff'
+                  }">
+                    User: {{ selectedUser.fullName }} ({{ selectedUser.roleName }}{{ form.get('branchId')?.value === 'ALL' ? ' - Org Level' : '' }})
+                  </span>
+                }
+              </div>
+
+              <!-- Quick preset action buttons -->
+              <div class="d-flex flex-wrap gap-2 align-items-center">
+                <button type="button" mat-stroked-button color="primary" class="preset-pill-btn" (click)="applyPreset('DOCTOR')"
+                  matTooltip="Apply Doctor Template: Doctor Commission & Patients(Doc)">
+                  <mat-icon class="me-1" style="font-size: 16px; width: 16px; height: 16px;">medical_services</mat-icon> Doctor Access
+                </button>
+
+                <button type="button" mat-stroked-button color="accent" class="preset-pill-btn" (click)="applyPreset('BRANCH_HEAD')"
+                  matTooltip="Apply Branch Head Template: Inventory Management, Form Builder, Patient, Branch Test Profile & Master">
+                  <mat-icon class="me-1" style="font-size: 16px; width: 16px; height: 16px;">business</mat-icon> Branch Head Access
+                </button>
+
+                <button type="button" mat-stroked-button class="preset-pill-btn btn-outline-admin" (click)="applyPreset('ADMIN')"
+                  matTooltip="Grant Full Access: All permissions across all modules">
+                  <mat-icon class="me-1" style="font-size: 16px; width: 16px; height: 16px;">admin_panel_settings</mat-icon> Admin (Full Access)
+                </button>
+
+                <button type="button" mat-stroked-button class="preset-pill-btn btn-outline-staff" (click)="applyPreset('STAFF')"
+                  matTooltip="Apply Staff Template: Inventory Management, Form Builder, Patient, Branch Test Profile & Master">
+                  <mat-icon class="me-1" style="font-size: 16px; width: 16px; height: 16px;">badge</mat-icon> Staff Access
+                </button>
+
+                <button type="button" mat-stroked-button class="preset-pill-btn text-secondary" (click)="applyPreset('READ_ONLY')"
+                  matTooltip="Grant Read-Only access to all modules">
+                  <mat-icon class="me-1" style="font-size: 16px; width: 16px; height: 16px;">visibility</mat-icon> Read Only All
+                </button>
+
+                <button type="button" mat-stroked-button color="warn" class="preset-pill-btn" (click)="applyPreset('CLEAR')"
+                  matTooltip="Clear all permissions">
+                  <mat-icon class="me-1" style="font-size: 16px; width: 16px; height: 16px;">clear_all</mat-icon> Clear All
+                </button>
+              </div>
+            </div>
+
+            <!-- Role-specific one-click banner when user is selected -->
+            @if (selectedUser) {
+              <div class="mt-3 pt-2 border-top d-flex flex-wrap align-items-center justify-content-between gap-2 bg-white p-2.5 rounded-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <span class="badge bg-primary text-white px-2.5 py-1.5 rounded-pill">
+                    <mat-icon class="me-1 align-middle" style="font-size: 14px; width: 14px; height: 14px;">person</mat-icon>
+                    {{ selectedUser.fullName }}
+                  </span>
+                  <span class="badge bg-info-subtle text-info-emphasis px-2.5 py-1.5 rounded-pill border border-info-subtle">
+                    Role: {{ selectedUser.roleName || 'Staff' }}
+                    @if (form.get('branchId')?.value === 'ALL' && selectedUser.roleName === 'Admin') {
+                      (Organization Level - Multi-Branch)
+                    }
+                  </span>
+                  @if (!hasSavedPermissions) {
+                    <span class="badge bg-warning-subtle text-warning-emphasis px-2.5 py-1.5 rounded-pill border border-warning-subtle">
+                      <mat-icon class="me-1 align-middle" style="font-size: 14px; width: 14px; height: 14px;">info</mat-icon>
+                      No custom permissions saved yet
+                    </span>
+                  } @else {
+                    <span class="badge bg-success-subtle text-success-emphasis px-2.5 py-1.5 rounded-pill border border-success-subtle">
+                      <mat-icon class="me-1 align-middle" style="font-size: 14px; width: 14px; height: 14px;">check_circle</mat-icon>
+                      Has saved permissions
+                    </span>
+                  }
+                </div>
+
+                <div class="d-flex gap-2 align-items-center">
+                  <button type="button" mat-raised-button color="primary" class="btn-sm" (click)="applySelectedUserRoleDefault()">
+                    <mat-icon class="me-1" style="font-size: 16px; width: 16px; height: 16px;">auto_awesome</mat-icon>
+                    Apply Recommended {{ selectedUser.roleName || 'Role' }} Default
+                  </button>
+                  <button type="button" mat-raised-button color="accent" class="btn-sm" (click)="saveAccess()"
+                    [disabled]="!form.get('selectedUserId')?.value">
+                    <mat-icon class="me-1" style="font-size: 16px; width: 16px; height: 16px;">save</mat-icon>
+                    Save Access
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Filter Modules and Expand/Collapse Bar -->
+          <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
+            <div class="search-module-box" style="min-width: 260px; max-width: 380px;">
+              <mat-form-field appearance="outline" class="w-100 mb-0 compact-form-field">
+                <mat-label>Filter Modules</mat-label>
+                <input matInput [(ngModel)]="moduleSearch" placeholder="Search module name..." />
+                <mat-icon matPrefix class="text-muted me-1">search</mat-icon>
+                @if (moduleSearch) {
+                  <button mat-icon-button matSuffix (click)="moduleSearch = ''" aria-label="Clear">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                }
+              </mat-form-field>
+            </div>
+
+            <div class="d-flex gap-2 align-items-center">
+              <button type="button" mat-stroked-button [color]="showOnlyAssigned ? 'primary' : 'default'" class="btn-sm" (click)="showOnlyAssigned = !showOnlyAssigned">
+                <mat-icon class="me-1" style="font-size: 16px; width: 16px; height: 16px;">{{ showOnlyAssigned ? 'visibility' : 'filter_list' }}</mat-icon>
+                {{ showOnlyAssigned ? 'Show All Modules' : 'Show Assigned Only' }}
+              </button>
+
+              <button type="button" mat-button class="text-secondary" (click)="toggleExpandAll()">
+                <mat-icon class="me-1">{{ allExpanded ? 'unfold_less' : 'unfold_more' }}</mat-icon>
+                {{ allExpanded ? 'Collapse All Categories' : 'Expand All Categories' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Category Accordions -->
+          @if (groupedModules.length === 0) {
+            <div class="card p-5 text-center border rounded-3 bg-light my-3 shadow-none">
+              <div class="my-2">
+                <mat-icon style="font-size: 54px; width: 54px; height: 54px;" class="text-secondary opacity-50">view_module</mat-icon>
+              </div>
+              <h5 class="fw-semibold text-secondary mb-1">No Modules Found</h5>
+              <p class="text-muted mx-auto mb-0" style="max-width: 540px;">
+                @if (moduleSearch || showOnlyAssigned) {
+                  No modules match your current filter criteria. Try clearing the search or filter.
+                } @else {
+                  No modules have been configured in Module Master yet. When you add modules in 
+                  <a routerLink="/masters/module-list" class="text-primary fw-medium text-decoration-none">Module Master</a>, 
+                  they will dynamically appear here for access control configuration.
+                }
+              </p>
+            </div>
+          } @else {
+          <mat-accordion multi="true" class="headers-align">
+            @for (group of groupedModules; track group.name) {
+            <mat-expansion-panel [expanded]="allExpanded" class="mb-4 shadow-none border">
+              <mat-expansion-panel-header class="bg-light py-2">
+                <mat-panel-title class="fw-semibold text-primary d-flex align-items-center mb-0">
+                  <mat-icon class="me-2 text-primary">folder</mat-icon>
+                  <span>{{ group.name }}</span>
+                </mat-panel-title>
+                <mat-panel-description class="text-muted justify-content-end mb-0 gap-2">
+                  @if (getGroupPermittedCount(group.name) > 0) {
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1 fs-7">
+                      {{ getGroupPermittedCount(group.name) }} active
+                    </span>
+                  }
+                  <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill px-2.5 py-1 fs-7">
+                    {{ group.modules.length }} modules
+                  </span>
+                </mat-panel-description>
+              </mat-expansion-panel-header>
+
+              <div class="table-responsive mt-3">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th scope="col" class="py-2.5" style="width: 28%; font-weight: 600;">Module Name</th>
+                      <th scope="col" class="text-center py-2.5" style="width: 12%;">
+                        <mat-checkbox color="primary" class="fw-semibold"
+                          [checked]="isGroupFullChecked(group.name)"
+                          [indeterminate]="isGroupFullIndeterminate(group.name)"
+                          (change)="toggleGroupAll(group.name, $event.checked)">
+                          All
+                        </mat-checkbox>
+                      </th>
+                      <th scope="col" class="text-center py-2.5" style="width: 15%;">
+                        <mat-checkbox color="primary" class="fw-semibold"
+                          [checked]="isGroupAllChecked(group.name, 'read')"
+                          (change)="toggleGroupPermission(group.name, 'read', $event.checked)">
+                          Read
+                        </mat-checkbox>
+                      </th>
+                      <th scope="col" class="text-center py-2.5" style="width: 15%;">
+                        <mat-checkbox color="primary" class="fw-semibold"
+                          [checked]="isGroupAllChecked(group.name, 'write')"
+                          (change)="toggleGroupPermission(group.name, 'write', $event.checked)">
+                          Write
+                        </mat-checkbox>
+                      </th>
+                      <th scope="col" class="text-center py-2.5" style="width: 15%;">
+                        <mat-checkbox color="primary" class="fw-semibold"
+                          [checked]="isGroupAllChecked(group.name, 'update')"
+                          (change)="toggleGroupPermission(group.name, 'update', $event.checked)">
+                          Update
+                        </mat-checkbox>
+                      </th>
+                      <th scope="col" class="text-center py-2.5" style="width: 15%;">
+                        <mat-checkbox color="primary" class="fw-semibold"
+                          [checked]="isGroupAllChecked(group.name, 'delete')"
+                          (change)="toggleGroupPermission(group.name, 'delete', $event.checked)">
+                          Delete
+                        </mat-checkbox>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of group.modules; track row.key) {
+                    <tr>
+                      <td class="fw-medium text-secondary py-2.5">{{ row.label }}</td>
+                      <td class="text-center py-2.5">
+                        <mat-checkbox color="primary"
+                          [checked]="isRowAllChecked(row)"
+                          [indeterminate]="isRowIndeterminate(row)"
+                          (change)="toggleRowAll(row, $event.checked)">
+                        </mat-checkbox>
+                      </td>
+                      <td class="text-center py-2.5">
+                        <mat-checkbox color="primary" [(ngModel)]="row.permissions.read"
+                          (change)="onPermissionChange(row, 'read')">
+                        </mat-checkbox>
+                      </td>
+                      <td class="text-center py-2.5">
+                        <mat-checkbox color="primary" [(ngModel)]="row.permissions.write"
+                          (change)="onPermissionChange(row, 'write')">
+                        </mat-checkbox>
+                      </td>
+                      <td class="text-center py-2.5">
+                        <mat-checkbox color="primary" [(ngModel)]="row.permissions.update"
+                          (change)="onPermissionChange(row, 'update')">
+                        </mat-checkbox>
+                      </td>
+                      <td class="text-center py-2.5">
+                        <mat-checkbox color="primary" [(ngModel)]="row.permissions.delete"
+                          (change)="onPermissionChange(row, 'delete')">
+                        </mat-checkbox>
+                      </td>
+                    </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </mat-expansion-panel>
+            }
+          </mat-accordion>
+          }
+
+          <!-- Bottom Action Buttons -->
+          <div class="d-flex justify-content-between align-items-center mt-4">
+            <button type="button" mat-stroked-button color="warn" (click)="applyPreset('CLEAR')">
+              <mat-icon class="me-1">clear_all</mat-icon> Reset All
+            </button>
+
+            <button mat-raised-button color="primary" class="btn btn-primary px-4 py-2" (click)="saveAccess()"
+              [disabled]="!form.get('selectedUserId')?.value">
+              <mat-icon class="me-1">save</mat-icon> Save Access
+            </button>
+          </div>
+        </div>
+
+
+      </div>
+    </div>
+  </div>
+</section>

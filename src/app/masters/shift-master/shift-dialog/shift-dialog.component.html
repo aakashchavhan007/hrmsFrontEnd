@@ -1,0 +1,101 @@
+<div class="shift-dialog-wrapper">
+  <!-- Dialog Header -->
+  <div class="dialog-header">
+    <div class="d-flex align-items-center gap-2">
+      <mat-icon class="text-primary header-icon">schedule</mat-icon>
+      <h3 class="dialog-title mb-0">{{ data.isEdit ? 'Edit Shift' : 'Add New Shift' }}</h3>
+    </div>
+    <button type="button" class="close-btn" (click)="onClose()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Form Body -->
+  <form [formGroup]="form" class="dialog-form" (ngSubmit)="onSave()">
+    <div class="row g-3">
+      <!-- Shift Code -->
+      <div class="col-md-5">
+        <label class="form-label fw-semibold">Shift Code <span class="text-danger">*</span></label>
+        <mat-form-field appearance="outline" class="w-100 compact-field">
+          <input matInput formControlName="shiftCode" placeholder="e.g. GEN01, NGT01" style="text-transform: uppercase;" />
+          <mat-error *ngIf="form.get('shiftCode')?.hasError('required')">Shift code is required</mat-error>
+          <mat-error *ngIf="form.get('shiftCode')?.hasError('maxlength')">Max 20 chars allowed</mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Shift Name -->
+      <div class="col-md-7">
+        <label class="form-label fw-semibold">Shift Name <span class="text-danger">*</span></label>
+        <mat-form-field appearance="outline" class="w-100 compact-field">
+          <input matInput formControlName="shiftName" placeholder="e.g. General Day Shift" />
+          <mat-error *ngIf="form.get('shiftName')?.hasError('required')">Shift name is required</mat-error>
+          <mat-error *ngIf="form.get('shiftName')?.hasError('maxlength')">Max 100 chars allowed</mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Start Time -->
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Start Time <span class="text-danger">*</span></label>
+        <mat-form-field appearance="outline" class="w-100 compact-field">
+          <input matInput type="time" formControlName="startTime" />
+          <mat-icon matSuffix class="text-muted">login</mat-icon>
+          <mat-error *ngIf="form.get('startTime')?.hasError('required')">Start time is required</mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- End Time -->
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">End Time <span class="text-danger">*</span></label>
+        <mat-form-field appearance="outline" class="w-100 compact-field">
+          <input matInput type="time" formControlName="endTime" />
+          <mat-icon matSuffix class="text-muted">logout</mat-icon>
+          <mat-error *ngIf="form.get('endTime')?.hasError('required')">End time is required</mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Break Duration -->
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Break Duration (Mins)</label>
+        <mat-form-field appearance="outline" class="w-100 compact-field">
+          <input matInput type="number" formControlName="breakDurationMinutes" min="0" placeholder="e.g. 60" />
+          <mat-icon matSuffix class="text-muted">coffee</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <!-- Grace Period -->
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Grace Period (Mins)</label>
+        <mat-form-field appearance="outline" class="w-100 compact-field">
+          <input matInput type="number" formControlName="gracePeriodMinutes" min="0" placeholder="e.g. 15" />
+          <mat-icon matSuffix class="text-muted">hourglass_empty</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <!-- Night Shift Toggle Card -->
+      <div class="col-12">
+        <div class="night-shift-card p-3 rounded-3 border d-flex align-items-center justify-content-between"
+             [class.is-night]="form.get('nightShift')?.value">
+          <div class="d-flex align-items-center gap-2">
+            <span class="fs-4">{{ form.get('nightShift')?.value ? '🌙' : '☀️' }}</span>
+            <div>
+              <div class="fw-semibold">{{ form.get('nightShift')?.value ? 'Overnight / Night Shift' : 'Regular Day Shift' }}</div>
+              <small class="text-muted">
+                {{ form.get('nightShift')?.value ? 'Shift spans across midnight and ends on next morning' : 'Shift starts and finishes on the same day' }}
+              </small>
+            </div>
+          </div>
+          <mat-slide-toggle formControlName="nightShift" color="primary"></mat-slide-toggle>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="dialog-actions d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+      <button type="button" class="btn btn-light px-4" (click)="onClose()">Cancel</button>
+      <button type="submit" class="btn btn-primary px-4 d-flex align-items-center gap-1" [disabled]="isSubmitting">
+        <mat-icon style="font-size: 18px; width: 18px; height: 18px;">check</mat-icon>
+        {{ data.isEdit ? 'Update Shift' : 'Save Shift' }}
+      </button>
+    </div>
+  </form>
+</div>

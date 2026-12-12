@@ -1,0 +1,359 @@
+<section class="content onboard-console-section">
+  <div class="container-fluid py-4">
+    <div class="console-banner p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="text-white-50 small text-uppercase fw-semibold">Hire-to-Confirm Lifecycle</div>
+        <h2 class="text-white fw-bold mb-1">Employee Onboarding &amp; Probation Console</h2>
+        <p class="text-white-50 mb-0">
+          Launch 9-step MNC onboarding checklists for new joiners, verify IT/HR tasks, and confirm probation milestones.
+        </p>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <button class="btn console-refresh-btn d-flex align-items-center gap-2" (click)="loadOnboardings()" [disabled]="loading">
+          <mat-icon>refresh</mat-icon>
+          <span>Refresh</span>
+        </button>
+        <button class="btn btn-light fw-semibold d-flex align-items-center gap-1" (click)="openInitiateModal()">
+          <mat-icon>person_add</mat-icon>
+          <span>Initiate Onboarding</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md">
+        <div class="console-kpi-card">
+          <div class="kpi-label">Total Joiners Tracked</div>
+          <div class="kpi-value">{{ summary.totalOnboardings || 0 }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md">
+        <div class="console-kpi-card">
+          <div class="kpi-label">Onboarding In Progress</div>
+          <div class="kpi-value text-primary">{{ summary.inProgressCount || 0 }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md">
+        <div class="console-kpi-card">
+          <div class="kpi-label">Checklist Complete</div>
+          <div class="kpi-value text-info">{{ summary.completedCount || 0 }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md">
+        <div class="console-kpi-card">
+          <div class="kpi-label">On Probation</div>
+          <div class="kpi-value text-warning">{{ summary.onProbationCount || 0 }}</div>
+        </div>
+      </div>
+      <div class="col-12 col-md">
+        <div class="console-kpi-card">
+          <div class="kpi-label">Probation Confirmed</div>
+          <div class="kpi-value text-success">{{ summary.confirmedCount || 0 }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="console-panel">
+      <div class="row g-2 align-items-center mb-3">
+        <div class="col-12 col-md-5">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search employee name, code, department..."
+            [(ngModel)]="searchTerm"
+            (keyup.enter)="loadOnboardings()"
+          />
+        </div>
+        <div class="col-6 col-md-3">
+          <select class="form-select" [(ngModel)]="onboardingStatusFilter" (change)="loadOnboardings()">
+            <option value="ALL">All Checklist Statuses</option>
+            <option *ngFor="let s of onboardingStatuses" [value]="s">{{ formatLabel(s) }}</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <select class="form-select" [(ngModel)]="probationStatusFilter" (change)="loadOnboardings()">
+            <option value="ALL">All Probation Statuses</option>
+            <option *ngFor="let p of probationStatuses" [value]="p">{{ formatLabel(p) }}</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-1">
+          <button class="btn btn-primary w-100" (click)="loadOnboardings()">Go</button>
+        </div>
+      </div>
+
+      <div *ngIf="loading" class="text-center py-5 text-muted">Loading onboarding records...</div>
+
+      <div *ngIf="!loading && onboardings.length === 0" class="text-center py-5 text-muted">
+        No onboarding records found. Click <strong>Initiate Onboarding</strong> to start a new joiner checklist.
+      </div>
+
+      <div class="table-responsive" *ngIf="!loading && onboardings.length > 0">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Employee</th>
+              <th>Joining &amp; Buddy</th>
+              <th>Checklist Progress</th>
+              <th>Probation Milestone</th>
+              <th>Onboarding Status</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let o of onboardings">
+              <td>
+                <div class="fw-semibold">{{ o.employeeName }}</div>
+                <div class="small text-muted">{{ o.employeeCode }} · {{ o.departmentName }} ({{ o.designationName }})</div>
+              </td>
+              <td class="small">
+                <div>Joined: <strong>{{ o.joiningDate | date: 'mediumDate' }}</strong></div>
+                <div class="text-muted" *ngIf="o.buddyName">Buddy: {{ o.buddyName }}</div>
+              </td>
+              <td style="min-width: 170px;">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span>{{ o.completedTasks || 0 }}/{{ o.totalTasks || 0 }} done</span>
+                  <strong>{{ o.progressPercent || 0 }}%</strong>
+                </div>
+                <div class="progress" style="height: 7px;">
+                  <div class="progress-bar bg-primary" [style.width.%]="o.progressPercent || 0"></div>
+                </div>
+              </td>
+              <td class="small">
+                <span class="badge rounded-pill" [ngClass]="probationClass(o.probationStatus)">
+                  {{ formatLabel(o.probationStatus) }}
+                </span>
+                <div class="text-muted mt-1">Ends: {{ o.probationEndDate | date: 'mediumDate' }}</div>
+              </td>
+              <td>
+                <span class="badge bg-light text-primary border">{{ formatLabel(o.onboardingStatus) }}</span>
+              </td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-outline-primary" (click)="openManageModal(o)">
+                  Manage Checklist
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Initiate Onboarding Modal -->
+<div class="console-modal-backdrop" *ngIf="showInitiateModal">
+  <div class="console-modal-card p-4" style="max-width: 560px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0">Initiate Employee Onboarding</h5>
+      <button class="btn btn-sm btn-light" (click)="showInitiateModal = false">✕</button>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label small fw-semibold">Select New Joiner *</label>
+        <select class="form-select" [(ngModel)]="initiateDraft.userId">
+          <option [ngValue]="null">-- Select Employee --</option>
+          <option *ngFor="let emp of employees" [ngValue]="emp.userId">{{ emp.label }}</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label small fw-semibold">Joining Date</label>
+        <input type="date" class="form-control" [(ngModel)]="initiateDraft.joiningDate" />
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label small fw-semibold">Probation Period (Months)</label>
+        <select class="form-select" [(ngModel)]="initiateDraft.probationMonths">
+          <option [ngValue]="3">3 Months</option>
+          <option [ngValue]="6">6 Months</option>
+          <option [ngValue]="12">12 Months</option>
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label small fw-semibold">Assign Onboarding Buddy / Mentor (optional)</label>
+        <select class="form-select" [(ngModel)]="initiateDraft.buddyUserId">
+          <option [ngValue]="null">-- None --</option>
+          <option *ngFor="let emp of employees" [ngValue]="emp.userId">{{ emp.label }}</option>
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-check-label small d-flex align-items-center gap-2">
+          <input type="checkbox" class="form-check-input" [(ngModel)]="initiateDraft.useDefaultTemplate" />
+          Auto-create 9-step Standard MNC Onboarding Checklist (HR, IT, Assets &amp; Manager tasks)
+        </label>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <button class="btn btn-light" (click)="showInitiateModal = false" [disabled]="initiating">Cancel</button>
+      <button class="btn btn-primary" (click)="submitInitiate()" [disabled]="initiating">
+        {{ initiating ? 'Initiating...' : 'Create Onboarding Plan' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Manage Checklist & Probation Modal -->
+<div class="console-modal-backdrop" *ngIf="showManageModal && activeOnboarding">
+  <div class="console-modal-card p-4" style="max-width: 900px;">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <h5 class="fw-bold mb-0">{{ activeOnboarding.employeeName }}</h5>
+          <span class="badge rounded-pill" [ngClass]="probationClass(activeOnboarding.probationStatus)">
+            {{ formatLabel(activeOnboarding.probationStatus) }}
+          </span>
+        </div>
+        <div class="small text-muted">
+          {{ activeOnboarding.employeeCode }} · {{ activeOnboarding.departmentName }} · Joined
+          {{ activeOnboarding.joiningDate | date: 'mediumDate' }} · Probation ends
+          {{ activeOnboarding.probationEndDate | date: 'mediumDate' }}
+        </div>
+      </div>
+      <button class="btn btn-sm btn-light" (click)="showManageModal = false">✕</button>
+    </div>
+
+    <div class="mb-3">
+      <div class="d-flex justify-content-between small mb-1">
+        <span>Overall Completion</span>
+        <strong>{{ activeOnboarding.completedTasks || 0 }} / {{ activeOnboarding.totalTasks || 0 }} tasks ({{ activeOnboarding.progressPercent || 0 }}%)</strong>
+      </div>
+      <div class="progress" style="height: 8px;">
+        <div class="progress-bar bg-primary" [style.width.%]="activeOnboarding.progressPercent || 0"></div>
+      </div>
+    </div>
+
+    <div *ngIf="loadingDetail" class="text-center py-4 text-muted">Loading checklist tasks...</div>
+
+    <div class="table-responsive border rounded mb-3" style="max-height: 280px; overflow-y: auto;" *ngIf="!loadingDetail">
+      <table class="table table-sm table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Task</th>
+            <th>Owner</th>
+            <th>Due</th>
+            <th>Status</th>
+            <th class="text-end">Verify / Update</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let t of activeTasks">
+            <td>
+              <div class="fw-semibold small">
+                {{ t.title }}
+                <span class="badge bg-danger-subtle text-danger ms-1" *ngIf="t.mandatory">Mandatory</span>
+              </div>
+              <div class="text-muted" style="font-size: 0.74rem;">
+                {{ t.category }}
+                <span *ngIf="t.completionNote"> · "{{ t.completionNote }}"</span>
+              </div>
+            </td>
+            <td class="small">{{ t.ownerType }}</td>
+            <td class="small text-nowrap">{{ t.dueDate | date: 'MMM d' }}</td>
+            <td>
+              <span class="badge rounded-pill" [ngClass]="taskStatusClass(t.status)">{{ formatLabel(t.status) }}</span>
+            </td>
+            <td class="text-end text-nowrap">
+              <button
+                *ngIf="t.status === 'PENDING'"
+                class="btn btn-sm btn-outline-secondary me-1"
+                (click)="setTaskStatus(t, 'IN_PROGRESS')"
+                [disabled]="updatingTaskId === t.id"
+              >
+                Start
+              </button>
+              <button
+                *ngIf="t.status !== 'COMPLETED' && t.status !== 'VERIFIED'"
+                class="btn btn-sm btn-outline-primary me-1"
+                (click)="setTaskStatus(t, 'COMPLETED')"
+                [disabled]="updatingTaskId === t.id"
+              >
+                Complete
+              </button>
+              <button
+                *ngIf="t.status !== 'VERIFIED'"
+                class="btn btn-sm btn-success"
+                (click)="setTaskStatus(t, 'VERIFIED')"
+                [disabled]="updatingTaskId === t.id"
+              >
+                Verify
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-md-6">
+        <div class="p-3 bg-light rounded border h-100">
+          <div class="small fw-bold mb-2">Add Custom Checklist Task</div>
+          <div class="row g-2">
+            <div class="col-12">
+              <input type="text" class="form-control form-control-sm" placeholder="Task title..." [(ngModel)]="newTaskDraft.title" />
+            </div>
+            <div class="col-6">
+              <select class="form-select form-select-sm" [(ngModel)]="newTaskDraft.category">
+                <option *ngFor="let c of taskCategories" [value]="c">{{ c }}</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <select class="form-select form-select-sm" [(ngModel)]="newTaskDraft.ownerType">
+                <option *ngFor="let ow of ownerTypes" [value]="ow">{{ ow }}</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <input type="date" class="form-control form-control-sm" [(ngModel)]="newTaskDraft.dueDate" />
+            </div>
+            <div class="col-6 d-flex align-items-center">
+              <label class="form-check-label small d-flex align-items-center gap-1">
+                <input type="checkbox" class="form-check-input" [(ngModel)]="newTaskDraft.mandatory" />
+                Mandatory
+              </label>
+            </div>
+            <div class="col-12 text-end">
+              <button class="btn btn-sm btn-outline-primary" (click)="addCustomTask()" [disabled]="addingTask">
+                {{ addingTask ? 'Adding...' : '+ Add Task' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6">
+        <div class="p-3 rounded border h-100" style="background: #f8fbff;">
+          <div class="small fw-bold text-primary mb-2">Probation Review &amp; Confirmation</div>
+          <div class="row g-2">
+            <div class="col-7">
+              <select class="form-select form-select-sm" [(ngModel)]="probationDraft.probationStatus">
+                <option value="CONFIRMED">Confirm Employment</option>
+                <option value="EXTENDED">Extend Probation</option>
+                <option value="DUE_FOR_REVIEW">Mark Due for Review</option>
+                <option value="ON_PROBATION">Keep On Probation</option>
+              </select>
+            </div>
+            <div class="col-5" *ngIf="probationDraft.probationStatus === 'EXTENDED'">
+              <select class="form-select form-select-sm" [(ngModel)]="probationDraft.extendMonths">
+                <option [ngValue]="1">+1 Month</option>
+                <option [ngValue]="3">+3 Months</option>
+                <option [ngValue]="6">+6 Months</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <textarea
+                rows="2"
+                class="form-control form-control-sm"
+                placeholder="Confirmation feedback or extension reason..."
+                [(ngModel)]="probationDraft.reviewNote"
+              ></textarea>
+            </div>
+            <div class="col-12 text-end">
+              <button class="btn btn-sm btn-primary" (click)="saveProbationDecision()" [disabled]="savingProbation">
+                {{ savingProbation ? 'Saving...' : 'Save Probation Decision' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

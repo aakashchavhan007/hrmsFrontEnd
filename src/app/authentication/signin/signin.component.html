@@ -1,0 +1,392 @@
+@if (isConcurrentLoginStep) {
+  <!-- CONCURRENT LOGIN FULL-PAGE SCREEN -->
+  <div class="concurrent-fullpage-wrapper min-vh-100 py-4 px-3">
+    <div class="concurrent-container mx-auto">
+      
+      <!-- Top Branding -->
+      <div class="text-center mb-4">
+        <div class="brand-badge-modern mb-3 mx-auto">
+          <div class="brand-icon-box">
+            <mat-icon class="brand-icon">hub</mat-icon>
+          </div>
+          <span class="brand-name">SPANDAN <span class="brand-highlight">HRMS</span></span>
+        </div>
+        <h2 class="concurrent-heading mb-2">Active Session Detected</h2>
+        <p class="concurrent-subheading mb-0">
+          Your account is currently active on another device. Please review the session details and choose how you would like to proceed.
+        </p>
+      </div>
+
+      <!-- Active Session Card -->
+      <div class="active-session-card mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="session-device-title d-flex align-items-center gap-2">
+            <mat-icon class="material-icons-outlined device-icon">desktop_windows</mat-icon>
+            {{ pendingActiveSession?.device || 'Enterprise Terminal - Windows' }}
+          </span>
+          <span class="session-browser-name">
+            {{ pendingActiveSession?.browser || 'Secure Browser' }}
+          </span>
+        </div>
+        <div class="session-login-time">
+          Last active timestamp: {{ (pendingActiveSession?.loginTime || pendingActiveSession?.lastLoginTime) | date:'MMM d, y, h:mm a' }}
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="d-flex justify-content-center align-items-center gap-3 mb-5">
+        <button type="button" class="btn btn-outline-session" (click)="cancelConcurrentLogin()" [disabled]="isForceLoggingIn">
+          Keep Previous Session
+        </button>
+        <button type="button" class="btn btn-primary-session" (click)="confirmForceLogin()" [disabled]="isForceLoggingIn">
+          @if (isForceLoggingIn) {
+            <span>Authenticating...</span>
+          } @else {
+            <span>Terminate Other & Sign In</span>
+          }
+        </button>
+      </div>
+
+      <!-- Past Activity Section -->
+      <div class="past-activity-section">
+        <h5 class="past-activity-title mb-3">Recent Security Audits</h5>
+        
+        @if (pastActivities && pastActivities.length > 0) {
+          <div class="past-activity-list">
+            @for (act of pastActivities; track act.id || $index) {
+              <div class="activity-card mb-3">
+                <div class="activity-text mb-2">
+                  {{ act.description }}
+                </div>
+                <div class="d-flex justify-content-between align-items-center activity-meta">
+                  <span class="activity-tag">
+                    {{ act.actionTitle || 'Activity' }}
+                  </span>
+                  <span class="activity-time">
+                    {{ act.createdAt | date:'MMM d, y, h:mm a' }}
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="text-muted text-center py-4 bg-light rounded-3 border">
+            No recent past security activity recorded.
+          </div>
+        }
+      </div>
+
+    </div>
+  </div>
+} @else {
+<div class="container-fluid p-0 auth-page-wrapper">
+  <div class="row g-0 min-vh-100">
+    
+    <!-- Left Hero Showcase (Visible on Desktop / Large screens - Top MNC Company Look) -->
+    <div class="col-lg-6 col-xl-7 d-none d-lg-block auth-hero-col">
+      <div class="auth-hero-showcase h-100 position-relative d-flex flex-column justify-content-between p-5">
+        
+        <!-- Dark Aesthetic Overlay with Gradient -->
+        <div class="hero-backdrop-overlay"></div>
+
+        <!-- Top Brand Header in Hero -->
+        <div class="hero-top-brand position-relative z-2">
+          <div class="d-flex align-items-center gap-3">
+            <div class="hero-logo-glyph">
+              <mat-icon>diversity_3</mat-icon>
+            </div>
+            <div>
+              <div class="hero-brand-name">SPANDAN <span class="brand-gradient-text">HRMS</span></div>
+              <div class="hero-brand-sub">Enterprise Workforce Cloud</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Hero Typography & Value Proposition -->
+        <div class="hero-center-content position-relative z-2 my-auto py-4">
+          <div class="hero-badge-pill mb-4">
+            <span class="pulse-dot"></span>
+            <span>NEXT-GENERATION HUMAN CAPITAL MANAGEMENT</span>
+          </div>
+
+          <h1 class="hero-main-title mb-3">
+            Empower People.<br>
+            Accelerate <span class="gradient-headline">Global Growth.</span>
+          </h1>
+
+          <p class="hero-description mb-4">
+            A comprehensive, unified HR platform designed for modern enterprises — streamlining multi-branch attendance, payroll automation, employee records, and organizational performance.
+          </p>
+
+          <!-- Floating Interactive Glassmorphism Metric Cards -->
+          <div class="hero-glass-cards d-flex gap-3 mt-4">
+            <div class="glass-metric-card">
+              <div class="d-flex align-items-center gap-3">
+                <div class="glass-icon-circle emerald">
+                  <mat-icon>verified_user</mat-icon>
+                </div>
+                <div>
+                  <div class="glass-metric-val">100%</div>
+                  <div class="glass-metric-label">Automated Compliance</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-metric-card">
+              <div class="d-flex align-items-center gap-3">
+                <div class="glass-icon-circle indigo">
+                  <mat-icon>domain</mat-icon>
+                </div>
+                <div>
+                  <div class="glass-metric-val">Multi-Branch</div>
+                  <div class="glass-metric-label">Centralized Workforce</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Enterprise Security Badges -->
+        <div class="hero-footer-trust position-relative z-2 pt-4">
+          <div class="d-flex align-items-center gap-4 text-white-50 small">
+            <span class="d-flex align-items-center gap-1">
+              <mat-icon class="trust-icon">lock</mat-icon> 256-Bit SSL Secured
+            </span>
+            <span class="d-flex align-items-center gap-1">
+              <mat-icon class="trust-icon">security</mat-icon> Role-Based Access Control
+            </span>
+            <span class="d-flex align-items-center gap-1">
+              <mat-icon class="trust-icon">cloud_done</mat-icon> High-Availability Cloud
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Right Login Column -->
+    <div class="col-lg-6 col-xl-5 col-12 d-flex flex-column justify-content-center auth-form-col">
+      <div class="auth-content-box p-4 p-sm-5">
+        <div class="w-100 auth-form-inner mx-auto">
+          
+          @if (!isDoctorSelectionStep) {
+            <!-- Modern Enterprise Login Header -->
+            <div class="auth-header mb-4">
+              <div class="d-inline-flex align-items-center gap-2 brand-pill-login mb-3">
+                <div class="login-brand-icon">
+                  <mat-icon>corporate_fare</mat-icon>
+                </div>
+                <span class="login-brand-title">Spandan <strong class="text-primary">HRMS Portal</strong></span>
+              </div>
+
+              <h2 class="auth-title mb-1">Welcome back</h2>
+              <p class="auth-subtitle text-muted mb-0">
+                Please enter your organizational credentials to sign in
+              </p>
+            </div>
+
+            <!-- Login Form -->
+            <div class="auth-form-body">
+              <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" autocomplete="off">
+                
+                @if (error) {
+                  <div class="alert alert-custom-danger d-flex align-items-center gap-2 py-2 px-3 mb-3">
+                    <mat-icon class="error-alert-icon">error_outline</mat-icon>
+                    <span class="small">{{ error }}</span>
+                  </div>
+                }
+
+                <!-- Email / Username Input -->
+                <div class="form-group mb-3">
+                  <label class="form-label-custom" for="email">Username, Email, or Mobile</label>
+                  <div class="input-wrapper position-relative">
+                    <mat-icon class="input-leading-icon">alternate_email</mat-icon>
+                    <input 
+                      type="text" 
+                      formControlName="email" 
+                      class="form-control modern-input" 
+                      id="email"
+                      placeholder="e.g. employee@company.com" 
+                      [ngClass]="{ 'is-invalid': submitted && form['email'].errors }">
+                  </div>
+                  @if (submitted && form['email'].errors) {
+                    <div class="invalid-feedback-custom mt-1">
+                      @if (form['email'].errors['required']) {
+                        <span>Username / Email / Mobile is required</span>
+                      }
+                      @if (form['email'].errors['minlength']) {
+                        <span>Must be at least 5 characters</span>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- Password Input -->
+                <div class="form-group mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label-custom mb-0" for="password">Password</label>
+                    <a class="forgot-link" routerLink="/authentication/forgot-password">
+                      Forgot password?
+                    </a>
+                  </div>
+                  <div class="input-wrapper position-relative">
+                    <mat-icon class="input-leading-icon">lock_outline</mat-icon>
+                    <input 
+                      [type]="hide ? 'password' : 'text'" 
+                      formControlName="password" 
+                      class="form-control modern-input" 
+                      id="password"
+                      placeholder="Enter your account password" 
+                      [ngClass]="{ 'is-invalid': submitted && form['password'].errors }">
+                    
+                    <button 
+                      type="button" 
+                      class="password-toggle-btn" 
+                      (click)="hide = !hide" 
+                      tabindex="-1"
+                      [attr.aria-label]="hide ? 'Show password' : 'Hide password'">
+                      <mat-icon class="toggle-icon">{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
+                    </button>
+                  </div>
+                  @if (submitted && form['password'].errors) {
+                    <div class="invalid-feedback-custom mt-1">
+                      @if (form['password'].errors['required']) {
+                        <span>Password is required</span>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- Remember Me Checkbox -->
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                  <label class="custom-checkbox-container d-flex align-items-center gap-2 mb-0">
+                    <input type="checkbox" class="form-check-input custom-checkbox">
+                    <span class="checkbox-text text-muted small">Remember this workstation</span>
+                  </label>
+                </div>
+
+                <!-- Primary Action Button -->
+                <div class="mb-4">
+                  <button type="submit" class="btn btn-modern-primary w-100 d-flex align-items-center justify-content-center gap-2">
+                    <span>Sign In to HRMS</span>
+                    <mat-icon class="btn-arrow-icon">arrow_forward</mat-icon>
+                  </button>
+                </div>
+
+              </form>
+            </div>
+
+            <!-- Footer / Registration Link -->
+            <div class="auth-footer text-center pt-3 border-top">
+              <div class="mb-3">
+                <a routerLink="/authentication/employee-signin"
+                   class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center gap-2 py-2"
+                   style="border-radius: 10px; font-weight: 600;">
+                  <mat-icon style="font-size: 18px; width: 18px; height: 18px;">badge</mat-icon>
+                  <span>Employee Self-Service Login</span>
+                </a>
+              </div>
+              <p class="text-muted small mb-2">
+                New staff member?
+                <a routerLink="/authentication/signup" class="register-link fw-semibold ms-1">
+                  Register employee account
+                </a>
+              </p>
+              <div class="security-guarantee d-flex align-items-center justify-content-center gap-1 text-muted">
+                <mat-icon class="shield-icon">verified</mat-icon>
+                <span>Enterprise Zero-Trust Authentication Guard</span>
+              </div>
+            </div>
+
+          } @else {
+              <!-- DOCTOR PRACTICE LOCATION SELECTION STEP -->
+              <div class="doctor-select-container">
+                <div class="text-center mb-3">
+                  <div>
+                    <a routerLink="" class="logo-full">
+                      <img src="assets/images/logo-full.png" alt="logo-full">
+                    </a>
+                  </div>
+
+                  <div class="doctor-avatar-badge mt-2 mb-2 mx-auto">
+                    <mat-icon class="doctor-badge-icon">medical_services</mat-icon>
+                  </div>
+                  <h4 class="font-20 fw-bold text-dark mb-1">Select Practice Location</h4>
+                  <p class="text-muted small mb-0">
+                    Welcome, <strong class="text-primary">Dr. {{ pendingDoctorResponse?.fullName }}</strong>!<br>
+                    Please choose the organization & branch you want to access.
+                  </p>
+                </div>
+
+                @if (error) {
+                  <div class="alert alert-danger py-2 px-3 mb-3 small text-center">{{error}}</div>
+                }
+
+                <!-- Location Quick Cards (1-Click selection) -->
+                <div class="mb-3">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="font-12 fw-bold text-uppercase text-muted">Allocated Locations ({{ doctorLocationOptions.length }})</span>
+                    <span class="badge bg-light text-primary border font-11">1-Click Login</span>
+                  </div>
+
+                  <!-- Quick Search Filter (shown if 3 or more locations) -->
+                  @if (doctorLocationOptions.length > 2) {
+                    <div class="location-search-wrapper mb-2 position-relative">
+                      <i class="fas fa-search search-icon text-muted"></i>
+                      <input
+                        type="text"
+                        class="form-control form-control-sm ps-4 pe-4 search-input"
+                        placeholder="Search organization or branch..."
+                        [(ngModel)]="locationSearchTerm"
+                      />
+                      @if (locationSearchTerm) {
+                        <button type="button" class="btn btn-sm btn-link clear-search-btn text-muted" (click)="locationSearchTerm = ''">
+                          <i class="fas fa-times font-11"></i>
+                        </button>
+                      }
+                    </div>
+                  }
+
+                  <!-- Scrollable Location Cards List -->
+                  <div class="location-cards-list">
+                    @for (loc of filteredDoctorLocations; track loc.organizationId + '_' + loc.branchId) {
+                      <div class="location-card p-3 mb-2 rounded-3"
+                           (click)="confirmDoctorSelection(loc)">
+                        <div class="d-flex align-items-center justify-content-between">
+                          <div class="min-w-0 me-2">
+                            <div class="fw-bold text-dark font-14 text-truncate">
+                              <i class="fas fa-hospital-alt text-primary me-1"></i> {{ loc.organizationName }}
+                            </div>
+                            <div class="text-muted font-12 mt-1">
+                              <i class="fas fa-map-marker-alt text-danger me-1"></i> Branch: <span class="fw-semibold text-dark">{{ loc.branchName || 'Main Branch' }}</span>
+                            </div>
+                          </div>
+                          <div class="location-card-arrow flex-shrink-0">
+                            <span class="btn-select-tag me-2">Select</span>
+                            <i class="fas fa-chevron-right text-primary font-12"></i>
+                          </div>
+                        </div>
+                      </div>
+                    } @empty {
+                      <div class="text-center py-4 text-muted small bg-light rounded-3 border">
+                        <i class="fas fa-search mb-2 d-block fs-5 text-secondary"></i>
+                        No matching locations found for "{{ locationSearchTerm }}"
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                <!-- Back / Cancel Button -->
+                <div class="text-center mt-2">
+                  <button type="button" class="btn btn-link text-muted font-13 text-decoration-none p-0" (click)="cancelDoctorSelection()">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Login
+                  </button>
+                </div>
+              </div>
+            }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+}

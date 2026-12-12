@@ -1,0 +1,23 @@
+<div class="dialog-content">
+  <div>
+    <div class="container-fluid full-width">
+      <h2>{{data.title}}</h2>
+      <button (click)="onClose()" mat-icon-button aria-label="Close button" class="top-right-button">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+
+
+    <div class="option-list">
+      @for(option of options;track option){
+      <div class="option">
+        <div (click)="actionTaken(option)" (touchstart.passive)="actionTaken(option)" (mousedown)="actionTaken(option)">
+          <mat-icon>{{ option.icon }}</mat-icon>
+          <span>{{ option.label }}&nbsp;&nbsp;&nbsp;{{ option.direction }}</span>
+        </div>
+      </div>
+      }
+    </div>
+    <button mat-button></button>
+  </div>

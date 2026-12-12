@@ -1,0 +1,173 @@
+.holiday-dialog-wrapper {
+  padding: 24px 28px 30px;
+  background: #ffffff;
+  border-radius: 8px;
+  min-width: 420px;
+  max-width: 480px;
+  box-sizing: border-box;
+  font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  .dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+
+    .dialog-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin: 0;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: #495057;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      border-radius: 50%;
+      transition: background-color 0.2s;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+
+      &:hover {
+        background-color: #f1f3f5;
+        color: #000;
+      }
+    }
+  }
+
+  .dialog-body {
+    .name-field-box {
+      background-color: #dbe0e6;
+      border-top-left-radius: 4px;
+      border-top-right-radius: 4px;
+      border-bottom: 2px solid #3d54af;
+      padding: 8px 14px 6px;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s;
+
+      &:focus-within {
+        border-bottom-color: #1e3bb3;
+        background-color: #d4dbe3;
+      }
+
+      .custom-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #3d54af;
+        margin-bottom: 2px;
+        letter-spacing: 0.2px;
+      }
+
+      .custom-name-input {
+        background: transparent;
+        border: none;
+        outline: none;
+        font-size: 15px;
+        color: #1f2937;
+        font-weight: 500;
+        width: 100%;
+        padding: 0;
+
+        &::placeholder {
+          color: #8b95a5;
+        }
+      }
+    }
+
+    .date-field-box {
+      margin-top: 24px;
+
+      .date-input-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 0;
+
+        .custom-date-input {
+          background: transparent;
+          border: none;
+          outline: none;
+          font-size: 15px;
+          color: #212529;
+          font-weight: 500;
+          width: 100%;
+          cursor: pointer;
+
+          &::placeholder {
+            color: #555e68;
+            font-weight: 500;
+          }
+        }
+
+        .date-icon-btn {
+          cursor: pointer;
+          color: #495057;
+
+          mat-icon {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+          }
+        }
+      }
+
+      .underline {
+        height: 1px;
+        background-color: #7b8492;
+        width: 100%;
+        margin-top: 2px;
+      }
+    }
+
+    .error-text {
+      color: #dc3545;
+      font-size: 12px;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .dialog-actions {
+      margin-top: 32px;
+
+      .save-btn {
+        width: 100%;
+        height: 48px;
+        background-color: #0b5ed7;
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 600;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease-in-out;
+        box-shadow: 0 2px 4px rgba(11, 94, 215, 0.2);
+
+        &:hover:not(:disabled) {
+          background-color: #094eb5;
+          box-shadow: 0 4px 8px rgba(11, 94, 215, 0.3);
+        }
+
+        &:disabled {
+          background-color: #ccd1d9;
+          color: #ffffff;
+          cursor: not-allowed;
+          box-shadow: none;
+        }
+      }
+    }
+  }
+}

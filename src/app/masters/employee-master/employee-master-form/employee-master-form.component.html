@@ -1,0 +1,420 @@
+<section class="content employee-form-page">
+  <div class="container-fluid px-3 pt-3">
+    
+    <!-- Top Navigation Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <button mat-flat-button class="btn-go-back" (click)="goBack('NO')">
+        Go Back
+      </button>
+
+      <h3 class="master-title mb-0">Employee Master</h3>
+
+      <div class="step-indicator">
+        Step {{ currentStep }} of {{ totalSteps }}
+      </div>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="saveEmployee()">
+
+      <!-- ========================================== -->
+      <!-- SECTION 1: User Information                -->
+      <!-- ========================================== -->
+      <div class="section-card mb-4">
+        <div class="section-header">
+          <h5 class="section-title mb-0">User Information</h5>
+        </div>
+        <div class="section-body p-3">
+          <div class="row g-3">
+            
+            <!-- Row 1: Organization, Branch, Department -->
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Select Organization*</mat-label>
+                <mat-select formControlName="organizationId" (selectionChange)="onOrganizationChange($event.value)">
+                  <mat-option>
+                    <input type="text" placeholder="Search organization..." [(ngModel)]="orgSearch"
+                      (click)="$event.stopPropagation()" (keyup)="filterOrganizationList()"
+                      [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                  </mat-option>
+                  @for (org of filteredOrganizationList; track org.id) {
+                    <mat-option [value]="org.id">{{ org.organizationName }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error *ngIf="form.get('organizationId')?.hasError('required')">
+                  Organization is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Select Branch*</mat-label>
+                <mat-select formControlName="branchId">
+                  <mat-option>
+                    <input type="text" placeholder="Search branch..." [(ngModel)]="branchSearch"
+                      (click)="$event.stopPropagation()" (keyup)="filterBranchList()"
+                      [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                  </mat-option>
+                  @for (br of filteredBranchList; track br.id) {
+                    <mat-option [value]="br.id">{{ br.branchName }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error *ngIf="form.get('branchId')?.hasError('required')">
+                  Branch is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Department*</mat-label>
+                <mat-select formControlName="departmentId">
+                  @for(dept of departments; track dept.id) {
+                    <mat-option [value]="dept.id">{{ dept.department }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error *ngIf="form.get('departmentId')?.hasError('required')">
+                  Department is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <!-- Row 2: Designation, Allocation Type, First Name -->
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Designation*</mat-label>
+                <mat-select formControlName="designationId">
+                  @for(desig of designations; track desig.id) {
+                    <mat-option [value]="desig.id">{{ desig.designation }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error *ngIf="form.get('designationId')?.hasError('required')">
+                  Designation is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Select Allocation Type*</mat-label>
+                <mat-select formControlName="allocationType">
+                  @for(alloc of allocationTypes; track alloc) {
+                    <mat-option [value]="alloc">{{ alloc }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error *ngIf="form.get('allocationType')?.hasError('required')">
+                  Allocation Type is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Reporting Manager</mat-label>
+                <mat-select formControlName="reportingManagerId">
+                  <mat-option [value]="null">-- None / Top Level --</mat-option>
+                  @for(mgr of reportingManagers; track mgr.userId) {
+                    <mat-option [value]="mgr.userId">{{ mgr.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>First Name*</mat-label>
+                <input matInput formControlName="firstName" placeholder="First Name" />
+                <mat-error *ngIf="form.get('firstName')?.hasError('required')">
+                  First Name is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <!-- Row 3: Middle Name, Last Name, Gender -->
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Middle Name</mat-label>
+                <input matInput formControlName="middleName" placeholder="Middle Name" />
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Last Name*</mat-label>
+                <input matInput formControlName="lastName" placeholder="Last Name" />
+                <mat-error *ngIf="form.get('lastName')?.hasError('required')">
+                  Last Name is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Gender*</mat-label>
+                <mat-select formControlName="gender">
+                  @for(g of genders; track g) {
+                    <mat-option [value]="g">{{ g }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error *ngIf="form.get('gender')?.hasError('required')">
+                  Gender is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <!-- Row 4: Email, Mobile, GPF Account No. -->
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Email*</mat-label>
+                <input matInput type="email" formControlName="email" placeholder="email@domain.com" />
+                <mat-error *ngIf="form.get('email')?.hasError('required')">
+                  Email is required
+                </mat-error>
+                <mat-error *ngIf="form.get('email')?.hasError('email')">
+                  Please enter a valid email address
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Mobile*</mat-label>
+                <input matInput formControlName="mobileNo" placeholder="10-digit Mobile No." maxlength="10" />
+                <mat-error *ngIf="form.get('mobileNo')?.hasError('required')">
+                  Mobile is required
+                </mat-error>
+                <mat-error *ngIf="form.get('mobileNo')?.hasError('pattern')">
+                  Enter 10 digit mobile number
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>GPF Account No.</mat-label>
+                <input matInput formControlName="gpfAccountNo" placeholder="GPF Account No." />
+              </mat-form-field>
+            </div>
+
+            <!-- Row 5: Basic Pay -->
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Basic Pay</mat-label>
+                <input matInput type="number" formControlName="basicPay" placeholder="Enter basic pay" min="0" step="0.01" />
+                <span matPrefix class="pe-1 text-muted fw-semibold">₹&nbsp;</span>
+                <mat-error *ngIf="form.get('basicPay')?.hasError('min')">
+                  Basic pay cannot be negative
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- SECTION 2: Employee Details                -->
+      <!-- ========================================== -->
+      <div class="section-card mb-4">
+        <div class="section-header">
+          <h5 class="section-title mb-0">Employee Details</h5>
+        </div>
+        <div class="section-body p-3">
+          <div class="row g-3">
+
+            <!-- Marathi Names Row (Optional) -->
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>First Name (Marathi)</mat-label>
+                <input matInput formControlName="firstNameMr" placeholder="पहिले नाव (मराठी)" />
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Middle Name (Marathi)</mat-label>
+                <input matInput formControlName="middleNameMr" placeholder="मधले नाव (मराठी)" />
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Last Name (Marathi)</mat-label>
+                <input matInput formControlName="lastNameMr" placeholder="आडनाव (मराठी)" />
+              </mat-form-field>
+            </div>
+
+
+
+            <!-- Documents No. -->
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Passport No.</mat-label>
+                <input matInput formControlName="passportNo" placeholder="Passport No." />
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Driving Licence No.</mat-label>
+                <input matInput formControlName="drivingLicenceNo" placeholder="Driving Licence No." />
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>PAN No.</mat-label>
+                <input matInput formControlName="panNo" placeholder="ABCDE1234F" maxlength="10" />
+                <mat-error *ngIf="form.get('panNo')?.hasError('pattern')">
+                  Enter valid PAN (e.g. ABCDE1234F)
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <!-- Blood Group, Handicapped -->
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Blood Group</mat-label>
+                <mat-select formControlName="bloodGroup">
+                  <mat-option [value]="null">-- Select Blood Group --</mat-option>
+                  @for(bg of bloodGroups; track bg) {
+                    <mat-option [value]="bg">{{ bg }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Handicapped*</mat-label>
+                <mat-select formControlName="handicapped">
+                  @for(opt of yesNoOptions; track opt) {
+                    <mat-option [value]="opt">{{ opt }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- SECTION 3: Bank Account Details            -->
+      <!-- ========================================== -->
+      <div class="section-card mb-4">
+        <div class="section-header">
+          <h5 class="section-title mb-0">Bank Account Details</h5>
+        </div>
+        <div class="section-body p-3">
+          <div class="row g-3">
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Bank*</mat-label>
+                <mat-select formControlName="bankId" (selectionChange)="onBankChange($event.value)">
+                  <mat-option [value]="null">-- Select Bank --</mat-option>
+                  @for(b of banks; track b.id) {
+                    <mat-option [value]="b.id">{{ b.bankName }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error *ngIf="form.get('bankId')?.hasError('required')">
+                  Bank is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Branch*</mat-label>
+                <mat-select formControlName="bankBranch" (selectionChange)="onBranchChange($event.value)">
+                  <mat-option [value]="''">-- Select Branch --</mat-option>
+                  @for(br of branches; track br.id) {
+                    <mat-option [value]="br.branchName">{{ br.branchName }}</mat-option>
+                  }
+                </mat-select>
+                <mat-hint *ngIf="branches.length === 0 && form.get('bankId')?.value" class="text-muted" style="font-size: 11px;">
+                  No branches found for this bank
+                </mat-hint>
+                <mat-error *ngIf="form.get('bankBranch')?.hasError('required')">
+                  Branch is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Account Type*</mat-label>
+                <mat-select formControlName="accountType">
+                  @for(at of accountTypes; track at) {
+                    <mat-option [value]="at">{{ at }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Account No.*</mat-label>
+                <input matInput formControlName="accountNo" placeholder="Account No." />
+                <mat-error *ngIf="form.get('accountNo')?.hasError('required')">
+                  Account No. is required
+                </mat-error>
+                <mat-error *ngIf="form.get('accountNo')?.hasError('pattern')">
+                  Enter valid numeric account number
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>IFSC Code*</mat-label>
+                <input matInput formControlName="ifscCode" placeholder="SBIN0001234" maxlength="11" />
+                <mat-error *ngIf="form.get('ifscCode')?.hasError('required')">
+                  IFSC Code is required
+                </mat-error>
+                <mat-error *ngIf="form.get('ifscCode')?.hasError('pattern')">
+                  Enter valid IFSC (e.g. SBIN0001234)
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="outline" class="w-100 custom-field">
+                <mat-label>Aadhaar No.*</mat-label>
+                <input matInput formControlName="aadhaarNo" placeholder="12-digit Aadhaar No." maxlength="12" />
+                <mat-error *ngIf="form.get('aadhaarNo')?.hasError('required')">
+                  Aadhaar No. is required
+                </mat-error>
+                <mat-error *ngIf="form.get('aadhaarNo')?.hasError('pattern')">
+                  Enter 12 digit Aadhaar number
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Alert -->
+      @if(errorMessage) {
+      <div class="alert alert-danger mb-3" role="alert">
+        {{ errorMessage }}
+      </div>
+      }
+
+      <!-- Bottom Step Navigation Buttons -->
+      <div class="d-flex justify-content-between align-items-center mb-5 pb-4">
+        <button type="button" mat-flat-button class="btn-step-prev" (click)="prevStep()">
+          Previous
+        </button>
+
+        <button type="submit" mat-flat-button class="btn-step-next">
+          Submit
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</section>

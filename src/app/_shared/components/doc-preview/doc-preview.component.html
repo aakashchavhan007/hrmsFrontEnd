@@ -1,0 +1,12 @@
+<div class="iframe-wrapper">
+  <div class="iframe-header">
+    <h5 class="m-0 text-truncate">{{ data.docName }}</h5>
+    <button class="btn btn-outline-dark btn-sm" (click)="dialogRef.close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="iframe-container">
+    <iframe [src]="safeUrl" class="responsive-iframe"></iframe>
+  </div>
+</div>

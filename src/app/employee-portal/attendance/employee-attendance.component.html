@@ -1,0 +1,213 @@
+<section class="content ess-att-section">
+  <div class="content-block">
+    <div class="container-fluid py-2 ess-att-container">
+    <!-- Header + Month Filter + Today Clock Button -->
+    <div class="ess-panel mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h4 class="fw-bold mb-1">My Attendance</h4>
+        <div class="text-muted small">Daily punch logs and monthly attendance summary</div>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <select class="form-select form-select-sm w-auto" [(ngModel)]="selectedMonth" (change)="loadAttendance()">
+          @for (m of months; track m.value) {
+            <option [value]="m.value">{{ m.label }}</option>
+          }
+        </select>
+        <select class="form-select form-select-sm w-auto" [(ngModel)]="selectedYear" (change)="loadAttendance()">
+          @for (y of years; track y) {
+            <option [value]="y">{{ y }}</option>
+          }
+        </select>
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-primary px-3"
+          (click)="showRegForm = !showRegForm">
+          {{ showRegForm ? 'Close Regularization' : '+ Regularize / WFH' }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm px-3"
+          [ngClass]="clockStatus?.clockedIn ? 'btn-danger' : 'btn-primary'"
+          [disabled]="isClockSubmitting || clockStatus?.clockedOut"
+          (click)="toggleClock()">
+          @if (clockStatus?.clockedOut) {
+            Clocked Out ({{ clockStatus?.outTime }})
+          } @else if (clockStatus?.clockedIn) {
+            Clock-Out (In: {{ clockStatus?.inTime }})
+          } @else {
+            Clock-In Now
+          }
+        </button>
+      </div>
+    </div>
+
+    <!-- Regularization / WFH Form -->
+    @if (showRegForm) {
+      <div class="ess-panel mb-4">
+        <h5 class="fw-semibold mb-3">Attendance Regularization / WFH Request</h5>
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">Date *</label>
+            <input type="date" class="form-control" [(ngModel)]="regForm.attendanceDate" [max]="maxDateIso" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">Request Type *</label>
+            <select class="form-select" [(ngModel)]="regForm.requestType">
+              <option value="MISSED_PUNCH">Missed Punch Correction</option>
+              <option value="WFH">Work From Home (WFH)</option>
+              <option value="ON_DUTY">On-Duty / Client Visit</option>
+              <option value="COMP_OFF">Holiday / Week-Off Work</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-semibold">In Time</label>
+            <input type="time" class="form-control" [(ngModel)]="regForm.requestedInTime" />
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-semibold">Out Time</label>
+            <input type="time" class="form-control" [(ngModel)]="regForm.requestedOutTime" />
+          </div>
+          <div class="col-md-12">
+            <label class="form-label small fw-semibold">Reason *</label>
+            <input type="text" class="form-control" [(ngModel)]="regForm.reason" placeholder="Explain missed punch, WFH task, or client visit details..." />
+          </div>
+        </div>
+        <div class="mt-3 d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-secondary" (click)="showRegForm = false">Cancel</button>
+          <button type="button" class="btn btn-primary" [disabled]="submittingReg" (click)="submitRegularization()">
+            {{ submittingReg ? 'Submitting...' : 'Submit Request' }}
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- Summary Pills -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="ess-stat-box border-start border-4 border-success">
+          <div class="small text-muted">Present</div>
+          <div class="fs-4 fw-bold text-success">{{ summary?.present ?? 0 }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ess-stat-box border-start border-4 border-info">
+          <div class="small text-muted">Leaves</div>
+          <div class="fs-4 fw-bold text-info">{{ summary?.leave ?? 0 }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ess-stat-box border-start border-4 border-danger">
+          <div class="small text-muted">Absent</div>
+          <div class="fs-4 fw-bold text-danger">{{ summary?.absent ?? 0 }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ess-stat-box border-start border-4 border-secondary">
+          <div class="small text-muted">Week-Off</div>
+          <div class="fs-4 fw-bold text-secondary">{{ summary?.weekOff ?? 0 }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attendance Table -->
+    <div class="ess-panel">
+      @if (loading) {
+        <div class="text-center py-5 text-muted">Loading attendance records...</div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Date</th>
+                <th>Day</th>
+                <th>Status</th>
+                <th>Clock-In</th>
+                <th>Clock-Out</th>
+                <th>Work Hours</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows; track row.day) {
+                <tr>
+                  <td class="fw-medium">{{ row.dateStr }}</td>
+                  <td class="text-muted">{{ row.dayName }}</td>
+                  <td>
+                    <span class="badge border" [ngClass]="getBadgeClass(row.status)">
+                      {{ row.status }}
+                    </span>
+                  </td>
+                  <td>{{ row.inTime || '-' }}</td>
+                  <td>{{ row.outTime || '-' }}</td>
+                  <td>{{ row.workDuration }}</td>
+                  <td class="text-end">
+                    @if (row.isoDate <= maxDateIso && (row.status === 'AB' || (row.inTime && !row.outTime))) {
+                      <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2 small" (click)="openRegularizeForDate(row)">
+                        Regularize
+                      </button>
+                    } @else {
+                      <span class="text-muted small">-</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+
+    <!-- My Regularization Requests History -->
+    <div class="ess-panel mt-4">
+      <h5 class="fw-semibold mb-3">My Regularization &amp; WFH Requests</h5>
+      @if (loadingRegs) {
+        <div class="text-muted small py-2">Loading requests...</div>
+      } @else if (regRequests.length === 0) {
+        <div class="text-muted small py-2">No regularization requests submitted yet.</div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Requested In / Out</th>
+                <th>Reason</th>
+                <th>Reviewer Remark</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of regRequests; track r.id || $index) {
+                <tr>
+                  <td class="fw-medium">{{ r.attendanceDate | date:'dd MMM yyyy' }}</td>
+                  <td><span class="badge bg-light text-dark border">{{ r.requestType?.replace('_', ' ') }}</span></td>
+                  <td>{{ r.requestedInTime || '-' }} - {{ r.requestedOutTime || '-' }}</td>
+                  <td>{{ r.reason }}</td>
+                  <td class="small text-muted">{{ r.reviewRemark || (r.reviewedByName ? 'by ' + r.reviewedByName : '-') }}</td>
+                  <td>
+                    <span class="badge border" [ngClass]="getBadgeClass(r.status)">
+                      {{ r.status }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    @if (r.status === 'PENDING') {
+                      <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" (click)="cancelRegularization(r)">
+                        Cancel
+                      </button>
+                    } @else {
+                      <span class="text-muted small">-</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+  </div>
+</section>

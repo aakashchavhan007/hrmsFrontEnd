@@ -1,0 +1,258 @@
+<section class="content ess-reimb-section">
+  <div class="container-fluid py-4 ess-reimb-container">
+    <div class="ess-reimb-banner p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="text-white-50 small text-uppercase fw-semibold">Employee Self-Service</div>
+        <h2 class="text-white fw-bold mb-1">Expense &amp; Travel Reimbursements</h2>
+        <p class="text-white-50 mb-0">
+          Submit out-of-pocket travel, WFH, training, or client expense claims with receipts and track payout status.
+        </p>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <button class="btn ess-refresh-btn d-flex align-items-center gap-2" (click)="loadClaims()" [disabled]="loading">
+          <mat-icon>refresh</mat-icon>
+          <span>Refresh</span>
+        </button>
+        <button class="btn btn-light fw-semibold d-flex align-items-center gap-1" (click)="openSubmitModal()">
+          <mat-icon>add</mat-icon>
+          <span>New Claim</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-warning-subtle text-warning"><mat-icon>pending_actions</mat-icon></div>
+          <div>
+            <div class="kpi-label">Pending Claims</div>
+            <div class="kpi-value">{{ summary.pendingCount || 0 }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-primary-subtle text-primary"><mat-icon>hourglass_top</mat-icon></div>
+          <div>
+            <div class="kpi-label">Pending Amount</div>
+            <div class="kpi-value">₹{{ (summary.pendingAmount || 0) | number: '1.0-0' }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-info-subtle text-info"><mat-icon>verified</mat-icon></div>
+          <div>
+            <div class="kpi-label">Approved (Unpaid)</div>
+            <div class="kpi-value">₹{{ (summary.approvedAmount || 0) | number: '1.0-0' }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-success-subtle text-success"><mat-icon>payments</mat-icon></div>
+          <div>
+            <div class="kpi-label">Total Settled</div>
+            <div class="kpi-value">₹{{ (summary.paidAmount || 0) | number: '1.0-0' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ess-panel">
+      <div class="row g-2 align-items-center mb-3">
+        <div class="col-12 col-md-5">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search claim #, title, or merchant..."
+            [(ngModel)]="searchTerm"
+            (keyup.enter)="loadClaims()"
+          />
+        </div>
+        <div class="col-6 col-md-3">
+          <select class="form-select" [(ngModel)]="statusFilter" (change)="loadClaims()">
+            <option value="ALL">All Statuses</option>
+            <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <select class="form-select" [(ngModel)]="categoryFilter" (change)="loadClaims()">
+            <option value="ALL">All Categories</option>
+            <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-1">
+          <button class="btn btn-outline-primary w-100" (click)="loadClaims()">Go</button>
+        </div>
+      </div>
+
+      <div *ngIf="loading" class="text-center py-5 text-muted">Loading reimbursement claims...</div>
+
+      <div *ngIf="!loading && claims.length === 0" class="text-center py-5 text-muted">
+        <mat-icon class="d-block mx-auto mb-2" style="font-size: 38px; width: 38px; height: 38px;">receipt_long</mat-icon>
+        <div>No expense claims submitted yet.</div>
+      </div>
+
+      <div class="table-responsive" *ngIf="!loading && claims.length > 0">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Claim #</th>
+              <th>Title &amp; Merchant</th>
+              <th>Category</th>
+              <th>Expense Date</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Receipt</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of claims">
+              <td class="fw-semibold text-primary text-nowrap">{{ c.claimNumber }}</td>
+              <td>
+                <div class="fw-semibold text-dark">{{ c.title }}</div>
+                <div class="small text-muted" *ngIf="c.merchantName">{{ c.merchantName }}</div>
+              </td>
+              <td class="small">{{ c.category }}</td>
+              <td class="small text-nowrap">{{ c.expenseDate | date: 'mediumDate' }}</td>
+              <td class="fw-bold text-nowrap">{{ c.currency || 'INR' }} {{ c.amount | number: '1.2-2' }}</td>
+              <td>
+                <span class="badge rounded-pill" [ngClass]="statusClass(c.status)">{{ c.status }}</span>
+              </td>
+              <td>
+                <button
+                  *ngIf="c.hasReceipt"
+                  class="btn btn-sm btn-outline-secondary"
+                  (click)="viewReceipt(c)"
+                  [disabled]="openingReceiptId === c.id"
+                >
+                  {{ openingReceiptId === c.id ? 'Opening...' : 'View' }}
+                </button>
+                <span *ngIf="!c.hasReceipt" class="small text-muted">—</span>
+              </td>
+              <td class="text-end text-nowrap">
+                <button class="btn btn-sm btn-outline-primary me-1" (click)="selectedClaim = c">Details</button>
+                <button *ngIf="c.status === 'PENDING'" class="btn btn-sm btn-outline-danger" (click)="cancelClaim(c)">
+                  Cancel
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Submit Claim Modal -->
+<div class="reimb-modal-backdrop" *ngIf="showSubmitModal">
+  <div class="reimb-modal-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0">Submit Expense Claim</h5>
+      <button class="btn btn-sm btn-light" (click)="showSubmitModal = false">✕</button>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label small fw-semibold">Claim Title *</label>
+        <input
+          type="text"
+          class="form-control"
+          placeholder="e.g., Client visit cab & flight / AWS certification exam"
+          [(ngModel)]="draft.title"
+        />
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label small fw-semibold">Category</label>
+        <select class="form-select" [(ngModel)]="draft.category">
+          <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label small fw-semibold">Expense Date *</label>
+        <input type="date" class="form-control" [(ngModel)]="draft.expenseDate" />
+      </div>
+      <div class="col-8 col-md-6">
+        <label class="form-label small fw-semibold">Amount *</label>
+        <input type="number" min="1" step="0.01" class="form-control" [(ngModel)]="draft.amount" />
+      </div>
+      <div class="col-4 col-md-6">
+        <label class="form-label small fw-semibold">Currency</label>
+        <input type="text" maxlength="5" class="form-control" [(ngModel)]="draft.currency" />
+      </div>
+      <div class="col-12">
+        <label class="form-label small fw-semibold">Merchant / Vendor</label>
+        <input type="text" class="form-control" placeholder="e.g., IndiGo / Uber / Amazon" [(ngModel)]="draft.merchantName" />
+      </div>
+      <div class="col-12">
+        <label class="form-label small fw-semibold">Notes / Justification</label>
+        <textarea rows="3" class="form-control" [(ngModel)]="draft.description"></textarea>
+      </div>
+      <div class="col-12">
+        <label class="form-label small fw-semibold">Attach Receipt (PDF / PNG / JPG)</label>
+        <input type="file" class="form-control" accept=".pdf,.png,.jpg,.jpeg" (change)="onFileSelected($event)" />
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <button class="btn btn-light" (click)="showSubmitModal = false" [disabled]="submitting">Cancel</button>
+      <button class="btn btn-primary" (click)="submitClaim()" [disabled]="submitting">
+        {{ submitting ? 'Submitting...' : 'Submit Claim' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Claim Detail Modal -->
+<div class="reimb-modal-backdrop" *ngIf="selectedClaim">
+  <div class="reimb-modal-card p-4">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="fw-bold text-primary">{{ selectedClaim.claimNumber }}</span>
+          <span class="badge rounded-pill" [ngClass]="statusClass(selectedClaim.status)">
+            {{ selectedClaim.status }}
+          </span>
+        </div>
+        <h5 class="fw-bold mb-0">{{ selectedClaim.title }}</h5>
+      </div>
+      <button class="btn btn-sm btn-light" (click)="selectedClaim = null">✕</button>
+    </div>
+
+    <div class="row g-2 small mb-3">
+      <div class="col-6"><strong>Category:</strong> {{ selectedClaim.category }}</div>
+      <div class="col-6"><strong>Expense Date:</strong> {{ selectedClaim.expenseDate | date: 'mediumDate' }}</div>
+      <div class="col-6">
+        <strong>Amount:</strong> {{ selectedClaim.currency || 'INR' }} {{ selectedClaim.amount | number: '1.2-2' }}
+      </div>
+      <div class="col-6"><strong>Merchant:</strong> {{ selectedClaim.merchantName || '—' }}</div>
+    </div>
+
+    <div class="p-3 bg-light rounded border mb-3" *ngIf="selectedClaim.description">
+      <div class="small fw-semibold text-muted mb-1">Description</div>
+      <div class="small" style="white-space: pre-line;">{{ selectedClaim.description }}</div>
+    </div>
+
+    <div class="p-3 rounded border mb-3" *ngIf="selectedClaim.reviewRemark || selectedClaim.reviewedByName">
+      <div class="small fw-semibold text-muted mb-1">
+        HR / Finance Review ({{ selectedClaim.reviewedByName || 'Reviewer' }})
+      </div>
+      <div class="small">{{ selectedClaim.reviewRemark || 'No remarks.' }}</div>
+    </div>
+
+    <div class="p-3 rounded border border-success bg-success-subtle mb-3" *ngIf="selectedClaim.status === 'PAID'">
+      <div class="small fw-bold text-success">
+        Paid Reference: {{ selectedClaim.paymentReference }} ({{ selectedClaim.paidAt | date: 'mediumDate' }})
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between">
+      <button *ngIf="selectedClaim.hasReceipt" class="btn btn-outline-primary btn-sm" (click)="viewReceipt(selectedClaim)">
+        Open Receipt ({{ selectedClaim.receiptName }})
+      </button>
+      <button class="btn btn-light btn-sm ms-auto" (click)="selectedClaim = null">Close</button>
+    </div>
+  </div>
+</div>

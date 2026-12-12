@@ -1,0 +1,22 @@
+.bg-light-green-tint {
+  background-color: #f0fdf4 !important; // Premium soft green shade
+  border: 1px solid #bbf7d0 !important;
+}
+
+.bg-light-red-tint {
+  background-color: #fef2f2 !important; // Premium soft red shade
+  border: 1px solid #fecaca !important;
+}
+
+.mat-select-search-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-bottom: 1px solid #cbd5e1;
+  outline: none;
+  font-size: 14px;
+  
+  &:focus {
+    border-bottom: 2px solid #3b82f6;
+  }
+}

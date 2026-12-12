@@ -1,0 +1,158 @@
+<div>
+  <!-- Left Sidebar -->
+  <aside id="leftsidebar" class="sidebar" (mouseenter)="mouseHover()" (mouseleave)="mouseOut()">
+    <!-- Pinned Organization / Branch Identity Card -->
+    <div class="sidebar-org-header p-2 pt-3 pb-2">
+      @if (userData?.organizations?.length > 1) {
+      <div class="org-switcher-card" [matMenuTriggerFor]="orgMenu">
+        <div class="avatar-container">
+          @if (organizationLogoBlobUrl && !logoError) {
+          <img [src]="organizationLogoBlobUrl" class="org-logo" alt="Org Logo" (error)="logoError = true">
+          } @else if (userData?.organizationLogoUrl && !logoError) {
+          <img [src]="userData.organizationLogoUrl" class="org-logo" alt="Org Logo" (error)="logoError = true">
+          } @else {
+          <mat-icon class="fs-4">business</mat-icon>
+          }
+        </div>
+        <div class="info-container hide-menu">
+          <div class="org-name text-truncate">{{ userData?.organizationName || (isEmployeePortal ? 'Employee Portal' : 'Spandan Cloud') }}</div>
+          <div class="branch-name text-truncate">{{ userData?.branchName || (isEmployeePortal ? 'Self-Service Desk' : '') }}</div>
+        </div>
+        <mat-icon class="dropdown-icon hide-menu">expand_more</mat-icon>
+      </div>
+      <mat-menu #orgMenu="matMenu" class="org-menu">
+        @for(org of userData.organizations;track org){
+        <button mat-menu-item (click)="switchOrganization(org)" [class.active-org]="org.id === userData.organizationId">
+          <mat-icon color="primary">{{ org.id === userData.organizationId ? 'check_circle' : 'business' }}</mat-icon>
+          <div class="d-flex flex-column">
+            <span class="fw-semibold text-ellipsis">{{ org.name }}</span>
+            <small class="text-muted text-ellipsis">{{ org.branchName }}</small>
+          </div>
+        </button>
+        }
+      </mat-menu>
+      } @else {
+      <div class="org-switcher-card no-hover">
+        <div class="avatar-container">
+          @if (organizationLogoBlobUrl && !logoError) {
+          <img [src]="organizationLogoBlobUrl" class="org-logo" alt="Org Logo" (error)="logoError = true">
+          } @else if (userData?.organizationLogoUrl && !logoError) {
+          <img [src]="userData.organizationLogoUrl" class="org-logo" alt="Org Logo" (error)="logoError = true">
+          } @else {
+          <mat-icon class="fs-4">business</mat-icon>
+          }
+        </div>
+        <div class="info-container hide-menu">
+          <div class="org-name text-truncate">{{ userData?.organizationName || (isEmployeePortal ? 'Employee Portal' : 'Spandan Cloud') }}</div>
+          <div class="branch-name text-truncate">{{ userData?.branchName || (isEmployeePortal ? 'Self-Service Desk' : '') }}</div>
+        </div>
+      </div>
+      }
+    </div>
+
+    <!-- Menu -->
+    <div class="menu">
+      <ng-scrollbar [style.height]="listMaxHeight + 'px'" visibility="hover">
+        <ul class="list">
+          <!-- Top Most level menu -->
+          @for (sidebarItem of sidebarItems; track sidebarItem) {
+          <li [routerLinkActive]="sidebarItem.submenu.length !== 0 ? 'active' : 'active-top'">
+            @if (sidebarItem.groupTitle === true) {
+            <div class="header">{{sidebarItem.title | translate}}</div>
+            }
+            @if (!sidebarItem.groupTitle;) {
+            <a [routerLink]="sidebarItem.class === '' ? [sidebarItem.path] : null" [ngClass]="[sidebarItem.class]"
+              (click)="callToggleMenu($event, sidebarItem.submenu.length)" class="menu-top">
+              <i-feather [name]="sidebarItem.icon" class="sidebarIcon"></i-feather>
+              <span class="hide-menu">{{sidebarItem.title | translate}}
+              </span>
+            </a>
+            }
+            <!-- First level menu -->
+            @if (sidebarItem.submenu.length > 0) {
+            <ul class="ml-menu">
+              @for (sidebarSubItem1 of sidebarItem.submenu; track sidebarSubItem1) {
+              <li [routerLinkActive]="sidebarSubItem1.submenu.length > 0 ? ['active', 'activeSub'] : 'active'">
+                <a [routerLink]="sidebarSubItem1.submenu.length > 0 ? null : [sidebarSubItem1.path]"
+                  (click)="callToggleMenu($event,sidebarSubItem1.submenu.length)" [ngClass]="[sidebarSubItem1.class]">
+                  @if(sidebarSubItem1.icon){
+                  <i-feather [name]="sidebarSubItem1.icon" class="sidebarIcon"></i-feather>
+                  }
+                  <span class="menu-label-ellipsis">{{sidebarSubItem1.title | translate}}</span>
+                </a>
+                <!-- Second level menu -->
+                @if (sidebarSubItem1.submenu.length > 0) {
+                <ul class="ml-menu-2">
+                  @for (sidebarSubItem2 of sidebarSubItem1.submenu; track sidebarSubItem2) {
+                  <li [routerLinkActive]="sidebarSubItem2.submenu.length > 0 ? '' : 'active'">
+                    <a [routerLink]="sidebarSubItem2.submenu.length > 0 ? null : [sidebarSubItem2.path]"
+                      (click)="callToggleMenu($event,sidebarSubItem2.submenu.length)"
+                      [ngClass]="[sidebarSubItem2.class]">
+                      @if(sidebarSubItem2.icon){
+                      <i-feather [name]="sidebarSubItem2.icon" class="sidebarIcon"></i-feather>
+                      }
+                      {{sidebarSubItem2.title | translate}}
+                    </a>
+                    <!-- Third level menu -->
+                    @if (sidebarSubItem2.submenu.length > 0) {
+                    <ul class="ml-menu-3">
+                      @for (sidebarSubItem3 of sidebarSubItem2.submenu; track sidebarSubItem3) {
+                      <li [routerLinkActive]="sidebarSubItem3.submenu.length > 0 ? '' : 'active'">
+                        <a [routerLink]="sidebarSubItem3.submenu.length > 0 ? null : [sidebarSubItem3.path]"
+                          (click)="callToggleMenu($event,sidebarSubItem3.submenu.length)"
+                          [ngClass]="[sidebarSubItem3.class]">
+                          @if(sidebarSubItem3.icon){
+                          <i-feather [name]="sidebarSubItem3.icon" class="sidebarIcon"></i-feather>
+                          }
+                          {{sidebarSubItem3.title | translate}}
+                        </a>
+                      </li>
+                      }
+                    </ul>
+                    }
+                  </li>
+                  }
+                </ul>
+                }
+              </li>
+              }
+            </ul>
+            }
+          </li>
+          }
+        </ul>
+        @if (isEmployeePortal) {
+          <div class="ess-sidebar-clock-box px-3 pt-3 pb-4 hide-menu">
+            <button
+              type="button"
+              class="btn w-100 ess-clock-btn"
+              [ngClass]="clockStatus?.clockedIn ? 'btn-ess-clock-out' : 'btn-ess-clock-in'"
+              [disabled]="isClockSubmitting || clockStatus?.clockedOut"
+              (click)="handleSidebarClockAction()">
+              <mat-icon class="clock-btn-icon">{{ clockStatus?.clockedIn ? 'logout' : 'alarm_on' }}</mat-icon>
+              <span>
+                @if (clockStatus?.clockedOut) {
+                  Clocked Out ({{ clockStatus?.outTime }})
+                } @else if (clockStatus?.clockedIn) {
+                  Clock-Out
+                } @else {
+                  Clock-In
+                }
+              </span>
+            </button>
+            @if (clockStatus?.inTime) {
+              <div class="ess-clock-meta text-center mt-2">
+                In: {{ clockStatus?.inTime }}
+                @if (clockStatus?.outTime) {
+                  &nbsp;|&nbsp; Out: {{ clockStatus?.outTime }}
+                }
+              </div>
+            }
+          </div>
+        }
+      </ng-scrollbar>
+    </div>
+    <!-- #Menu -->
+  </aside>
+  <!-- #END# Left Sidebar -->
+</div>

@@ -1,0 +1,318 @@
+<section class="content ess-perf-section">
+  <div class="container-fluid py-4 ess-perf-container">
+    <!-- Banner -->
+    <div class="ess-perf-banner p-4 mb-4 text-white">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill fw-semibold">
+            OKRs, KRAs &amp; Appraisals
+          </span>
+          <h3 class="mb-1 fw-bold text-white">Performance &amp; Goals Portal</h3>
+          <p class="mb-0 text-white-50">
+            Track quarterly/annual KRAs, update milestone progress, submit self-appraisals, and view calibrated ratings
+          </p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <select class="form-select form-select-sm cycle-select" [(ngModel)]="selectedCycle" (change)="loadPerformance()">
+            @for (c of cycles; track c) { <option [value]="c">{{ c }}</option> }
+          </select>
+          <div class="tab-switch">
+            <button type="button" class="tab-btn" [class.active]="activeTab === 'goals'" (click)="activeTab = 'goals'">
+              Goals &amp; KRAs
+            </button>
+            <button type="button" class="tab-btn" [class.active]="activeTab === 'appraisal'" (click)="activeTab = 'appraisal'">
+              Self-Appraisal
+            </button>
+          </div>
+          <button type="button" class="btn btn-light text-primary fw-bold btn-sm px-3 py-2" (click)="openAddGoal()">
+            + Add Goal
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3 col-sm-6">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-primary bg-opacity-10 text-primary"><mat-icon>flag</mat-icon></div>
+          <div>
+            <div class="kpi-label">Active Cycle Goals</div>
+            <div class="kpi-value">{{ summary.totalGoals || 0 }} <small class="text-success fs-6 fw-normal">({{ summary.completedGoals || 0 }} done)</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-success bg-opacity-10 text-success"><mat-icon>trending_up</mat-icon></div>
+          <div>
+            <div class="kpi-label">Avg Goal Progress</div>
+            <div class="kpi-value">{{ summary.avgProgress || 0 }}%</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-info bg-opacity-10 text-info"><mat-icon>pie_chart</mat-icon></div>
+          <div>
+            <div class="kpi-label">Assigned Weightage</div>
+            <div class="kpi-value" [class.text-warning-emphasis]="(summary.totalWeightage || 0) !== 100">
+              {{ summary.totalWeightage || 0 }}%
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-warning bg-opacity-10 text-warning"><mat-icon>emoji_events</mat-icon></div>
+          <div>
+            <div class="kpi-label">Appraisal Rating</div>
+            <div class="kpi-value">
+              {{ summary.finalRating ? (summary.finalRating + ' / 5') : (summary.reviewStatus || 'NOT STARTED').replace('_', ' ') }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    @if (loading) {
+      <div class="ess-panel text-center py-5 text-muted">Loading performance data...</div>
+    } @else {
+      <!-- TAB 1: GOALS & KRAs -->
+      @if (activeTab === 'goals') {
+        <div class="ess-panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h5 class="fw-bold mb-0">{{ selectedCycle }} Goals &amp; Key Result Areas</h5>
+              <small class="text-muted">Aim for 100% total KRA weightage across delivery, quality, and growth objectives</small>
+            </div>
+          </div>
+
+          @if (goals.length === 0) {
+            <div class="text-center py-5 text-muted">
+              No goals created for {{ selectedCycle }} yet. Click <strong>+ Add Goal</strong> above to set your KRAs.
+            </div>
+          } @else {
+            <div class="row g-3">
+              @for (g of goals; track g.id) {
+                <div class="col-lg-6">
+                  <div class="goal-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                          <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-1">{{ g.category }}</span>
+                          <h6 class="fw-bold mb-0 text-dark">{{ g.goalTitle }}</h6>
+                        </div>
+                        <span class="badge bg-light text-dark border">{{ g.weightage }}% Weight</span>
+                      </div>
+
+                      @if (g.description) {
+                        <p class="small text-muted mb-2">{{ g.description }}</p>
+                      }
+
+                      <div class="d-flex justify-content-between small mb-1">
+                        <span class="fw-semibold">Progress: {{ g.progressPercent }}%</span>
+                        <span class="text-muted">Target: {{ g.targetDate ? (g.targetDate | date:'dd MMM yyyy') : 'Cycle End' }}</span>
+                      </div>
+                      <div class="progress mb-2" style="height: 8px;">
+                        <div
+                          class="progress-bar"
+                          [ngClass]="g.progressPercent >= 100 ? 'bg-success' : 'bg-primary'"
+                          [style.width.%]="g.progressPercent"></div>
+                      </div>
+
+                      <div class="d-flex flex-wrap gap-1 mb-2">
+                        @for (step of [25, 50, 75, 100]; track step) {
+                          <button
+                            type="button"
+                            class="btn btn-xs btn-outline-secondary"
+                            (click)="quickUpdateProgress(g, step)">
+                            {{ step }}%
+                          </button>
+                        }
+                      </div>
+
+                      @if (g.managerComment || g.managerRating) {
+                        <div class="p-2 rounded bg-light border small mt-2">
+                          <strong>Manager ({{ g.managerRating || '-' }}/5):</strong> {{ g.managerComment || 'Reviewed' }}
+                        </div>
+                      }
+                    </div>
+
+                    <div class="pt-2 mt-2 border-top d-flex justify-content-between align-items-center">
+                      <span class="badge" [ngClass]="g.status === 'COMPLETED' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis'">
+                        {{ g.status }}
+                      </span>
+                      <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary" (click)="openEditGoal(g)">Edit</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteGoal(g)">Delete</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- TAB 2: SELF-APPRAISAL & CALIBRATION -->
+      @if (activeTab === 'appraisal') {
+        <div class="ess-panel mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h5 class="fw-bold mb-1">{{ selectedCycle }} Appraisal Review</h5>
+              <small class="text-muted">Submit your self-assessment to unlock manager evaluation and HR final calibration</small>
+            </div>
+            @if (currentReview) {
+              <span class="badge px-3 py-2" [ngClass]="getReviewStatusBadge(currentReview.status)">
+                {{ currentReview.status.replace('_', ' ') }}
+              </span>
+            }
+          </div>
+
+          <!-- Calibrated Outcome Banner when Reviewed / Finalized -->
+          @if (currentReview && (currentReview.managerReviewedAt || currentReview.hrFinalizedAt)) {
+            <div class="row g-3 mb-4">
+              @if (currentReview.managerOverallRating) {
+                <div class="col-md-6">
+                  <div class="p-3 rounded-3 border bg-light-subtle h-100">
+                    <div class="fw-bold text-primary mb-1">Manager Evaluation ({{ currentReview.managerOverallRating }} / 5)</div>
+                    <div class="small text-muted mb-2">Reviewed by {{ currentReview.managerReviewedByName || 'Manager' }}</div>
+                    @if (currentReview.managerStrengths) {
+                      <div class="small mb-1"><strong>Strengths:</strong> {{ currentReview.managerStrengths }}</div>
+                    }
+                    <div class="small"><strong>Feedback:</strong> {{ currentReview.managerFeedback }}</div>
+                  </div>
+                </div>
+              }
+              @if (currentReview.status === 'HR_FINALIZED') {
+                <div class="col-md-6">
+                  <div class="p-3 rounded-3 border bg-success-subtle h-100">
+                    <div class="fw-bold text-success-emphasis mb-1">Final Calibrated Rating: {{ currentReview.finalRating }} / 5</div>
+                    <div class="small fw-semibold mb-2">Band: {{ currentReview.ratingBand }}</div>
+                    <div class="small">
+                      <strong>Approved Increment:</strong> {{ currentReview.approvedIncrementPercent || 0 }}%
+                      @if (currentReview.bonusAmount) {
+                        <span> • <strong>Bonus:</strong> ₹{{ currentReview.bonusAmount | number:'1.0-0' }}</span>
+                      }
+                    </div>
+                    @if (currentReview.hrRemark) {
+                      <div class="small mt-1"><strong>HR Note:</strong> {{ currentReview.hrRemark }}</div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Review Period</label>
+              <input type="text" class="form-control" [(ngModel)]="selfReviewDraft.reviewPeriod" [disabled]="currentReview?.status === 'HR_FINALIZED'" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Self Overall Rating (1 to 5)</label>
+              <select class="form-select" [(ngModel)]="selfReviewDraft.selfOverallRating" [disabled]="currentReview?.status === 'HR_FINALIZED'">
+                <option [ngValue]="5">5 - Outstanding</option>
+                <option [ngValue]="4">4 - Exceeds Expectations</option>
+                <option [ngValue]="3">3 - Meets Expectations</option>
+                <option [ngValue]="2">2 - Needs Improvement</option>
+                <option [ngValue]="1">1 - Unsatisfactory</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Key Achievements &amp; Deliverables*</label>
+              <textarea
+                rows="3"
+                class="form-control"
+                placeholder="Highlight major projects delivered, impact, and KPIs achieved..."
+                [(ngModel)]="selfReviewDraft.keyAchievements"
+                [disabled]="currentReview?.status === 'HR_FINALIZED'"></textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Areas of Improvement &amp; Learning Goals</label>
+              <textarea
+                rows="2"
+                class="form-control"
+                placeholder="Skills you want to strengthen next cycle..."
+                [(ngModel)]="selfReviewDraft.areasOfImprovement"
+                [disabled]="currentReview?.status === 'HR_FINALIZED'"></textarea>
+            </div>
+            @if (currentReview?.status !== 'HR_FINALIZED') {
+              <div class="col-12 d-flex justify-content-end">
+                <button
+                  type="button"
+                  class="btn btn-primary px-4"
+                  [disabled]="submittingReview"
+                  (click)="submitSelfReview()">
+                  {{ submittingReview ? 'Submitting...' : (currentReview?.selfSubmittedAt ? 'Update Self-Appraisal' : 'Submit Self-Appraisal') }}
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
+  </div>
+</section>
+
+<!-- Add / Edit Goal Modal -->
+@if (showGoalModal) {
+  <div class="perf-modal-backdrop" (click)="showGoalModal = false">
+    <div class="perf-modal-card" (click)="$event.stopPropagation()">
+      <div class="perf-modal-header">
+        <h5 class="fw-bold text-white mb-0">{{ goalDraft.id ? 'Edit Goal / KRA' : 'Add Performance Goal' }}</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="showGoalModal = false"></button>
+      </div>
+      <div class="perf-modal-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Cycle</label>
+            <select class="form-select" [(ngModel)]="goalDraft.cycleName">
+              @for (c of cycles; track c) { <option [value]="c">{{ c }}</option> }
+            </select>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label small fw-semibold">Goal Title*</label>
+            <input type="text" class="form-control" [(ngModel)]="goalDraft.goalTitle" placeholder="e.g. Deliver Q4 Payroll Automation" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Category</label>
+            <select class="form-select" [(ngModel)]="goalDraft.category">
+              @for (cat of categories; track cat) { <option [value]="cat">{{ cat }}</option> }
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Weightage (%)</label>
+            <input type="number" min="1" max="100" class="form-control" [(ngModel)]="goalDraft.weightage" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Target Date</label>
+            <input type="date" class="form-control" [(ngModel)]="goalDraft.targetDate" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Progress ({{ goalDraft.progressPercent || 0 }}%)</label>
+            <input type="range" min="0" max="100" step="5" class="form-range" [(ngModel)]="goalDraft.progressPercent" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Status</label>
+            <select class="form-select" [(ngModel)]="goalDraft.status">
+              @for (s of goalStatuses; track s) { <option [value]="s">{{ s }}</option> }
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Description &amp; Measurable KPIs</label>
+            <textarea rows="3" class="form-control" [(ngModel)]="goalDraft.description"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="perf-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="showGoalModal = false">Cancel</button>
+        <button type="button" class="btn btn-primary" [disabled]="savingGoal" (click)="saveGoal()">
+          {{ savingGoal ? 'Saving...' : 'Save Goal' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

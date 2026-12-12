@@ -1,0 +1,129 @@
+.ess-payroll-section {
+  background: #f8fafc;
+  min-height: calc(100vh - 60px);
+}
+
+.ess-payroll-container {
+  max-width: 1200px;
+}
+
+.ess-payroll-banner {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1683f5 100%);
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(22, 131, 245, 0.22);
+}
+
+.ess-banner-btn {
+  background: #ffffff;
+  color: #1683f5;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 8px 14px;
+  border: none;
+
+  &:hover {
+    background: #eff6ff;
+    color: #1e40af;
+  }
+}
+
+.ess-banner-btn-outline {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+  }
+}
+
+.ess-kpi-card {
+  background: #ffffff;
+  border: 1px solid #e6ecf3;
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+
+  .kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .kpi-label {
+    font-size: 0.78rem;
+    color: #64748b;
+    font-weight: 500;
+  }
+
+  .kpi-value {
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+}
+
+.ess-panel {
+  background: #ffffff;
+  border: 1px solid #e6ecf3;
+  border-radius: 12px;
+  padding: 20px 24px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.payslip-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 1055;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.payslip-modal-card {
+  background: #ffffff;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 820px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+}
+
+.payslip-modal-header {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1683f5 100%);
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.payslip-modal-body {
+  padding: 20px 22px;
+  overflow-y: auto;
+}
+
+.payslip-modal-footer {
+  padding: 14px 22px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

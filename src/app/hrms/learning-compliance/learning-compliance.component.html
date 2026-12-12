@@ -1,0 +1,379 @@
+<section class="content learning-console-section">
+  <div class="container-fluid py-4">
+    <div class="console-banner p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="text-white-50 small text-uppercase fw-semibold">HRMS Learning &amp; Audit Readiness</div>
+        <h2 class="text-white fw-bold mb-1">Training &amp; Compliance Console</h2>
+        <p class="text-white-50 mb-0">
+          Publish mandatory POSH/InfoSec courses, assign employees, monitor completion rates, and verify credentials.
+        </p>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <button class="btn console-refresh-btn d-flex align-items-center gap-2" (click)="loadOverview()" [disabled]="loading">
+          <mat-icon>refresh</mat-icon>
+          <span>Refresh</span>
+        </button>
+        <button class="btn btn-light fw-semibold d-flex align-items-center gap-1" (click)="openCreateCourse()">
+          <mat-icon>add</mat-icon>
+          <span>Publish Course</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md">
+        <div class="console-kpi-card">
+          <div class="kpi-label">Total Courses</div>
+          <div class="kpi-value">{{ summary.totalCourses || 0 }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md">
+        <div class="console-kpi-card">
+          <div class="kpi-label">Mandatory Courses</div>
+          <div class="kpi-value text-danger">{{ summary.mandatoryCourses || 0 }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md">
+        <div class="console-kpi-card">
+          <div class="kpi-label">Total Enrollments</div>
+          <div class="kpi-value text-primary">{{ summary.totalEnrollments || 0 }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md">
+        <div class="console-kpi-card">
+          <div class="kpi-label">Completion Rate</div>
+          <div class="kpi-value text-success">{{ summary.completionRatePercent || 0 }}%</div>
+        </div>
+      </div>
+      <div class="col-12 col-md">
+        <div class="console-kpi-card">
+          <div class="kpi-label">Pending Cert Proofs</div>
+          <div class="kpi-value text-warning">{{ summary.pendingCertCount || 0 }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="console-panel">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 border-bottom pb-3">
+        <div class="d-flex flex-wrap gap-2">
+          <button
+            class="btn btn-sm"
+            [class.btn-primary]="activeTab === 'courses'"
+            [class.btn-outline-secondary]="activeTab !== 'courses'"
+            (click)="activeTab = 'courses'"
+          >
+            Courses &amp; Compliance ({{ courses.length }})
+          </button>
+          <button
+            class="btn btn-sm"
+            [class.btn-primary]="activeTab === 'enrollments'"
+            [class.btn-outline-secondary]="activeTab !== 'enrollments'"
+            (click)="activeTab = 'enrollments'"
+          >
+            Employee Progress ({{ enrollments.length }})
+          </button>
+          <button
+            class="btn btn-sm"
+            [class.btn-primary]="activeTab === 'certifications'"
+            [class.btn-outline-secondary]="activeTab !== 'certifications'"
+            (click)="activeTab = 'certifications'"
+          >
+            Certification Proofs ({{ certifications.length }})
+          </button>
+        </div>
+
+        <div class="d-flex gap-2 align-items-center">
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            style="width: 220px;"
+            placeholder="Search courses / employees..."
+            [(ngModel)]="searchTerm"
+            (keyup.enter)="loadOverview()"
+          />
+          <button class="btn btn-sm btn-primary" (click)="loadOverview()">Go</button>
+        </div>
+      </div>
+
+      <div *ngIf="loading" class="text-center py-5 text-muted">Loading training &amp; certification metrics...</div>
+
+      <!-- COURSES TAB -->
+      <div class="table-responsive" *ngIf="!loading && activeTab === 'courses'">
+        <table class="table table-hover align-middle mb-0" *ngIf="courses.length > 0; else emptyCourses">
+          <thead class="table-light">
+            <tr>
+              <th>Course &amp; Category</th>
+              <th>Type</th>
+              <th>Due Date</th>
+              <th>Enrolled</th>
+              <th>Compliance</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of courses">
+              <td>
+                <div class="fw-semibold">{{ c.title }}</div>
+                <div class="small text-muted">{{ c.category }} · {{ c.deliveryMode }} · {{ c.durationHours || 1 }}h</div>
+              </td>
+              <td>
+                <span
+                  class="badge"
+                  [class.bg-danger-subtle]="c.courseType === 'MANDATORY'"
+                  [class.text-danger]="c.courseType === 'MANDATORY'"
+                  [class.bg-light]="c.courseType !== 'MANDATORY'"
+                  [class.text-secondary]="c.courseType !== 'MANDATORY'"
+                >
+                  {{ c.courseType }}
+                </span>
+              </td>
+              <td class="small text-nowrap">{{ c.dueDate ? (c.dueDate | date: 'mediumDate') : 'No Deadline' }}</td>
+              <td class="small">{{ c.completedCount || 0 }} / {{ c.enrolledCount || 0 }}</td>
+              <td style="min-width: 140px;">
+                <div class="d-flex justify-content-between small mb-1">
+                  <strong>{{ c.completionPercent || 0 }}%</strong>
+                </div>
+                <div class="progress" style="height: 6px;">
+                  <div class="progress-bar bg-success" [style.width.%]="c.completionPercent || 0"></div>
+                </div>
+              </td>
+              <td class="text-end text-nowrap">
+                <button class="btn btn-sm btn-outline-primary me-1" (click)="openAssignModal(c)">Assign</button>
+                <button class="btn btn-sm btn-outline-secondary me-1" (click)="openEditCourse(c)">Edit</button>
+                <button class="btn btn-sm btn-outline-danger" (click)="deleteCourse(c)">Remove</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <ng-template #emptyCourses>
+          <div class="text-center py-5 text-muted">No courses published yet. Click <strong>Publish Course</strong> to create one.</div>
+        </ng-template>
+      </div>
+
+      <!-- ENROLLMENTS TAB -->
+      <div class="table-responsive" *ngIf="!loading && activeTab === 'enrollments'">
+        <table class="table table-hover align-middle mb-0" *ngIf="enrollments.length > 0; else emptyEnroll">
+          <thead class="table-light">
+            <tr>
+              <th>Employee</th>
+              <th>Course</th>
+              <th>Progress</th>
+              <th>Score</th>
+              <th>Status</th>
+              <th>Completed On</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let e of enrollments">
+              <td>
+                <div class="fw-semibold">{{ e.employeeName }}</div>
+                <div class="small text-muted">{{ e.employeeCode }} · {{ e.departmentName }}</div>
+              </td>
+              <td>
+                <div class="fw-semibold small">{{ e.courseTitle }}</div>
+                <div class="small text-muted">{{ e.courseType }} · {{ e.category }}</div>
+              </td>
+              <td style="min-width: 130px;">
+                <div class="small fw-semibold mb-1">{{ e.progressPercent || 0 }}%</div>
+                <div class="progress" style="height: 6px;">
+                  <div class="progress-bar bg-primary" [style.width.%]="e.progressPercent || 0"></div>
+                </div>
+              </td>
+              <td class="small">{{ e.scorePercent != null ? e.scorePercent + '%' : '—' }}</td>
+              <td>
+                <span class="badge rounded-pill" [ngClass]="statusClass(e.status)">{{ e.status }}</span>
+              </td>
+              <td class="small text-muted">{{ e.completedAt ? (e.completedAt | date: 'mediumDate') : '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <ng-template #emptyEnroll>
+          <div class="text-center py-5 text-muted">No training assignments recorded yet.</div>
+        </ng-template>
+      </div>
+
+      <!-- CERTIFICATIONS TAB -->
+      <div class="table-responsive" *ngIf="!loading && activeTab === 'certifications'">
+        <table class="table table-hover align-middle mb-0" *ngIf="certifications.length > 0; else emptyCerts">
+          <thead class="table-light">
+            <tr>
+              <th>Employee</th>
+              <th>Certification</th>
+              <th>Issued / Expiry</th>
+              <th>Proof</th>
+              <th>Status</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let cert of certifications">
+              <td>
+                <div class="fw-semibold">{{ cert.employeeName }}</div>
+                <div class="small text-muted">{{ cert.employeeCode }} · {{ cert.departmentName }}</div>
+              </td>
+              <td>
+                <div class="fw-semibold">{{ cert.certificationName }}</div>
+                <div class="small text-muted">{{ cert.issuingAuthority }} · {{ cert.credentialId || 'No ID' }}</div>
+              </td>
+              <td class="small">
+                <div>{{ cert.issuedDate ? (cert.issuedDate | date: 'mediumDate') : '—' }}</div>
+                <div class="text-muted" *ngIf="cert.expiryDate">Exp: {{ cert.expiryDate | date: 'mediumDate' }}</div>
+              </td>
+              <td>
+                <button
+                  *ngIf="cert.hasProof"
+                  class="btn btn-sm btn-outline-secondary"
+                  (click)="viewCertProof(cert)"
+                  [disabled]="openingProofId === cert.id"
+                >
+                  View Proof
+                </button>
+                <span *ngIf="!cert.hasProof" class="small text-muted">—</span>
+              </td>
+              <td>
+                <span class="badge rounded-pill" [ngClass]="statusClass(cert.verificationStatus)">
+                  {{ cert.verificationStatus.replace('_', ' ') }}
+                </span>
+              </td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-outline-primary" (click)="openVerifyCertModal(cert)">Review</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <ng-template #emptyCerts>
+          <div class="text-center py-5 text-muted">No employee certifications submitted yet.</div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Publish Course Modal -->
+<div class="console-modal-backdrop" *ngIf="showCourseModal">
+  <div class="console-modal-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0">{{ courseDraft.id ? 'Edit Course' : 'Publish Training Course' }}</h5>
+      <button class="btn btn-sm btn-light" (click)="showCourseModal = false">✕</button>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label small fw-semibold">Course Title *</label>
+        <input type="text" class="form-control" placeholder="e.g., Annual POSH Awareness 2026" [(ngModel)]="courseDraft.title" />
+      </div>
+      <div class="col-6">
+        <label class="form-label small fw-semibold">Category</label>
+        <select class="form-select" [(ngModel)]="courseDraft.category">
+          <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+        </select>
+      </div>
+      <div class="col-6">
+        <label class="form-label small fw-semibold">Course Type</label>
+        <select class="form-select" [(ngModel)]="courseDraft.courseType">
+          <option *ngFor="let t of courseTypes" [value]="t">{{ t }}</option>
+        </select>
+      </div>
+      <div class="col-4">
+        <label class="form-label small fw-semibold">Mode</label>
+        <select class="form-select" [(ngModel)]="courseDraft.deliveryMode">
+          <option *ngFor="let m of deliveryModes" [value]="m">{{ m }}</option>
+        </select>
+      </div>
+      <div class="col-4">
+        <label class="form-label small fw-semibold">Duration (hrs)</label>
+        <input type="number" step="0.5" min="0.5" class="form-control" [(ngModel)]="courseDraft.durationHours" />
+      </div>
+      <div class="col-4">
+        <label class="form-label small fw-semibold">Due Date</label>
+        <input type="date" class="form-control" [(ngModel)]="courseDraft.dueDate" />
+      </div>
+      <div class="col-12">
+        <label class="form-label small fw-semibold">Instructor / Provider</label>
+        <input type="text" class="form-control" [(ngModel)]="courseDraft.instructorOrProvider" />
+      </div>
+      <div class="col-12">
+        <label class="form-label small fw-semibold">Learning Material URL (optional)</label>
+        <input type="text" class="form-control" placeholder="https://..." [(ngModel)]="courseDraft.resourceUrl" />
+      </div>
+      <div class="col-12">
+        <label class="form-label small fw-semibold">Description</label>
+        <textarea rows="2" class="form-control" [(ngModel)]="courseDraft.description"></textarea>
+      </div>
+      <div class="col-12" *ngIf="!courseDraft.id">
+        <label class="form-check-label small d-flex align-items-center gap-2">
+          <input type="checkbox" class="form-check-input" [(ngModel)]="courseDraft.assignToAll" />
+          Immediately assign to all active organization employees &amp; send notification
+        </label>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <button class="btn btn-light" (click)="showCourseModal = false" [disabled]="savingCourse">Cancel</button>
+      <button class="btn btn-primary" (click)="saveCourse()" [disabled]="savingCourse">
+        {{ savingCourse ? 'Saving...' : 'Save Course' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Course Modal -->
+<div class="console-modal-backdrop" *ngIf="showAssignModal && assignTargetCourse">
+  <div class="console-modal-card p-4" style="max-width: 520px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0">Assign Course: {{ assignTargetCourse.title }}</h5>
+      <button class="btn btn-sm btn-light" (click)="showAssignModal = false">✕</button>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-check-label small d-flex align-items-center gap-2 mb-3">
+        <input type="checkbox" class="form-check-input" [(ngModel)]="assignAllOrg" />
+        <strong>Assign to all organization employees</strong>
+      </label>
+
+      <div *ngIf="!assignAllOrg">
+        <label class="form-label small fw-semibold">Or select specific employee</label>
+        <select class="form-select" [(ngModel)]="selectedUserId">
+          <option [ngValue]="null">-- Select Employee --</option>
+          <option *ngFor="let emp of employees" [ngValue]="emp.userId">{{ emp.label }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button class="btn btn-light" (click)="showAssignModal = false" [disabled]="assigning">Cancel</button>
+      <button class="btn btn-primary" (click)="confirmAssign()" [disabled]="assigning">
+        {{ assigning ? 'Assigning...' : 'Assign Course' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Verify Certification Modal -->
+<div class="console-modal-backdrop" *ngIf="showVerifyCertModal && activeCert">
+  <div class="console-modal-card p-4" style="max-width: 520px;">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <div>
+        <div class="small fw-semibold text-primary">{{ activeCert.employeeName }} ({{ activeCert.employeeCode }})</div>
+        <h5 class="fw-bold mb-0">{{ activeCert.certificationName }}</h5>
+        <div class="small text-muted">{{ activeCert.issuingAuthority }}</div>
+      </div>
+      <button class="btn btn-sm btn-light" (click)="showVerifyCertModal = false">✕</button>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">HR Verification Remark (optional)</label>
+      <textarea rows="2" class="form-control" [(ngModel)]="certRemark"></textarea>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button class="btn btn-light" (click)="showVerifyCertModal = false" [disabled]="verifyingCert">Cancel</button>
+      <button class="btn btn-outline-danger" (click)="submitCertVerification('REJECT')" [disabled]="verifyingCert">
+        Reject
+      </button>
+      <button class="btn btn-success" (click)="submitCertVerification('VERIFY')" [disabled]="verifyingCert">
+        Verify Credential
+      </button>
+    </div>
+  </div>
+</div>

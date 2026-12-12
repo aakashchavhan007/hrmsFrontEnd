@@ -1,0 +1,50 @@
+<section class="content ess-holiday-section">
+  <div class="content-block">
+    <div class="container-fluid py-2 ess-holiday-container">
+    <div class="ess-panel mb-4 d-flex justify-content-between align-items-center">
+      <div>
+        <h4 class="fw-bold mb-1">Holiday Calendar</h4>
+        <div class="text-muted small">Organization public &amp; declared holidays</div>
+      </div>
+      <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+        {{ holidays.length }} Holidays
+      </span>
+    </div>
+
+    <div class="ess-panel">
+      @if (loading) {
+        <div class="text-center py-5 text-muted">Loading holidays...</div>
+      } @else if (holidays.length === 0) {
+        <div class="text-center py-5 text-muted">No holidays declared yet.</div>
+      } @else {
+        <div class="row g-3">
+          @for (h of holidays; track h.id || $index) {
+            <div class="col-md-6 col-lg-4">
+              <div class="ess-holiday-card p-3 h-100 d-flex align-items-center gap-3">
+                <div class="ess-date-badge" [class.upcoming]="isUpcoming(h.holiday)">
+                  <div class="month">{{ h.holiday | date:'MMM' }}</div>
+                  <div class="day">{{ h.holiday | date:'dd' }}</div>
+                </div>
+                <div class="flex-grow-1 min-w-0">
+                  <div class="fw-semibold text-dark text-truncate">{{ h.holidayName || 'Holiday' }}</div>
+                  @if (h.holidayNameMr) {
+                    <div class="text-muted small text-truncate">{{ h.holidayNameMr }}</div>
+                  }
+                  <div class="text-muted" style="font-size: 12px;">
+                    {{ getDayName(h.holiday) }} &bull; {{ h.holiday | date:'yyyy' }}
+                  </div>
+                </div>
+                <span
+                  class="badge"
+                  [ngClass]="isUpcoming(h.holiday) ? 'bg-success-subtle text-success' : 'bg-light text-muted'">
+                  {{ isUpcoming(h.holiday) ? 'Upcoming' : 'Past' }}
+                </span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+  </div>
+</section>

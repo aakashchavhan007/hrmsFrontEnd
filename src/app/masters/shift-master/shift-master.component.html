@@ -1,0 +1,138 @@
+<section class="content">
+  <div class="container-fluid">
+    <div class="shift-master-page">
+
+      <!-- Header Section -->
+      <div class="page-top-header">
+        <div class="d-flex align-items-center gap-2">
+          <div class="header-icon-badge">
+            <mat-icon class="text-primary">schedule</mat-icon>
+          </div>
+          <div>
+            <h2 class="page-title mb-0">Shift Master</h2>
+            <small class="text-muted">Define and manage company shifts, work timings, breaks and grace periods</small>
+          </div>
+        </div>
+        <button type="button" class="add-shift-btn" (click)="openAddShiftDialog()">
+          <span class="plus-icon">+</span> Add New Shift
+        </button>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-bar-row">
+        <div class="search-input-box">
+          <input type="text"
+                 placeholder="Search by shift code, name or timings..."
+                 [value]="searchTerm"
+                 (input)="onSearchChange($event)"
+                 class="search-input" />
+        </div>
+      </div>
+
+      <!-- Table Section -->
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="shift-table">
+            <thead>
+              <tr>
+                <th class="col-sr">Sr.No.</th>
+                <th>Shift Code</th>
+                <th>Shift Name</th>
+                <th>Timing</th>
+                <th>Work Hours</th>
+                <th>Grace Period</th>
+                <th>Shift Type</th>
+                <th>Status</th>
+                <th class="col-actions">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let row of paginatedShifts; let i = index">
+                <td class="col-sr text-sr">
+                  {{ i + 1 + (currentPage * pageSize) }}
+                </td>
+                <td>
+                  <span class="badge bg-light text-dark fw-bold border px-2 py-1 font-monospace">
+                    {{ row.shiftCode }}
+                  </span>
+                </td>
+                <td class="fw-semibold text-dark">
+                  {{ row.shiftName }}
+                </td>
+                <td>
+                  <div class="d-flex align-items-center gap-1">
+                    <mat-icon style="font-size: 16px; width: 16px; height: 16px;" class="text-muted">access_time</mat-icon>
+                    <span>{{ row.formattedTiming }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="text-secondary small">{{ row.netWorkHours }}</span>
+                  <div class="text-muted" style="font-size: 11px;">Break: {{ row.breakDurationMinutes || 0 }}m</div>
+                </td>
+                <td>
+                  <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-2 py-1">
+                    {{ row.gracePeriodMinutes || 0 }} mins
+                  </span>
+                </td>
+                <td>
+                  <span class="badge rounded-pill px-2.5 py-1"
+                        [ngClass]="row.nightShift ? 'bg-indigo-subtle text-primary border border-primary-subtle' : 'bg-warning-subtle text-dark border border-warning-subtle'">
+                    {{ row.nightShift ? '🌙 Night Shift' : '☀️ Day Shift' }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge rounded-pill px-2.5 py-1"
+                        [ngClass]="row.activeFlag === 'Y' ? 'bg-success-subtle text-success-emphasis' : 'bg-danger-subtle text-danger-emphasis'">
+                    {{ row.activeFlag === 'Y' ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td class="col-actions">
+                  <div class="action-cell-content">
+                    <!-- Toggle Switch -->
+                    <button type="button"
+                            class="custom-toggle-switch"
+                            [class.active]="row.activeFlag === 'Y'"
+                            (click)="onToggleActive(row)"
+                            [title]="row.activeFlag === 'Y' ? 'Deactivate Shift' : 'Activate Shift'">
+                      <span class="toggle-knob">
+                        <span *ngIf="row.activeFlag === 'Y'" class="check-mark">✓</span>
+                      </span>
+                    </button>
+
+                    <!-- Edit Button -->
+                    <button type="button"
+                            class="edit-icon-btn"
+                            (click)="openEditShiftDialog(row)"
+                            title="Edit Shift">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr *ngIf="paginatedShifts.length === 0">
+                <td colspan="9" class="empty-state-row">
+                  <div class="empty-state py-4">
+                    <mat-icon class="empty-icon text-muted" style="font-size: 40px; width: 40px; height: 40px;">schedule</mat-icon>
+                    <p class="empty-text mt-2 text-muted">No shifts found</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <mat-paginator class="border-top"
+                       [length]="totalRows"
+                       [pageIndex]="currentPage"
+                       [pageSize]="pageSize"
+                       [pageSizeOptions]="pageSizeOptions"
+                       (page)="onPageChange($event)">
+        </mat-paginator>
+      </div>
+
+    </div>
+  </div>
+</section>

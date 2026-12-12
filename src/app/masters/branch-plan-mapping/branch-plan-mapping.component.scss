@@ -1,0 +1,59 @@
+/* Hover animation — multiple effects */
+.rotate-wrapper:hover mat-icon {
+  transform: scale(1.18);      /* zoom effect */
+  color: #ed901e;              /* change icon color */
+  filter: brightness(1.15);    /* slight glow */
+}
+
+/* Expanded + hovered */
+.rotate-wrapper.active:hover mat-icon {
+  transform: rotate(90deg) scale(1.18);
+  color: #fa7720;
+  filter: brightness(1.15);
+}
+
+.panel-box {
+  position: relative;
+}
+
+.panel-box .close-btn {
+  position: absolute;
+  top: 6px;     /* distance from top */
+  right: 6px;   /* distance from right */
+  z-index: 200; /* keep above everything */
+  padding: 0;
+}
+
+.date-hint {
+  color: #4405e6;          // orange / accent
+//   font-weight: 600;
+  font-size: 0.85rem;
+  margin-left: 4px;
+}
+
+.sticky-col {
+  position: sticky;
+  z-index: 10 !important;
+  border-right: 1px solid #dcdcdc;
+}
+
+/* Scrollable wrapper for tables in this component */
+.table-scroll {
+  max-height: 420px; /* adjust height as needed */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Make the table header sticky inside the scrollable wrapper */
+.table-scroll thead th {
+  position: sticky;
+  top: 0;
+  background: #fff; /* match table header background */
+  z-index: 20; /* above sticky columns */
+}
+
+/* Ensure any sticky header content (icons etc.) stays visible */
+.table-scroll thead th .sort-icon,
+.table-scroll thead th mat-icon {
+  vertical-align: middle;
+}

@@ -1,0 +1,140 @@
+<section class="content employee-list-page">
+  <div class="container-fluid px-3 pt-3">
+    
+    <!-- Top Bar: Title & + Add new employee button -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="page-title mb-0">Employee</h2>
+      <button mat-flat-button class="btn-add-employee" (click)="addNew()">
+        <span class="me-1" style="font-size: 18px; font-weight: bold;">+</span> Add new employee
+      </button>
+    </div>
+
+    <!-- Search and Filter Bar -->
+    <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+      <div class="search-input-wrapper" style="flex: 1 1 250px; max-width: 320px;">
+        <input type="text" class="custom-search-input" placeholder="Search" (keyup)="applyFilter($event)" />
+      </div>
+
+      @if (isSuperAdmin) {
+        <mat-form-field appearance="outline" style="max-width: 280px; flex: 1 1 220px; background: white; border-radius: 4px;" class="custom-field">
+          <mat-label>Filter by Organization</mat-label>
+          <mat-select [(ngModel)]="selectedOrgFilter" (selectionChange)="onOrgFilterChange()">
+            <mat-option [value]="null">All Organizations</mat-option>
+            @for (org of organizationList; track org.id) {
+              <mat-option [value]="org.id">{{ org.organizationName }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+
+    <!-- Employee Table Container -->
+    <div class="table-card shadow-sm">
+      <div class="table-responsive">
+        <table class="table employee-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th class="text-center" style="width: 70px;">Sr.No.</th>
+              <th style="width: 130px;" (click)="sortBy('employeeCode')" class="sortable-th">
+                Employee Id
+                @if(currentSort['employeeCode']) {
+                  <mat-icon class="sort-icon">{{ currentSort['employeeCode'] === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}</mat-icon>
+                }
+              </th>
+              <th (click)="sortBy('firstName')" class="sortable-th">
+                Name
+                @if(currentSort['firstName']) {
+                  <mat-icon class="sort-icon">{{ currentSort['firstName'] === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}</mat-icon>
+                }
+              </th>
+              <th (click)="sortBy('organizationId')" class="sortable-th">
+                Organization
+                @if(currentSort['organizationId']) {
+                  <mat-icon class="sort-icon">{{ currentSort['organizationId'] === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}</mat-icon>
+                }
+              </th>
+              <th (click)="sortBy('branchId')" class="sortable-th">
+                Branch
+                @if(currentSort['branchId']) {
+                  <mat-icon class="sort-icon">{{ currentSort['branchId'] === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}</mat-icon>
+                }
+              </th>
+              <th (click)="sortBy('departmentId')" class="sortable-th">
+                Department
+                @if(currentSort['departmentId']) {
+                  <mat-icon class="sort-icon">{{ currentSort['departmentId'] === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}</mat-icon>
+                }
+              </th>
+              <th (click)="sortBy('designationId')" class="sortable-th">
+                Designation
+                @if(currentSort['designationId']) {
+                  <mat-icon class="sort-icon">{{ currentSort['designationId'] === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}</mat-icon>
+                }
+              </th>
+              <th (click)="sortBy('basicPay')" class="sortable-th text-end">
+                Basic Pay
+                @if(currentSort['basicPay']) {
+                  <mat-icon class="sort-icon">{{ currentSort['basicPay'] === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}</mat-icon>
+                }
+              </th>
+              <th class="text-center" style="width: 120px;">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for(row of moduleData.data; track row; let i = $index) {
+            <tr class="employee-row">
+              <td class="text-center cell-sr">{{ i + 1 + (currentPage * pageSize) }}</td>
+              <td class="cell-code">{{ row.employeeCode || '-' }}</td>
+              <td class="cell-name">
+                <span>{{ row.fullName || (row.firstName + ' ' + (row.middleName || '') + ' ' + row.lastName) }}</span>
+                @if (row.employeeStatus === 'Relieved') {
+                  <span class="badge bg-secondary-subtle text-secondary ms-2">Relieved</span>
+                } @else if (row.employeeStatus === 'Notice Period') {
+                  <span class="badge bg-warning-subtle text-warning ms-2">Notice Period</span>
+                }
+              </td>
+              <td class="cell-org">{{ row.organizationName || '-' }}</td>
+              <td class="cell-branch">{{ row.branchName || '-' }}</td>
+              <td class="cell-dept">{{ row.departmentName || '-' }}</td>
+              <td class="cell-desig">{{ row.designationName || '-' }}</td>
+              <td class="cell-pay text-end fw-semibold">{{ row.basicPay ? (row.basicPay | currency:'INR':'symbol':'1.2-2') : '-' }}</td>
+              <td class="text-center cell-actions">
+                <div class="d-inline-flex align-items-center gap-2">
+                  <mat-slide-toggle class="custom-toggle"
+                                    [checked]="row.activeFlag === 'Y'"
+                                    (change)="onToggleActive(row, $event)">
+                  </mat-slide-toggle>
+                  <button mat-icon-button class="btn-action-edit" (click)="editEmployee(row)" title="Edit Employee">
+                    <mat-icon class="edit-icon">edit</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <mat-paginator #paginator class="text-nowrap" 
+                     [length]="totalRows"
+                     [pageIndex]="currentPage" 
+                     [pageSize]="pageSize" 
+                     [pageSizeOptions]="pageSizeOptions"
+                     (page)="pageChanged($event)" 
+                     showFirstLastButtons 
+                     aria-label="Select page">
+      </mat-paginator>
+
+      @if(moduleData.data.length == 0 && contentLoaded) {
+      <div class="text-center py-5 empty-state">
+        <mat-icon class="empty-icon text-muted">people_outline</mat-icon>
+        <h5 class="text-muted fw-normal mt-2">No employee records found.</h5>
+        <button mat-stroked-button color="primary" class="mt-2" (click)="addNew()">Add your first employee</button>
+      </div>
+      }
+    </div>
+
+  </div>
+</section>

@@ -1,0 +1,112 @@
+<div class="shift-assign-dialog-wrapper">
+  <!-- Dialog Header -->
+  <div class="dialog-header">
+    <div class="d-flex align-items-center gap-2">
+      <mat-icon class="text-primary header-icon">badge</mat-icon>
+      <h3 class="dialog-title mb-0">{{ data.isEdit ? 'Edit Shift Assignment' : 'Assign Employee Shift' }}</h3>
+    </div>
+    <button type="button" class="close-btn" (click)="onClose()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Form Body -->
+  <form [formGroup]="form" class="dialog-form" (ngSubmit)="onSave()">
+
+    <!-- Error Alert Banner -->
+    <div *ngIf="errorMessage" class="alert alert-danger py-2 px-3 mb-3 small rounded-2">
+      {{ errorMessage }}
+    </div>
+
+    <div class="row g-3">
+      <!-- Employee Dropdown -->
+      <div class="col-12">
+        <label class="form-label fw-semibold">Select Employee <span class="text-danger">*</span></label>
+        <mat-form-field appearance="outline" class="w-100 compact-field">
+          <mat-select formControlName="employeeId" placeholder="Choose Employee">
+            <mat-option>
+              <input type="text"
+                     placeholder="Search employee..."
+                     [(ngModel)]="employeeSearch"
+                     (click)="$event.stopPropagation()"
+                     (keyup)="filterEmployees()"
+                     [ngModelOptions]="{standalone: true}"
+                     class="mat-select-search-input" />
+            </mat-option>
+            <mat-option *ngFor="let emp of filteredEmployeesList" [value]="emp.id">
+              <div class="d-flex justify-content-between align-items-center w-100">
+                <span>{{ emp.fullName }}</span>
+                <span *ngIf="emp.employeeCode" class="badge bg-light text-muted border font-monospace ms-2">{{ emp.employeeCode }}</span>
+              </div>
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="form.get('employeeId')?.hasError('required')">Employee is required</mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Shift Dropdown -->
+      <div class="col-12">
+        <label class="form-label fw-semibold">Select Shift <span class="text-danger">*</span></label>
+        <mat-form-field appearance="outline" class="w-100 compact-field">
+          <mat-select formControlName="shiftId" placeholder="Choose Shift">
+            <mat-option *ngFor="let s of shiftsList" [value]="s.id">
+              <div class="d-flex justify-content-between align-items-center w-100">
+                <span><strong>{{ s.shiftName }}</strong> ({{ s.shiftCode }})</span>
+                <span class="badge bg-primary-subtle text-primary ms-2">{{ s.startTime }} - {{ s.endTime }}</span>
+              </div>
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="form.get('shiftId')?.hasError('required')">Shift is required</mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Selected Shift Preview Card -->
+      <div *ngIf="selectedShiftDetails" class="col-12">
+        <div class="shift-preview-card p-3 rounded-3 border bg-light">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="fw-bold text-dark">{{ selectedShiftDetails.shiftName }}</span>
+            <span class="badge" [ngClass]="selectedShiftDetails.nightShift ? 'bg-indigo-subtle text-primary' : 'bg-warning-subtle text-dark'">
+              {{ selectedShiftDetails.nightShift ? '🌙 Night Shift' : '☀️ Day Shift' }}
+            </span>
+          </div>
+          <div class="d-flex gap-3 text-muted small mt-2">
+            <div><mat-icon style="font-size: 14px; width: 14px; height: 14px; vertical-align: middle;">schedule</mat-icon> {{ selectedShiftDetails.startTime }} - {{ selectedShiftDetails.endTime }}</div>
+            <div><mat-icon style="font-size: 14px; width: 14px; height: 14px; vertical-align: middle;">coffee</mat-icon> Break: {{ selectedShiftDetails.breakDurationMinutes || 0 }}m</div>
+            <div><mat-icon style="font-size: 14px; width: 14px; height: 14px; vertical-align: middle;">hourglass_empty</mat-icon> Grace: {{ selectedShiftDetails.gracePeriodMinutes || 0 }}m</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Effective From Date -->
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Effective From <span class="text-danger">*</span></label>
+        <mat-form-field appearance="outline" class="w-100 compact-field">
+          <input matInput [matDatepicker]="pickerFrom" formControlName="effectiveFrom" placeholder="DD-MM-YYYY" />
+          <mat-datepicker-toggle matSuffix [for]="pickerFrom"></mat-datepicker-toggle>
+          <mat-datepicker #pickerFrom></mat-datepicker>
+          <mat-error *ngIf="form.get('effectiveFrom')?.hasError('required')">Effective From is required</mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Effective To Date -->
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Effective To <small class="text-muted">(Optional for ongoing)</small></label>
+        <mat-form-field appearance="outline" class="w-100 compact-field">
+          <input matInput [matDatepicker]="pickerTo" formControlName="effectiveTo" placeholder="DD-MM-YYYY" />
+          <mat-datepicker-toggle matSuffix [for]="pickerTo"></mat-datepicker-toggle>
+          <mat-datepicker #pickerTo></mat-datepicker>
+          <mat-hint class="small text-muted">Leave empty for ongoing shift</mat-hint>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="dialog-actions d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+      <button type="button" class="btn btn-light px-4" (click)="onClose()">Cancel</button>
+      <button type="submit" class="btn btn-primary px-4 d-flex align-items-center gap-1">
+        <mat-icon style="font-size: 18px; width: 18px; height: 18px;">check</mat-icon>
+        {{ data.isEdit ? 'Update Assignment' : 'Assign Shift' }}
+      </button>
+    </div>
+  </form>
+</div>

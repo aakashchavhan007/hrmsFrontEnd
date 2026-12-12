@@ -1,0 +1,87 @@
+<section class="content profile-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5 col-md-7">
+                <div class="card profile-card shadow-lg border-0 rounded-4">
+
+                    <!-- Header -->
+                    <div class="card-header custom-header text-white text-center py-4">
+                        <div class="profile-pic-container mx-auto mb-3">
+                            <img [src]="userData.profilePhotoUrl || 'assets/images/user/usrbig3.jpg'"
+                                class="user-img2 img-fluid rounded-circle shadow" alt="Profile Image" />
+                            <div class="overlay" (click)="fileInput.click()">
+                                <mat-icon class="upload-icon">photo_camera</mat-icon>
+                            </div>
+                            <input type="file" #fileInput hidden (change)="onFileSelected($event)" />
+                        </div>
+                        <h4 class="mb-1 fw-bold text-capitalize">{{ userData.fullName }}</h4>
+                        <small class="text-light opacity-75">{{ userRole }}</small>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="card-body text-center px-4">
+                        <ul class="list-unstyled mb-4 text-start">
+                            @if(userData?.address){
+                            <li class="mb-3 d-flex align-items-center">
+                                <mat-icon class="text-accent me-2 fs-5">location_on</mat-icon>
+                                <span>{{ userData.address || 'Branch Address not available' }}</span>
+                            </li>
+                            }
+
+                            <li class="mb-3 d-flex align-items-center">
+                                <mat-icon class="text-accent me-2 fs-5">email</mat-icon>
+                                <span>{{ userData.email }}</span>
+                            </li>
+
+                            <li class="mb-3 d-flex align-items-center">
+                                <mat-icon class="text-accent me-2 fs-5">phone</mat-icon>
+                                <span>{{ userData.mobileNo }}</span>
+                            </li>
+
+                            <!-- Angular 20 @if -->
+                            @if (userRole === 'Doctor') {
+                            <li class="mb-3 d-flex align-items-center">
+                                <mat-icon class="text-accent me-2 fs-5">local_hospital</mat-icon>
+                                <span>{{ userData.hospitalName || 'Hospital not specified' }}</span>
+                            </li>
+                            } @else {
+                            <!-- Organization Name -->
+                            @if(userData?.organizationName){
+                            <!-- Organization Name -->
+                            <li class="mb-3 d-flex align-items-center">
+                                <mat-icon class="text-accent me-2 fs-5">corporate_fare</mat-icon>
+                                <span class="fw-semibold me-1">Organization:</span>
+                                <span>{{ userData?.organizationName || 'Not specified' }}</span>
+                            </li>
+                            }
+
+                            <!-- Branch Name -->
+                            @if (userData?.branchName) {
+                            <li class="mb-3 d-flex align-items-center">
+                                <mat-icon class="text-accent me-2 fs-5">storefront</mat-icon>
+                                <span class="fw-semibold me-1">Branch:</span>
+                                <span>{{ userData.branchName || 'Not specified' }}</span>
+                            </li>
+                            }
+
+                            }
+                        </ul>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="card-footer text-center bg-dark-subtle py-3">
+                        <!-- <button matFab class="btn btn-accent btn-sm me-2 shadow-sm">
+                            <mat-icon>edit</mat-icon>
+                        </button> -->
+
+                        <button matFab class="btn btn-accent btn-sm me-2 shadow-sm" (click)="logout()">
+                            <mat-icon>logout</mat-icon>
+                        </button>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

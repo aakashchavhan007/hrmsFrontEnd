@@ -1,0 +1,99 @@
+.dialog-container {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+}
+
+.attendance-edit-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  
+  th, td {
+    border: 1px solid #cbd5e1 !important;
+    padding: 8px 4px !important;
+    vertical-align: middle;
+    text-align: center;
+    font-size: 13px;
+  }
+  
+  th {
+    font-weight: 600;
+    background-color: #f8fafc;
+    color: #334155;
+    
+    &.text-danger {
+      color: #ef4444 !important;
+    }
+  }
+
+  td {
+    height: 60px;
+    
+    &.weekend-bg {
+      background-color: #fef2f2;
+    }
+  }
+}
+
+.holiday-checkbox {
+  ::ng-deep .mdc-checkbox {
+    padding: 0;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.pr-checkbox {
+  ::ng-deep .mdc-checkbox {
+    padding: 0;
+    width: 20px;
+    height: 20px;
+  }
+  ::ng-deep .mdc-label {
+    font-size: 11px;
+    font-weight: 600;
+    padding-left: 4px;
+  }
+
+  &.text-success ::ng-deep .mdc-label {
+    color: #2e7d32 !important;
+  }
+
+  &.text-danger ::ng-deep .mdc-label {
+    color: #c62828 !important;
+  }
+}
+
+.save-dialog-btn {
+  background-color: #1b5e20 !important;
+  font-weight: 600;
+  border-radius: 6px;
+  
+  &:hover {
+    background-color: #0d3c12 !important;
+  }
+}
+
+.clear-dialog-btn {
+  background-color: #b71c1c !important;
+  font-weight: 600;
+  border-radius: 6px;
+  
+  &:hover {
+    background-color: #7f0000 !important;
+  }
+}
+
+.font-11 {
+  font-size: 11px !important;
+}
+.font-12 {
+  font-size: 12px !important;
+}
+.font-14 {
+  font-size: 14px !important;
+}
+.font-18 {
+  font-size: 18px !important;
+}

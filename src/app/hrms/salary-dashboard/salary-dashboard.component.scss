@@ -1,0 +1,118 @@
+.filters-card {
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.filter-select {
+  width: 200px;
+  margin-bottom: 0 !important;
+
+  ::ng-deep .mat-mdc-text-field-wrapper {
+    background-color: #ffffff !important;
+    height: 48px !important;
+  }
+  
+  ::ng-deep .mat-mdc-form-field-flex {
+    height: 48px !important;
+    align-items: center !important;
+  }
+
+  ::ng-deep .mat-mdc-form-field-infix {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+  }
+}
+
+.ok-btn {
+  background-color: #0d47a1 !important;
+  font-weight: 600;
+  border-radius: 6px;
+  height: 44px !important;
+  line-height: 44px !important;
+  transition: all 0.2s ease-in-out;
+  
+  &:hover {
+    background-color: #0a377d !important;
+    transform: translateY(-1px);
+  }
+}
+
+.export-btn {
+  background-color: #1b5e20 !important;
+  font-weight: 600;
+  border-radius: 6px;
+  height: 44px !important;
+  line-height: 44px !important;
+  transition: all 0.2s ease-in-out;
+  
+  &:hover {
+    background-color: #0d3c12 !important;
+    transform: translateY(-1px);
+  }
+}
+
+.salary-table-container {
+  max-height: 65vh;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  
+  .table {
+    border-collapse: separate;
+    border-spacing: 0;
+    
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: #f8fafc;
+      color: #1e293b;
+      font-weight: 600;
+      border: 1px solid #e2e8f0 !important;
+      font-family: 'Outfit', sans-serif;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+    
+    td {
+      border: 1px solid #e2e8f0 !important;
+      font-size: 13px;
+      height: 44px;
+      vertical-align: middle;
+      color: #334155;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    tr:hover {
+      background-color: #f1f5f9;
+    }
+  }
+}
+
+.text-primary-dark {
+  color: #1e3a8a !important;
+}
+
+.text-success-dark {
+  color: #15803d !important;
+}
+
+.text-success {
+  color: #16a34a !important;
+}
+
+.text-danger {
+  color: #dc2626 !important;
+}
+
+.text-warning {
+  color: #d97706 !important;
+}
+
+.text-info {
+  color: #2563eb !important;
+}

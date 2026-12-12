@@ -1,0 +1,242 @@
+<section class="content ess-desk-section">
+  <div class="content-block">
+    <div class="container-fluid py-2 ess-desk-container">
+    <!-- Top Welcome + Clock-In Bar -->
+    <div class="ess-desk-banner p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="text-white-50 small fw-medium mb-1">{{ todayLabel }}</div>
+        <h2 class="text-white fw-bold mb-1">
+          Welcome, {{ profile?.fullName || currentUser?.fullName || 'Employee' }}
+        </h2>
+        <div class="text-white-50 small">
+          {{ profile?.designationName || 'Team Member' }}
+          @if (profile?.employeeCode) {
+            &nbsp;&bull;&nbsp; {{ profile.employeeCode }}
+          }
+          @if (profile?.departmentName) {
+            &nbsp;&bull;&nbsp; {{ profile.departmentName }}
+          }
+        </div>
+      </div>
+
+      <div class="ess-clock-widget p-3">
+        <div class="d-flex align-items-center gap-3">
+          <div>
+            <div class="small text-white-50">Today's Punch</div>
+            <div class="fw-semibold text-white">
+              @if (clockStatus?.inTime) {
+                In: {{ clockStatus.inTime }}
+                @if (clockStatus?.outTime) {
+                  &nbsp;|&nbsp; Out: {{ clockStatus.outTime }}
+                }
+              } @else {
+                Not clocked in yet
+              }
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn ess-banner-clock-btn"
+            [disabled]="isClockSubmitting || clockStatus?.clockedOut"
+            (click)="toggleClock()">
+            @if (clockStatus?.clockedOut) {
+              Day Completed
+            } @else if (clockStatus?.clockedIn) {
+              Clock-Out
+            } @else {
+              Clock-In
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- First-login default password reminder -->
+    @if (isPasswordUnchanged) {
+      <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 border-warning-subtle">
+        <div class="small">
+          <strong>Security Notice:</strong> You are currently using the default account password. Please update your password for account security.
+        </div>
+        <a routerLink="/masters/change-password" class="btn btn-sm btn-warning fw-semibold">
+          Change Password
+        </a>
+      </div>
+    }
+
+    <!-- Quick Actions Strip -->
+    <div class="ess-panel mb-4 py-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="fw-semibold text-dark small">Quick Actions</span>
+        <div class="d-flex flex-wrap gap-2">
+          <a routerLink="/employee-portal/profile" class="btn btn-sm btn-outline-primary">Update Profile &amp; Docs</a>
+          <a routerLink="/employee-portal/leave" class="btn btn-sm btn-outline-primary">Apply Leave</a>
+          <a routerLink="/employee-portal/attendance" class="btn btn-sm btn-outline-primary">View Attendance</a>
+          <a routerLink="/employee-portal/payroll" class="btn btn-sm btn-outline-primary">Download Payslip</a>
+          <a routerLink="/masters/change-password" class="btn btn-sm btn-outline-secondary">Change Password</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary KPI Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-primary-subtle text-primary">
+            <mat-icon>check_circle_outline</mat-icon>
+          </div>
+          <div>
+            <div class="kpi-label">Present Days (This Month)</div>
+            <div class="kpi-value">{{ attendanceSummary?.present ?? 0 }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-warning-subtle text-warning">
+            <mat-icon>event_busy</mat-icon>
+          </div>
+          <div>
+            <div class="kpi-label">Leaves Taken (This Month)</div>
+            <div class="kpi-value">{{ attendanceSummary?.leave ?? 0 }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-info-subtle text-info">
+            <mat-icon>schedule</mat-icon>
+          </div>
+          <div>
+            <div class="kpi-label">Assigned Shift</div>
+            <div class="kpi-value fs-6">
+              {{ shift ? shift.shiftName : 'General Shift' }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="ess-kpi-card">
+          <div class="kpi-icon bg-success-subtle text-success">
+            <mat-icon>payments</mat-icon>
+          </div>
+          <div>
+            <div class="kpi-label">Latest Net Salary</div>
+            <div class="kpi-value">
+              {{ latestSalary?.netSalary ? ('₹' + (latestSalary.netSalary | number:'1.0-0')) : 'N/A' }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Links + Leave Balances + Upcoming Holidays -->
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="ess-panel h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-semibold mb-0">My Leave Balances</h5>
+            <a routerLink="/employee-portal/leave" class="btn btn-sm btn-outline-primary">Apply / View Leave</a>
+          </div>
+          @if (leaveAllocations.length > 0) {
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Leave Type</th>
+                    <th class="text-end">Allocated</th>
+                    <th class="text-end">Used</th>
+                    <th class="text-end">Balance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (l of leaveAllocations; track $index) {
+                    <tr>
+                      <td class="fw-medium">{{ l.leaveTypeName || l.leaveName || 'Leave' }}</td>
+                      <td class="text-end">{{ l.totalAllocated ?? l.allocatedLeaves ?? l.totalLeaves ?? 0 }}</td>
+                      <td class="text-end">{{ l.usedLeaves ?? 0 }}</td>
+                      <td class="text-end fw-bold text-primary">{{ l.unUsedLeaves ?? l.remainingLeaves ?? l.balanceLeaves ?? 0 }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="text-muted small py-3">No leave allocation found for the current year.</div>
+          }
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="ess-panel h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-semibold mb-0">Upcoming Holidays</h5>
+            <a routerLink="/employee-portal/holiday" class="btn btn-sm btn-outline-primary">All Holidays</a>
+          </div>
+          @if (upcomingHolidays.length > 0) {
+            <div class="d-flex flex-column gap-2">
+              @for (h of upcomingHolidays; track h.id || $index) {
+                <div class="d-flex justify-content-between align-items-center p-2 rounded border bg-light-subtle">
+                  <div>
+                    <div class="fw-semibold text-dark small">{{ h.holidayName || h.name || 'Holiday' }}</div>
+                    <div class="text-muted" style="font-size: 12px;">{{ h.description || 'Public Holiday' }}</div>
+                  </div>
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                    {{ h.holiday | date:'dd MMM yyyy' }}
+                  </span>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="text-muted small py-3">No upcoming holidays scheduled.</div>
+          }
+        </div>
+      </div>
+
+      <!-- Announcements & HR Policy Acknowledgements -->
+      <div class="col-12">
+        <div class="ess-panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h5 class="fw-semibold mb-0">
+                Announcements &amp; HR Policies
+                @if (pendingAckCount > 0) {
+                  <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-2">
+                    {{ pendingAckCount }} Pending Ack
+                  </span>
+                }
+              </h5>
+              <small class="text-muted">Latest company notices, townhalls, and policies requiring your confirmation</small>
+            </div>
+            <a routerLink="/employee-portal/policies" class="btn btn-sm btn-outline-primary">View All Policies &amp; Notices</a>
+          </div>
+
+          @if (noticesFeed.length > 0) {
+            <div class="row g-3">
+              @for (n of noticesFeed; track n.id) {
+                <div class="col-md-6">
+                  <div class="p-3 rounded border bg-light-subtle h-100 d-flex flex-column justify-content-between">
+                    <div>
+                      <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                        <span class="badge bg-primary-subtle text-primary">{{ n.noticeType }} • {{ n.category }}</span>
+                        @if (n.requiresAcknowledgement) {
+                          <span class="badge" [ngClass]="n.acknowledgedByMe ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis'">
+                            {{ n.acknowledgedByMe ? 'Acknowledged' : 'Ack Required' }}
+                          </span>
+                        }
+                      </div>
+                      <div class="fw-semibold text-dark">{{ n.title }}</div>
+                      <div class="small text-muted mt-1">{{ n.summary | slice:0:120 }}{{ (n.summary?.length || 0) > 120 ? '...' : '' }}</div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="text-muted small py-2">No active company announcements or policies right now.</div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+</section>

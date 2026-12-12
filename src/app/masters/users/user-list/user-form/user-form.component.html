@@ -1,0 +1,364 @@
+<section class="content mypagecontent">
+  <div class="container-fluid pt-2">
+    
+    <!-- Title Section with back button -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+      <button mat-flat-button color="primary" (click)="goBack('NO')" style="background-color: #0060ca; color: white;">
+        <mat-icon class="me-1">chevron_left</mat-icon> Go Back
+      </button>
+      <h3 class="mb-0 fw-semibold text-center text-dark" style="font-family: 'Outfit', sans-serif;">User Master</h3>
+      <div style="width: 100px;"></div> <!-- visual balance spacer -->
+    </div>
+
+    <!-- Main Form Container -->
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; background: white;">
+      <div class="card-body p-4">
+        
+        <h5 class="fw-semibold mb-4 text-dark" style="font-family: 'Outfit', sans-serif; font-size: 18px; border-bottom: 2px solid #dee2e6; padding-bottom: 8px;">
+          User Information
+        </h5>
+
+        <form class="register-form" [formGroup]="form" autocomplete="off">
+
+          <div class="row">
+
+            <!-- Organization Select -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Select Organization*</mat-label>
+                <mat-select formControlName="organizationId" (selectionChange)="getBranchList()" (openedChange)="onOrgDropdownOpened($event)">
+                  <mat-option>
+                    <input type="text" placeholder="Search organization..." [(ngModel)]="orgSearch"
+                           (click)="$event.stopPropagation()" (keyup)="filterOrganizationList()"
+                           [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                  </mat-option>
+                  @for (org of filteredOrganizationList; track org.id) {
+                  <mat-option [value]="org.id">
+                    {{ org.organizationName }}
+                  </mat-option>
+                  }
+                </mat-select>
+                @if (form.get('organizationId')?.hasError('required') && form.get('organizationId')?.touched) {
+                <mat-error>Organization is required.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <!-- Branch Select -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Select Branch*</mat-label>
+                <mat-select formControlName="branchId" (selectionChange)="onBranchChange($event.value)" (openedChange)="onBranchDropdownOpened($event)">
+                  <mat-option>
+                    <input type="text" placeholder="Search branch..." [(ngModel)]="branchSearch"
+                           (click)="$event.stopPropagation()" (keyup)="filterBranchList()"
+                           [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                  </mat-option>
+                  @for (branch of filteredBranchList; track branch.id) {
+                  <mat-option [value]="branch.id">
+                    {{ branch.branchName }}
+                  </mat-option>
+                  }
+                </mat-select>
+                @if (form.get('branchId')?.hasError('required') && form.get('branchId')?.touched) {
+                <mat-error>Branch is required.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <!-- Select User Dropdown (only visible when adding a new user) -->
+            @if (state.action !== 'edit') {
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Select User</mat-label>
+                <mat-select (selectionChange)="onUserSelect($event.value)">
+                  <mat-option>
+                    <input type="text" placeholder="Search user..." [(ngModel)]="userSearch"
+                           (click)="$event.stopPropagation()" (keyup)="filterUsersList()"
+                           [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                  </mat-option>
+                  @for (user of filteredUsersList; track user.id) {
+                  <mat-option [value]="user">
+                    {{ user.firstName }} {{ user.middleName }} {{ user.lastName }}
+                  </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+            }
+
+            <!-- Role Select -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Select Role*</mat-label>
+                <mat-select formControlName="rollId">
+                  @for (role of rolesList; track role.value) {
+                  <mat-option [value]="role.value">
+                    {{ role.label }}
+                  </mat-option>
+                  }
+                </mat-select>
+                @if (form.get('rollId')?.hasError('required') && form.get('rollId')?.touched) {
+                <mat-error>Role is required.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <!-- First Name -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>First Name*</mat-label>
+                <input matInput formControlName="firstName" />
+                @if (form.get('firstName')?.hasError('required') && form.get('firstName')?.touched) {
+                <mat-error>First Name is required.</mat-error>
+                }
+                @if (form.get('firstName')?.hasError('pattern') && form.get('firstName')?.touched) {
+                <mat-error>Only alphabets and spaces are allowed.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <!-- Middle Name -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Middle Name</mat-label>
+                <input matInput formControlName="middleName" />
+              </mat-form-field>
+            </div>
+
+            <!-- Last Name -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Last Name*</mat-label>
+                <input matInput formControlName="lastName" />
+                @if (form.get('lastName')?.hasError('required') && form.get('lastName')?.touched) {
+                <mat-error>Last Name is required.</mat-error>
+                }
+                @if (form.get('lastName')?.hasError('pattern') && form.get('lastName')?.touched) {
+                <mat-error>Only alphabets and spaces are allowed.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <!-- Mobile (UserName) -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Mobile (This is your UserName)*</mat-label>
+                <input matInput type="tel" formControlName="mobileNo" />
+                @if (form.get('mobileNo')?.hasError('required') && form.get('mobileNo')?.touched) {
+                <mat-error>Mobile number is required.</mat-error>
+                }
+                @if (form.get('mobileNo')?.hasError('pattern') && form.get('mobileNo')?.touched) {
+                <mat-error>Enter a valid 10-digit number.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+
+
+            <!-- Email -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Email*</mat-label>
+                <input matInput type="email" formControlName="email" />
+                @if (form.get('email')?.hasError('required') && form.get('email')?.touched) {
+                <mat-error>Email is required.</mat-error>
+                }
+                @if (form.get('email')?.hasError('email') && form.get('email')?.touched) {
+                <mat-error>Enter a valid email address.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <!-- Address -->
+            <div class="col-xl-8 col-lg-8 col-md-12 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Address*</mat-label>
+                <textarea matInput rows="3" formControlName="address"></textarea>
+                @if (form.get('address')?.hasError('required') && form.get('address')?.touched) {
+                <mat-error>Address is required.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+          </div>
+
+          <!-- Salary & Pay Details -->
+          <h5 class="fw-semibold mt-4 mb-4 text-dark" style="font-family: 'Outfit', sans-serif; font-size: 18px; border-bottom: 2px solid #dee2e6; padding-bottom: 8px;">
+            Salary & Pay Details
+          </h5>
+          <div class="row">
+            <!-- Present Basic Pay -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Present Basic Pay</mat-label>
+                <input matInput type="number" formControlName="basic" (keypress)="onlyNumberInput($event)" />
+              </mat-form-field>
+            </div>
+
+            <!-- Pay Commission -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Pay Commission</mat-label>
+                <input matInput formControlName="commissionName" />
+              </mat-form-field>
+            </div>
+
+            <!-- Pay Band -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Pay Band</mat-label>
+                <input matInput formControlName="payBound" />
+              </mat-form-field>
+            </div>
+
+            <!-- Grade Pay -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Grade Pay</mat-label>
+                <input matInput type="number" formControlName="gradePay" (keypress)="onlyNumberInput($event)" />
+              </mat-form-field>
+            </div>
+
+            <!-- Grade Pay Level -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Grade Pay Level</mat-label>
+                <input matInput formControlName="gradePayLevel" />
+              </mat-form-field>
+            </div>
+
+            <!-- Special Pay -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Special Pay</mat-label>
+                <input matInput type="number" formControlName="specialPay" (keypress)="onlyNumberInput($event)" />
+              </mat-form-field>
+            </div>
+
+
+
+            <!-- PAN No. -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>PAN No.</mat-label>
+                <input matInput formControlName="panNo" placeholder="ABCDE1234F" style="text-transform: uppercase;" />
+                @if (form.get('panNo')?.hasError('pattern') && form.get('panNo')?.touched) {
+                <mat-error>Invalid PAN format (e.g. ABCDE1234F).</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Bank Account Details -->
+          <h5 class="fw-semibold mt-4 mb-4 text-dark" style="font-family: 'Outfit', sans-serif; font-size: 18px; border-bottom: 2px solid #dee2e6; padding-bottom: 8px;">
+            Bank Account Details
+          </h5>
+          <div class="row">
+            <!-- Bank Name -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Bank Name</mat-label>
+                <mat-select formControlName="bankId" (selectionChange)="onBankChange($event.value)" (openedChange)="onBankDropdownOpened($event)">
+                  <mat-option>
+                    <input type="text" placeholder="Search bank..." [(ngModel)]="bankSearch"
+                           (click)="$event.stopPropagation()" (keyup)="filterBanks()"
+                           [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                  </mat-option>
+                  @for (bank of filteredBanksList; track bank.id) {
+                  <mat-option [value]="bank.id">
+                    {{ bank.bankName }}
+                  </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <!-- Branch -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Branch</mat-label>
+                <mat-select formControlName="bankBranchId" (selectionChange)="onBankBranchChange($event.value)" (openedChange)="onBankBranchDropdownOpened($event)">
+                  <mat-option>
+                    <input type="text" placeholder="Search branch..." [(ngModel)]="bankBranchSearch"
+                           (click)="$event.stopPropagation()" (keyup)="filterBankBranches()"
+                           [ngModelOptions]="{standalone: true}" class="mat-select-search-input" />
+                  </mat-option>
+                  @for (br of filteredBankBranchesList; track br.id) {
+                  <mat-option [value]="br.id">
+                    {{ br.branchName }}
+                  </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <!-- Account Type -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Account Type</mat-label>
+                <mat-select formControlName="accountType">
+                  <mat-option value="SAVINGS">Savings</mat-option>
+                  <mat-option value="CURRENT">Current</mat-option>
+                  <mat-option value="SALARY">Salary</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <!-- Account Number -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Account Number</mat-label>
+                <input matInput formControlName="accountNo" (keypress)="onlyNumberInput($event)" />
+              </mat-form-field>
+            </div>
+
+            <!-- IFSC Code -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>IFSC Code</mat-label>
+                <input matInput formControlName="ifscCode" placeholder="SBIN0001234" style="text-transform: uppercase;" />
+                @if (form.get('ifscCode')?.hasError('pattern') && form.get('ifscCode')?.touched) {
+                <mat-error>Invalid IFSC format (e.g. SBIN0001234).</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <!-- Aadhaar Number -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Aadhaar Number</mat-label>
+                <input matInput formControlName="aadharNo" maxlength="12" (keypress)="onlyNumberInput($event)" />
+                @if (form.get('aadharNo')?.hasError('pattern') && form.get('aadharNo')?.touched) {
+                <mat-error>Invalid Aadhaar number (must be 12 digits).</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Error message alert -->
+          @if (errorMessage) {
+          <div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+            <mat-icon class="me-2">error_outline</mat-icon>
+            <div>{{ errorMessage }}</div>
+          </div>
+          }
+
+          <!-- Form Action Buttons -->
+          <div class="row mt-4">
+            <div class="col-xl-12">
+              <button class="btn-space me-2" mat-raised-button color="primary" (click)="saveUser()" style="background-color: #0056b3; color: white;">
+                Submit
+              </button>
+              <button type="button" mat-raised-button color="warn" (click)="goBack('YES')">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+</section>

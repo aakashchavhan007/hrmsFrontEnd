@@ -1,0 +1,101 @@
+<section class="content">
+  <div class="container-fluid">
+    <div class="holiday-master-page">
+
+      <!-- Header Section (Matches Image 1) -->
+      <div class="page-top-header">
+        <h2 class="page-title">Holiday</h2>
+        <button type="button" class="add-holiday-btn" (click)="openAddHolidayDialog()">
+          <span class="plus-icon">+</span> Add New Holiday
+        </button>
+      </div>
+
+      <!-- Search Bar (Matches Image 1) -->
+      <div class="search-bar-row">
+        <div class="search-input-box">
+          <input type="text"
+                 placeholder="Search"
+                 [value]="searchTerm"
+                 (input)="onSearchChange($event)"
+                 class="search-input" />
+        </div>
+      </div>
+
+      <!-- Table Section (Matches Image 1) -->
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="holiday-table">
+            <thead>
+              <tr>
+                <th class="col-sr">Sr.No.</th>
+                <th class="col-name">Holiday</th>
+                <th class="col-date sortable-col" (click)="toggleSort()">
+                  <span>Date</span>
+                  <span class="sort-arrow" [class.desc]="sortDirection === 'desc'">
+                    {{ sortDirection === 'asc' ? '↑' : '↓' }}
+                  </span>
+                </th>
+                <th class="col-actions">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let row of paginatedHolidays; let i = index">
+                <td class="col-sr text-sr">
+                  {{ i + 1 + (currentPage * pageSize) }}
+                </td>
+                <td class="col-name text-name">
+                  {{ row.holidayName }}
+                </td>
+                <td class="col-date text-date">
+                  {{ row.formattedDate || row.holiday }}
+                </td>
+                <td class="col-actions">
+                  <div class="action-cell-content">
+                    <!-- Custom Toggle Switch (Matches Image 1) -->
+                    <button type="button"
+                            class="custom-toggle-switch"
+                            [class.active]="row.activeFlag === 'Y'"
+                            (click)="onToggleActive(row)"
+                            [title]="row.activeFlag === 'Y' ? 'Deactivate Holiday' : 'Activate Holiday'">
+                      <span class="toggle-knob">
+                        <span *ngIf="row.activeFlag === 'Y'" class="check-mark">✓</span>
+                      </span>
+                    </button>
+
+                    <!-- Edit Pencil Button (Matches Image 1) -->
+                    <button type="button"
+                            class="edit-icon-btn"
+                            (click)="openEditHolidayDialog(row)"
+                            title="Edit Holiday">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr *ngIf="paginatedHolidays.length === 0">
+                <td colspan="4" class="empty-state-row">
+                  <div class="empty-state">
+                    <mat-icon class="empty-icon">event_busy</mat-icon>
+                    <p class="empty-text">No holidays found</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <mat-paginator class="border-top"
+                       [length]="totalRows"
+                       [pageIndex]="currentPage"
+                       [pageSize]="pageSize"
+                       [pageSizeOptions]="pageSizeOptions"
+                       (page)="onPageChange($event)">
+        </mat-paginator>
+      </div>
+
+    </div>
+  </div>
+</section>
